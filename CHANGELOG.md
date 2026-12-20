@@ -1,6 +1,12 @@
 # Changelog
 
-## v0.8.0-SNAPSHOT (unreleased)
+## v0.9.0-SNAPSHOT (unreleased)
+
+- Add opt-in cohort timing, bounded drift correction and change-aware preparation.
+- Rank jobs under shared source and hourly limits with explicit skip reasons.
+- Compare two policy profiles with v0.8 and on-demand reads on paired synthetic traces.
+
+## v0.8.0-SNAPSHOT (accepted private baseline)
 
 - Instrument lookups, actual source calls, forecast outcomes and durations with Micrometer.
 - Propagate OpenTelemetry trace context across detached loads and add a Prometheus example.

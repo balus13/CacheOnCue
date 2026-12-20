@@ -1,4 +1,4 @@
-# CacheOnCue v0.8.0-SNAPSHOT
+# CacheOnCue v0.9.0-SNAPSHOT
 
 Development only. The private v0.1.0 draft stays on its previous revision. No artifacts have been released to a registry. See the [module guide](docs/framework.md) for the new API. The experiments below cover the retained reference implementation.
 
@@ -15,6 +15,8 @@ See the [storage guide](docs/storage.md) for the v0.6 adapters and server verifi
 See the [cluster guide](docs/cluster.md) for the v0.7 worker protocol and its limits.
 
 See the [observability guide](docs/observability.md) for the v0.8 metrics and replay methodology.
+
+See the [v0.9 prefetch guide](docs/prefetch.md) for source policy selection, holdout results and limitations.
 
 ## What to evaluate
 
@@ -40,7 +42,7 @@ From a clean Git checkout of the reviewed revision, run the following commands w
 
 ```bash
 python3 scripts/package_source.py
-(cd build && sha256sum -c CacheOnCue-0.8.0-SNAPSHOT-source.zip.sha256)
+(cd build && sha256sum -c CacheOnCue-0.9.0-SNAPSHOT-source.zip.sha256)
 ```
 
 The digest identifies this specific ZIP. GitHub's automatic source downloads use different archive metadata. To compare them, compare the extracted files.

@@ -2,7 +2,7 @@ name: Verify
 on:
   pull_request:
   push:
-    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0]
+    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0]
   workflow_dispatch:
 permissions:
   contents: read
@@ -44,9 +44,12 @@ jobs:
           ./gradlew :cacheoncue-storage:verifyStorage :cacheoncue-cluster:verifyCluster
           cmp verification/forecast.csv build/forecast.csv
           cmp verification/adaptive.csv build/adaptive.csv
-          ./gradlew -p examples/consumer clean run forecast adaptive schedule telemetry
+          ./gradlew -p examples/consumer clean run forecast adaptive schedule telemetry timing
           ./gradlew :cacheoncue-observability:benchmark
+          ./gradlew :cacheoncue-observability:replayPrefetch
+          cmp verification/prefetch.csv build/prefetch.csv
           cmp verification/comparison.csv build/performance/comparison.csv
+          python3 scripts/prefetch_report.py >> "$GITHUB_STEP_SUMMARY"
           python3 scripts/performance_report.py
           cat build/performance/report.md >> "$GITHUB_STEP_SUMMARY"
           python3 scripts/package_source.py

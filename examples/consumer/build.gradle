@@ -12,7 +12,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'io.github.balus13.cacheoncue:cacheoncue-core:0.8.0-SNAPSHOT'
+    implementation 'io.github.balus13.cacheoncue:cacheoncue-core:0.9.0-SNAPSHOT'
 }
 
 application { mainClass = 'InventoryKt' }
@@ -20,7 +20,7 @@ application { mainClass = 'InventoryKt' }
 // Resolve prediction and billing from Maven metadata in a separate source set.
 sourceSets { forecast }
 dependencies {
-    forecastImplementation 'io.github.balus13.cacheoncue:cacheoncue-billing:0.8.0-SNAPSHOT'
+    forecastImplementation 'io.github.balus13.cacheoncue:cacheoncue-billing:0.9.0-SNAPSHOT'
 }
 tasks.register('forecast', JavaExec) {
     dependsOn forecastClasses
@@ -30,7 +30,7 @@ tasks.register('forecast', JavaExec) {
 
 sourceSets { adaptive }
 dependencies {
-    adaptiveImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:0.8.0-SNAPSHOT'
+    adaptiveImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:0.9.0-SNAPSHOT'
 }
 tasks.register('adaptive', JavaExec) {
     dependsOn adaptiveClasses
@@ -40,8 +40,8 @@ tasks.register('adaptive', JavaExec) {
 
 sourceSets { schedule }
 dependencies {
-    scheduleImplementation 'io.github.balus13.cacheoncue:cacheoncue-scheduler:0.8.0-SNAPSHOT'
-    scheduleImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:0.8.0-SNAPSHOT'
+    scheduleImplementation 'io.github.balus13.cacheoncue:cacheoncue-scheduler:0.9.0-SNAPSHOT'
+    scheduleImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:0.9.0-SNAPSHOT'
 }
 tasks.register('schedule', JavaExec) {
     dependsOn scheduleClasses
@@ -51,8 +51,8 @@ tasks.register('schedule', JavaExec) {
 
 sourceSets { telemetry }
 dependencies {
-    telemetryImplementation 'io.github.balus13.cacheoncue:cacheoncue-core:0.8.0-SNAPSHOT'
-    telemetryImplementation 'io.github.balus13.cacheoncue:cacheoncue-observability:0.8.0-SNAPSHOT'
+    telemetryImplementation 'io.github.balus13.cacheoncue:cacheoncue-core:0.9.0-SNAPSHOT'
+    telemetryImplementation 'io.github.balus13.cacheoncue:cacheoncue-observability:0.9.0-SNAPSHOT'
     telemetryImplementation 'io.micrometer:micrometer-registry-prometheus:1.14.5'
 }
 tasks.register('telemetry', JavaExec) {
@@ -62,4 +62,14 @@ tasks.register('telemetry', JavaExec) {
     if (project.hasProperty('metricsPort')) {
         args project.property('metricsPort').toString()
     }
+}
+
+sourceSets { timing }
+dependencies {
+    timingImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:0.9.0-SNAPSHOT'
+}
+tasks.register('timing', JavaExec) {
+    dependsOn timingClasses
+    classpath = sourceSets.timing.runtimeClasspath
+    mainClass = 'TimingKt'
 }

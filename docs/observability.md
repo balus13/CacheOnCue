@@ -1,4 +1,4 @@
-# Observability and performance · v0.8.0-SNAPSHOT
+# Observability and performance · v0.9.0-SNAPSHOT
 
 ## Run the example
 
@@ -25,7 +25,7 @@ longer interval or query increases over a whole evaluation cycle.
 
 ## Connect an application
 
-Add `io.github.balus13.cacheoncue:cacheoncue-observability:0.8.0-SNAPSHOT` alongside
+Add `io.github.balus13.cacheoncue:cacheoncue-observability:0.9.0-SNAPSHOT` alongside
 the runtime. The application supplies the registry and OpenTelemetry provider. A
 PrometheusMeterRegistry comes from micrometer-registry-prometheus 1.14.5.
 

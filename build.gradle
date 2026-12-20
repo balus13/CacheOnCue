@@ -143,3 +143,14 @@ tasks.register('performanceReport', Exec) {
     dependsOn ':cacheoncue-observability:benchmark'
     commandLine 'python3', 'scripts/performance_report.py'
 }
+
+project(':cacheoncue-observability') {
+    tasks.register('replayPrefetch', JavaExec) {
+        dependsOn testClasses
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'io.github.balus13.cacheoncue.observability.PrefetchReplayKt'
+        maxHeapSize = '384m'
+        args rootProject.layout.buildDirectory.file('prefetch.csv').get().asFile.absolutePath
+        args providers.gradleProperty('prefetchSeed').getOrElse('901')
+    }
+}
