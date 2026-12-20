@@ -78,7 +78,7 @@ private class Totals {
 }
 
 fun main(args: Array<String>) {
-    val rng = Random(20261220L)
+    val rng = Random(args.getOrNull(1)?.toLong() ?: 20261220L)
     val models = Estimate.entries.associateWith { BillingDemand(MonthlyPredictor(it)) }
     val members =
         (1..7).flatMap { source ->
@@ -153,7 +153,7 @@ fun main(args: Array<String>) {
         }
         members.forEach { it.append(month, m) }
     }
-    val file = File(args.single())
+    val file = File(args.first())
     file.parentFile.mkdirs()
     file.bufferedWriter().use { out ->
         out.write(

@@ -76,5 +76,8 @@ project(':cacheoncue-adaptive') {
         mainClass = 'io.github.balus13.cacheoncue.adaptive.AdaptiveReplayKt'
         maxHeapSize = '256m'
         args rootProject.layout.buildDirectory.file('adaptive.csv').get().asFile.absolutePath
+        if (project.hasProperty('replaySeed')) {
+            args project.property('replaySeed').toString()
+        }
     }
 }

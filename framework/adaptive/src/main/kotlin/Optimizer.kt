@@ -43,8 +43,10 @@ data class Policy(
     val hotLifetimeDays: Int = 3,
     val backingLifetimeDays: Int = 4,
     val callCost: Int = 10,
+    val correctionToleranceDays: Int = 1,
 ) {
     init {
+        require(correctionToleranceDays in 0..7)
         require(minVisits >= 1 && recentVisits >= minVisits && recentVisits <= 100000)
         require(driftDays.isFinite() && driftDays > 0 && maxAdjustmentDays in 0..7)
         require(hotLifetimeDays in 1..31 && backingLifetimeDays in 1..31 && callCost in 0..100)
@@ -57,6 +59,7 @@ enum class Reason {
     SWITCHED,
     DRIFT,
     DATE_ADJUSTED,
+    WITHIN_TOLERANCE,
     MONTH_CLAMP,
     INSUFFICIENT_VISITS,
 }
@@ -137,11 +140,16 @@ class AdaptiveOptimizer(
         }
         val errors = sample.map { it.error(method) }.sorted()
         // Choose the point nearest zero in the interval of sample medians.
-        val offset =
+        val proposed =
             if (!ready) 0
             else
                 0.coerceIn(errors[(errors.size - 1) / 2], errors[errors.size / 2])
                     .coerceIn(-policy.maxAdjustmentDays, policy.maxAdjustmentDays)
+        val offset =
+            if (proposed != 0 && errors.all { abs(it) <= policy.correctionToleranceDays }) {
+                reasons += Reason.WITHIN_TOLERANCE
+                0
+            } else proposed
         val raw = candidates.dates.getValue(method)
         val day = (raw.dayOfMonth + offset).coerceIn(1, raw.lengthOfMonth())
         val date = raw.withDayOfMonth(day)

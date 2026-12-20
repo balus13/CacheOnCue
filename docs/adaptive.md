@@ -52,7 +52,9 @@ Compare the latest six observed errors with the preceding six using the incumben
 An absolute change in mean signed error or an increase in mean absolute error of at
 least one day triggers the shorter window. This is a configurable heuristic.
 It detects changes in observations, which can come from multiple accounts in one month.
-The chosen estimator receives a correction equal to the signed median error nearest
+If every scored error falls within correctionToleranceDays (default one day), the
+optimizer suppresses any proposed nonzero correction and records WITHIN_TOLERANCE.
+Set the tolerance to zero to disable suppression. Otherwise it applies the median error nearest
 zero, capped at two days in either direction and clamped within the target month.
 Explanation records the reason codes, evidence counts, drift magnitude and actual shift.
 
@@ -102,15 +104,27 @@ always uses MEAN and a single hot request one day before the forecast.
 | --- | ---: | ---: |
 | Account-months | 3,360 | 3,360 |
 | Observed visits | 2,856 | 2,856 |
-| Exact date | 704 | 869 |
-| Within one day | 2,122 | 2,601 |
+| Exact date | 704 | 885 |
+| Within one day | 2,122 | 2,621 |
 | Planned calls | 3,360 | 3,192 |
-| Modeled hot visits | 2,122 | 2,637 |
+| Modeled hot visits | 2,122 | 2,651 |
 
 The [profile breakdown](../verification/adaptive.csv) includes regressions.
-On steady accounts, within-one-day hits fell from 672 to 667. On gradual drift,
+On steady accounts, within-one-day hits held at 672 for both policies. On gradual drift,
 exact hits fell from 224 to 205 while within-one-day hits rose from 436 to 559.
 All 168 avoided calls came from the disappearance profile. Flags and switches are
 counted per account decision, so one segment change can affect several rows.
 The benchmark does not execute backend requests, evaluate stale data or measure
 latency. Validate policy weights on an independent population before rollout.
+
+## Sensitivity to simulated visit dates
+
+The original correction reduced steady hits in 28 of 30 runs (seeds 101–130).
+After adding the tolerance rule, seeds 201–230 matched the baseline on steady
+within-one-day hits in all 30 runs. Across all profiles the adaptive policy gained
+446–546 within-one-day hits and scheduled 152–168 fewer calls per run. These runs
+vary random draws within the same scenario design. They do not test new populations.
+
+To reproduce one run, use `./gradlew :cacheoncue-adaptive:replayAdaptive -PreplaySeed=201`.
+Sum the within_one_day and calls columns by policy in build/adaptive.csv.
+Run again without the property to restore the reference seed (20261220).

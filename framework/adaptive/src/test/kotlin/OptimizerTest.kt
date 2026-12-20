@@ -147,4 +147,15 @@ class OptimizerTest {
             Candidates(segment, start, emptyMap())
         }
     }
+
+    @Test
+    fun avoidMovingAnAlreadyCoveredWindow() {
+        val history = training(listOf(13, 13, 12, 13, 11, 13))
+        val fixed = engine.decide(candidates(2), history)
+        assertEquals(12, fixed.date.dayOfMonth)
+        assertTrue(Reason.WITHIN_TOLERANCE in fixed.explanation.reasons)
+        val exact = AdaptiveOptimizer(Policy(correctionToleranceDays = 0))
+        assertEquals(13, exact.decide(candidates(2), history).date.dayOfMonth)
+        assertThrows(IllegalArgumentException::class.java) { Policy(correctionToleranceDays = -1) }
+    }
 }
