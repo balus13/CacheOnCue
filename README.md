@@ -6,6 +6,10 @@ An account screen may open at the same point in each billing cycle. CacheOnCue u
 
 **Pre-release** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
 
+## Check the evidence
+
+[Reproduce the results](docs/reproduction.md) or run `python3 scripts/check_study.py` from the repository root to check all 450 saved study rows without installing dependencies. The adaptive study scores cache reads by tier. The timing pilot below counts simulated responses under one second.
+
 ## Run a forecast
 
 Start in the repository root on Linux x86-64 as a regular user. Install Java, Python 3, Bash, curl, diff and GNU coreutils. The first command downloads pinned build dependencies from Maven Central. The second compiles the modules and runs local tests. The example uses synthetic data and needs no database.
