@@ -1,0 +1,45 @@
+plugins {
+    id 'org.jetbrains.kotlin.jvm' version '2.1.21' apply false
+}
+subprojects {
+    apply plugin: 'org.jetbrains.kotlin.jvm'
+    apply plugin: 'java-library'
+    apply plugin: 'maven-publish'
+    group = 'io.github.balus13.cacheoncue'
+    version = rootProject.file('VERSION').text.trim()
+    java {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+        withSourcesJar()
+    }
+    kotlin {
+        compilerOptions {
+            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+            allWarningsAsErrors = true
+        }
+    }
+    dependencies {
+        testImplementation 'junit:junit:4.13.2'
+        testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.8.0'
+    }
+    tasks.withType(Jar).configureEach {
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+        from(rootProject.files('LICENSE', 'NOTICE')) { into 'META-INF' }
+    }
+    publishing {
+        publications { library(MavenPublication) { from components.java } }
+        repositories { maven { url = rootProject.layout.buildDirectory.dir('repository') } }
+    }
+}
+project(':cacheoncue-api') {
+    dependencies { api 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.8.0' }
+}
+project(':cacheoncue-core') {
+    dependencies { api project(':cacheoncue-api') }
+}
+project(':cacheoncue-billing') {
+    sourceSets.main.kotlin.srcDir rootProject.file('core/src')
+    dependencies { testImplementation project(':cacheoncue-core') }
+    dependencies { api project(':cacheoncue-api') }
+}

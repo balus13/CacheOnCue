@@ -1,4 +1,4 @@
-"""Create a deterministic source ZIP from a clean Git index without dependencies."""
+"""Create a deterministic source ZIP from a clean Git index with the pinned Gradle wrapper."""
 import hashlib
 from pathlib import Path, PurePosixPath
 import re
@@ -16,7 +16,7 @@ def main():
     if git("diff", "--name-only"):
         raise SystemExit("Unstaged changes detected. Review the source tree before packaging.")
     version = git("show", ":VERSION").decode().strip()
-    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-SNAPSHOT)?", version):
         raise SystemExit("Invalid VERSION")
     for path in ("README.md", "CHANGELOG.md", "RELEASE.md", "site/index.html"):
         if "v" + version not in git("show", ":" + path).decode():
@@ -32,12 +32,20 @@ def main():
         path = PurePosixPath(name)
         if mode not in ("100644", "100755") or stage != "0":
             raise SystemExit(f"Unsupported index entry {path}")
-        if any(p in {".tools", ".servers", "build", ".git", "__pycache__"} for p in path.parts):
+        if any(p in {".tools", ".servers", "build", ".git", ".gradle", ".kotlin", "__pycache__"} for p in path.parts):
             raise SystemExit(f"Unexpected directory in {path}")
+        if name == "gradle/wrapper/gradle-wrapper.jar":
+            wrapper = git("cat-file", "blob", oid)
+            if hashlib.sha256(wrapper).hexdigest() != "2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046":
+                raise SystemExit("Unverified Gradle wrapper")
+            files[name] = (int(mode, 8), wrapper)
+            continue
         if path.suffix not in {".md", ".kt", ".py", ".csv", ".json", ".sh", ".txt",
                                ".html", ".cjs", ".cff", ".sha256", ".yml"} and name not in {
                 ".gitignore", ".gitattributes", "LICENSE", "NOTICE", "VERSION", "checksums",
-                "deps", "integration/pins"}:
+                "deps", "integration/pins", "gradlew", "gradlew.bat", "gradle.properties",
+                "gradle/wrapper/gradle-wrapper.properties", "build.gradle", "settings.gradle",
+                "examples/consumer/build.gradle", "examples/consumer/settings.gradle"}:
             raise SystemExit(f"Review unexpected file {path}")
         files[name] = (int(mode, 8), git("cat-file", "blob", oid))
     for name in ("LICENSE", "NOTICE", "AUTHORS.md", "SECURITY.md", ".github/VULNERABILITY_REPORT.yml"):

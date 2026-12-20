@@ -1,0 +1,206 @@
+package io.github.balus13.cacheoncue
+
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+
+class CacheBusyException : IllegalStateException("Pending key limit reached")
+
+internal class RuntimeCache<K : Any, V : Any>(
+    private val source: CacheDataSource<K, V>,
+    private val storage: CacheStorage<K, V>,
+    private val clock: Clock,
+    dispatcher: CoroutineDispatcher,
+    private val maxAge: Duration,
+    private val refreshAfter: Duration?,
+    private val timeoutMillis: Long,
+    parallelism: Int,
+    private val limit: Int,
+    private val report: (K, Throwable) -> Unit,
+) : Cache<K, V> {
+    private val lock = Any()
+    private val scope = CoroutineScope(SupervisorJob() + dispatcher)
+    private val permits = Semaphore(parallelism)
+    private var closed = false
+
+    private class Load<V : Any>(var tier: Tier) {
+        lateinit var result: Deferred<Snapshot<V>>
+    }
+
+    private val loads = mutableMapOf<K, Load<V>>()
+    private val attempts = LinkedHashMap<K, Instant>()
+
+    // Signals carry no user data. A new subscriber always rechecks age and residency.
+    private class Watch {
+        var count = 0
+        val changes = MutableStateFlow<Any?>(Any())
+    }
+
+    private val watches = mutableMapOf<K, Watch>()
+
+    private fun checkOpen() {
+        check(!closed) { "Cache closed" }
+    }
+
+    private fun eligible(key: K, now: Instant): Snapshot<V>? =
+        storage.read(key)?.takeIf {
+            it.verifiedAt <= now && Duration.between(it.verifiedAt, now) <= maxAge
+        }
+
+    override suspend fun read(key: K): Snapshot<V> {
+        currentCoroutineContext().ensureActive()
+        var work: Deferred<Snapshot<V>>? = null
+        val cached =
+            synchronized(lock) {
+                checkOpen()
+                val now = clock.instant()
+                val hit = eligible(key, now)
+                val interval = refreshAfter
+                val last = attempts[key]
+                if (hit == null) {
+                    work = load(key, Tier.HOT, false)
+                } else if (
+                    interval != null &&
+                        Duration.between(hit.verifiedAt, now) >= interval &&
+                        (last == null || last > now || Duration.between(last, now) >= interval) &&
+                        key !in loads &&
+                        loads.size < limit
+                ) {
+                    work = load(key, Tier.HOT, true)
+                    attempts.remove(key)
+                    attempts[key] = now
+                    if (attempts.size > limit) {
+                        attempts.remove(attempts.keys.first())
+                    }
+                }
+                hit
+            }
+        work?.start()
+        return cached ?: checkNotNull(work).await()
+    }
+
+    override suspend fun refresh(key: K): Snapshot<V> {
+        currentCoroutineContext().ensureActive()
+        return synchronized(lock) {
+                checkOpen()
+                load(key, Tier.HOT, false)
+            }
+            .await()
+    }
+
+    override suspend fun prepare(job: Preparation<K>): Boolean {
+        currentCoroutineContext().ensureActive()
+        val task =
+            synchronized(lock) {
+                checkOpen()
+                val now = clock.instant()
+                if (now < job.due || now >= job.deadline) {
+                    return false
+                }
+                load(job.key, job.tier, false)
+            }
+        task.await()
+        return true
+    }
+
+    // The caller holds lock. Lazy start keeps the source outside the critical section.
+    private fun load(key: K, tier: Tier, background: Boolean): Deferred<Snapshot<V>> {
+        loads[key]?.let {
+            if (tier == Tier.HOT) {
+                it.tier = Tier.HOT
+            }
+            return it.result
+        }
+        if (loads.size >= limit) {
+            throw CacheBusyException()
+        }
+        val flight = Load<V>(tier)
+        flight.result =
+            scope.async(start = CoroutineStart.LAZY) {
+                try {
+                    val value =
+                        withTimeout(timeoutMillis) { permits.withPermit { source.fetch(key) } }
+                    ensureActive()
+                    synchronized(lock) {
+                        // Identity fences a late response even if the source ignored cancellation.
+                        if (closed || loads[key] !== flight) {
+                            throw CancellationException("Superseded")
+                        }
+                        val snapshot = Snapshot(value, clock.instant())
+                        storage.write(key, snapshot, flight.tier)
+                        attempts.remove(key)
+                        loads.remove(key)
+                        watches[key]?.changes?.value = Any()
+                        snapshot
+                    }
+                } catch (error: Exception) {
+                    if (
+                        background &&
+                            (error !is CancellationException ||
+                                error is TimeoutCancellationException)
+                    ) {
+                        report(key, error)
+                    }
+                    throw error
+                } finally {
+                    synchronized(lock) { loads.remove(key, flight) }
+                }
+            }
+        loads[key] = flight
+        return flight.result
+    }
+
+    override fun invalidate(key: K) {
+        val previous =
+            synchronized(lock) {
+                checkOpen()
+                storage.remove(key)
+                attempts.remove(key)
+                val old = loads.remove(key)
+                watches[key]?.changes?.value = Any()
+                old
+            }
+        previous?.result?.cancel()
+    }
+
+    override fun observe(key: K): Flow<Snapshot<V>?> = flow {
+        val watch =
+            synchronized(lock) {
+                checkOpen()
+                watches.getOrPut(key) { Watch() }.also { it.count++ }
+            }
+        try {
+            watch.changes
+                .takeWhile { it != null }
+                .map { synchronized(lock) { if (closed) null else eligible(key, clock.instant()) } }
+                .distinctUntilChanged()
+                .collect { emit(it) }
+        } finally {
+            synchronized(lock) {
+                watch.count--
+                if (watch.count == 0) {
+                    watches.remove(key, watch)
+                }
+            }
+        }
+    }
+
+    override fun close() {
+        val subscribers =
+            synchronized(lock) {
+                if (closed) {
+                    return
+                }
+                closed = true
+                loads.clear()
+                attempts.clear()
+                watches.values.toList().also { watches.clear() }
+            }
+        scope.cancel()
+        subscribers.forEach { it.changes.value = null }
+    }
+}

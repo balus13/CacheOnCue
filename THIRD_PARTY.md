@@ -3,3 +3,10 @@
 [Dependency inventory](docs/dependencies.json) lists Maven coordinates, POM declarations and artifact hashes. The build downloads Kotlin 2.1.21 compiler and runtime components, Kotlin reflection, coroutines, annotations and trove4j. The integration setup downloads PostgreSQL JDBC 42.7.8, embedded PostgreSQL binaries 16.6.0 and the embedded Redis wrapper 1.4.3.
 
 The source archive omits these downloaded dependencies. The wrappers and the server binaries inside them can carry different terms. Review each component before redistributing it. For research replay, install NumPy separately. [Compiler checksums](checksums) and [integration checksums](integration/pins) cover the downloads used by the build scripts.
+
+The development build includes the Gradle 8.12.1 wrapper under the Apache License 2.0.
+Its [published wrapper hash](https://downloads.gradle.org/distributions/gradle-8.12.1-wrapper.jar.sha256) is checked before CI execution.
+The separate Gradle distribution is verified using the checksum in gradle-wrapper.properties.
+Gradle resolves Kotlin 2.1.21 and kotlinx-coroutines 1.8.0 from Maven Central.
+JUnit 4.13.2 and kotlinx-coroutines-test 1.8.0 are used for testing.
+The reference dependency inventory above covers the shell build only.

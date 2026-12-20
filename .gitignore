@@ -4,3 +4,6 @@ build/
 first.sha
 .servers/
 __pycache__/
+
+.gradle/
+.kotlin/

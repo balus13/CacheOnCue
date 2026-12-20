@@ -1,4 +1,6 @@
-# CacheOnCue v0.1.0
+# CacheOnCue v0.2.0-SNAPSHOT
+
+Development only. The private v0.1.0 draft stays on its previous revision. No artifacts have been released to a registry. See the [module guide](docs/framework.md) for the new API. The experiments below cover the retained reference implementation.
 
 CacheOnCue is a Kotlin/JVM framework for preparing account snapshots before a likely visit. Start with the [forecast example](README.md#run-a-forecast), then compare the cost of a second fetch with the risk of displaying the wrong version.
 
@@ -10,11 +12,11 @@ CacheOnCue is a Kotlin/JVM framework for preparing account snapshots before a li
 
 ## Distribution and limits
 
-This evaluation version ships as source under [Apache 2.0](LICENSE). It targets JVM 17 bytecode and is tested on Java 17 and 21. Build dependencies and test servers are downloaded separately with pinned checksums. See [third-party components](THIRD_PARTY.md).
+This evaluation version ships as source under [Apache 2.0](LICENSE). It targets JVM 17 bytecode and is tested on Java 17 and 21. The source package includes the Gradle wrapper. Reference build dependencies and test servers are downloaded separately with pinned checksums. See [third-party components](THIRD_PARTY.md).
 
 Use synthetic data only. The example adapters do not provide production access control. Each caller must enforce shared source budgets across batches. The experiments do not establish live latency, production adoption or historical deployment. See [security reporting](SECURITY.md) and [rollback guidance](ROLLBACK.md).
 
-## Reproducible JARs
+## Reproducible reference JARs
 
 Kotlin can write different ZIP timestamp fields for identical classes in different time zones. The packaging step sorts entries with the manifest first, fixes timestamps and permissions, and stores each entry without compression. This increases archive size. All seven JARs include LICENSE and NOTICE. The verification scripts compare the packaged bytes against the SHA-256 files in verification/.
 
@@ -26,7 +28,7 @@ From a clean Git checkout of the reviewed revision, run the following commands w
 
 ```bash
 python3 scripts/package_source.py
-(cd build && sha256sum -c CacheOnCue-0.1.0-source.zip.sha256)
+(cd build && sha256sum -c CacheOnCue-0.2.0-SNAPSHOT-source.zip.sha256)
 ```
 
 The digest identifies this specific ZIP. GitHub's automatic source downloads use different archive metadata. To compare them, compare the extracted files.

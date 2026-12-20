@@ -1,0 +1,10 @@
+pluginManagement { repositories { mavenCentral() } }
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories { mavenCentral() }
+}
+rootProject.name = 'cacheoncue'
+['api', 'core', 'billing'].each { name ->
+    include "cacheoncue-$name"
+    project(":cacheoncue-$name").projectDir = file("framework/$name")
+}

@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.2.0-SNAPSHOT (unreleased)
+
+- Add generic Kotlin/JVM contracts, a coroutine runtime and an optional billing planner.
+- Coalesce concurrent requests, observe refreshed values and fence late responses after invalidation.
+- Verify a separate inventory application against locally built Maven artifacts.
+- Retain the v0.1 reference implementation and its independent verification path.
+
 ## v0.1.0
 
 - Forecast visits from payment dates and schedule preparation within per-source budgets.

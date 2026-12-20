@@ -4,7 +4,35 @@ Predictive snapshot caching for Kotlin/JVM.
 
 An account screen may open at the same point in each billing cycle. CacheOnCue uses payment history to propose a visit date, schedules preparation within source limits and checks snapshot freshness before display. A durable copy can survive hot-cache eviction.
 
-**[v0.1.0](RELEASE.md) · Source evaluation** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+**[v0.2.0-SNAPSHOT](RELEASE.md) · Source evaluation** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+
+## Try the development API
+
+This is an unpublished snapshot. Use a JDK (17 or 21). The wrapper downloads Gradle 8.12.1.
+The first command runs the module tests and writes artifacts to `build/repository` inside this checkout.
+The second builds a separate inventory application using only the generic library and its transitive dependencies.
+
+```bash
+./gradlew clean test publish
+./gradlew -p examples/consumer clean run
+```
+
+```kotlin
+suspend fun stock(sku: String, lookup: suspend (String) -> Int): Int {
+    return CacheOnCue.create<String, Int> {
+        source { lookup(it) }
+    }.use { cache ->
+        val available = cache.get(sku)
+        check(cache.get(sku) == available)
+        available
+    }
+}
+```
+
+Import `io.github.balus13.cacheoncue.CacheOnCue`. In an application, reuse the instance across reads in one authorization scope. Close it at the end of that scope.
+See the [working consumer](examples/consumer/src/main/kotlin/Inventory.kt), [runtime design](docs/framework.md) and [billing walkthrough](framework/billing/src/test/kotlin/ForecastExecutionTest.kt).
+
+The following experiments and shell commands use the retained reference implementation. Running `bash build.sh` recreates the root build directory, so run the Gradle publication task again afterwards.
 
 ## Check the evidence
 
