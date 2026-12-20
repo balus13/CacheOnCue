@@ -1,0 +1,6 @@
+.tools/
+build/
+*.log
+first.sha
+.servers/
+__pycache__/

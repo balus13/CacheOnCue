@@ -1,0 +1,13 @@
+show Version(generation=1, revision=1)
+failed: UNKNOWN verified=1970-01-01T00:00:00Z
+retry: MATCH Version(generation=1, revision=2) verified=1970-01-01T00:00:05Z
+revoked: denied
+path: BILLING
+path: HOT
+path: DURABLE
+B1 calls: 1
+D = 2027-03-06
+2027-03-03T01:00:00Z prepare
+2027-03-05T01:00:00Z verify + promote
+payment: generation 8 displayed at 20 ms
+payment: generation 7 rejected at 500 ms

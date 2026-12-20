@@ -1,0 +1,78 @@
+# CacheOnCue
+
+Predictive snapshot caching for Kotlin/JVM.
+
+An account screen may open at the same point in each billing cycle. CacheOnCue uses payment history to propose a visit date, schedules preparation within source limits and checks snapshot freshness before display. A durable copy can survive hot-cache eviction.
+
+**Pre-release** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+
+## Run a forecast
+
+Start in the repository root on Linux x86-64 as a regular user. Install Java, Python 3, Bash, curl, diff and GNU coreutils. The first command downloads pinned build dependencies from Maven Central. The second compiles the modules and runs local tests. The example uses synthetic data and needs no database.
+
+```bash
+bash build.sh setup
+bash build.sh
+bash examples/run.sh
+```
+
+Three payments on the 5th, 6th and 7th lead to this [example](examples/PlanVisit.kt) in UTC.
+
+```text
+Expected visit: 2027-03-06
+2027-03-03T01:00:00Z  prepare durable copy
+2027-03-05T01:00:00Z  refresh and promote
+```
+
+The example prints a schedule. Your worker executes the jobs. To trace a cold read, a hot hit and a durable read after reopening the store, run the bundled sample after building.
+
+```bash
+java -cp 'build/*:.tools/kotlin-stdlib-2.1.21.jar' example.cacheoncue.sample.MainKt
+```
+
+## Choose a read policy
+
+| Situation | Starting point | What to verify |
+|---|---|---|
+| Unreliable change notifications | STRICT with default trust settings | Direct reads can increase waiting time |
+| One preparation window | SINGLE | A failed request can leave no usable copy |
+| Spare capacity before an outage | Compare one fetch with P3R1 | Count extra requests and version mismatches |
+| Stable, observed histories | EMPIRICAL | Recheck error rates when behavior changes |
+
+The prototype uses small batches of equal-cost units. A historical risk filter can fail under drift. The schedule does not reserve capacity across independent callers. Use synthetic inputs while evaluating it.
+
+## When is a second request useful?
+
+In the [synthetic timing pilot](simulation/results/timing_summary.csv), each policy saw 6,580 visits per scenario. The table counts correct displays under one simulated second, wrong versions and total attempts. Real application latency and traffic depend on the deployment.
+
+| Demand | Preparation | Fast and correct | Wrong | Attempts |
+|---|---|---:|---:|---:|
+| Regular | D−2 | 4,488 | 299 | 12,180 |
+| Regular | D−1 | 4,588 | 258 | 12,180 |
+| Regular | D−3 and D−1 | 5,073 | 286 | 17,780 |
+| Frequent changes | D−2 | 1,880 | 1,857 | 12,180 |
+| Frequent changes | D−3 and D−1 | 1,880 | 2,206 | 17,780 |
+
+With regular demand the second request added 485 fast correct displays relative to D−1 and cost 5,600 extra attempts. Under frequent changes it added no fast correct displays over D−2 and increased wrong versions by 349. Test freshness and traffic together before enabling an extra window.
+
+## Verify the adapters
+
+Install unzip, tar and xz. The integration suite launches short-lived PostgreSQL and Redis processes on loopback. Use a disposable, unprivileged Linux environment.
+
+```bash
+bash integration/run.sh setup
+bash verify-candidate.sh
+bash examples/run.sh
+python3 scripts/check_release.py
+```
+
+## Explore the project
+
+- [Project page](site/index.html) · [Architecture and integration boundaries](docs/architecture.md)
+- [Adaptive planner and experiment](docs/P6.md)
+- [Two-process storage test](integration/README.md)
+- [Simulation guide](simulation/README.md)
+- [Release notes](RELEASE.md) · [Rollback](ROLLBACK.md) · [Security](SECURITY.md)
+- [Dependencies](THIRD_PARTY.md) · [Contributing](CONTRIBUTING.md) · [Citation](CITATION.cff)
+
+The previous working name was DemandCache. Replace imports under `example.demandcache` with `example.cacheoncue` and rebuild clients. This preview has no published Maven coordinates.

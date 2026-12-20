@@ -1,0 +1,142 @@
+[
+  {
+    "group": "org.jetbrains.kotlin",
+    "artifact": "kotlin-compiler",
+    "version": "2.1.21",
+    "role": "build",
+    "sha256": "b32dc66a870bbb682c712b062b7020c22cb8ed6c17412051602c114d5615a529",
+    "pom": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-compiler/2.1.21/kotlin-compiler-2.1.21.pom",
+    "declared": [
+      [
+        "The Apache License, Version 2.0",
+        "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      ]
+    ]
+  },
+  {
+    "group": "org.jetbrains.kotlin",
+    "artifact": "kotlin-stdlib",
+    "version": "2.1.21",
+    "role": "runtime",
+    "sha256": "263bdc679e1f62012db7b091796279b6d71cf36f4797a98ff1ace05835f201c8",
+    "pom": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.1.21/kotlin-stdlib-2.1.21.pom",
+    "declared": [
+      [
+        "The Apache License, Version 2.0",
+        "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      ]
+    ]
+  },
+  {
+    "group": "org.jetbrains.kotlin",
+    "artifact": "kotlin-script-runtime",
+    "version": "2.1.21",
+    "role": "build",
+    "sha256": "d8221f445854f30ac92c248d543609e0ecb5d85bb5ba34c043684b013cb5b897",
+    "pom": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-script-runtime/2.1.21/kotlin-script-runtime-2.1.21.pom",
+    "declared": [
+      [
+        "The Apache License, Version 2.0",
+        "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      ]
+    ]
+  },
+  {
+    "group": "org.jetbrains.kotlin",
+    "artifact": "kotlin-reflect",
+    "version": "1.6.10",
+    "role": "build",
+    "sha256": "3277ac102ae17aad10a55abec75ff5696c8d109790396434b496e75087854203",
+    "pom": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-reflect/1.6.10/kotlin-reflect-1.6.10.pom",
+    "declared": [
+      [
+        "The Apache License, Version 2.0",
+        "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      ]
+    ]
+  },
+  {
+    "group": "org.jetbrains.intellij.deps",
+    "artifact": "trove4j",
+    "version": "1.0.20200330",
+    "role": "build",
+    "sha256": "c5fd725bffab51846bf3c77db1383c60aaaebfe1b7fe2f00d23fe1b7df0a439d",
+    "pom": "https://repo.maven.apache.org/maven2/org/jetbrains/intellij/deps/trove4j/1.0.20200330/trove4j-1.0.20200330.pom",
+    "declared": [
+      [
+        "GNU LESSER GENERAL PUBLIC LICENSE 2.1",
+        "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.en.html"
+      ]
+    ]
+  },
+  {
+    "group": "org.jetbrains.kotlinx",
+    "artifact": "kotlinx-coroutines-core-jvm",
+    "version": "1.8.0",
+    "role": "build",
+    "sha256": "9860906a1937490bf5f3b06d2f0e10ef451e65b95b269f22daf68a3d1f5065c5",
+    "pom": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core-jvm/1.8.0/kotlinx-coroutines-core-jvm-1.8.0.pom",
+    "declared": [
+      [
+        "The Apache Software License, Version 2.0",
+        "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      ]
+    ]
+  },
+  {
+    "group": "org.jetbrains",
+    "artifact": "annotations",
+    "version": "13.0",
+    "role": "build",
+    "sha256": "ace2a10dc8e2d5fd34925ecac03e4988b2c0f851650c94b8cef49ba1bd111478",
+    "pom": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/13.0/annotations-13.0.pom",
+    "declared": [
+      [
+        "The Apache Software License, Version 2.0",
+        "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      ]
+    ]
+  },
+  {
+    "group": "io.zonky.test.postgres",
+    "artifact": "embedded-postgres-binaries-linux-amd64",
+    "version": "16.6.0",
+    "role": "integration",
+    "sha256": "7d62e5987bcb735ba5105abf91ec7b7110e0c4afcaa9af2d913cdc1dc163472d",
+    "pom": "https://repo.maven.apache.org/maven2/io/zonky/test/postgres/embedded-postgres-binaries-linux-amd64/16.6.0/embedded-postgres-binaries-linux-amd64-16.6.0.pom",
+    "declared": [
+      [
+        "The Apache License, Version 2.0",
+        "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      ]
+    ]
+  },
+  {
+    "group": "com.github.codemonstur",
+    "artifact": "embedded-redis",
+    "version": "1.4.3",
+    "role": "integration",
+    "sha256": "ffbc63265c60d25dee453d6f656b527d98200d98657c6a0ab4dec4ea2c3a5cd6",
+    "pom": "https://repo.maven.apache.org/maven2/com/github/codemonstur/embedded-redis/1.4.3/embedded-redis-1.4.3.pom",
+    "declared": [
+      [
+        "The Apache Software License, Version 2.0",
+        "http://www.apache.org/licenses/LICENSE-2.0.txt"
+      ]
+    ]
+  },
+  {
+    "group": "org.postgresql",
+    "artifact": "postgresql",
+    "version": "42.7.8",
+    "role": "integration",
+    "sha256": "2a32a9dcbc42d67a50ad3a0de5efd102c8d2be46720045f2cbd6689f160ab7c7",
+    "pom": "https://repo.maven.apache.org/maven2/org/postgresql/postgresql/42.7.8/postgresql-42.7.8.pom",
+    "declared": [
+      [
+        "BSD-2-Clause",
+        "https://jdbc.postgresql.org/about/license.html"
+      ]
+    ]
+  }
+]

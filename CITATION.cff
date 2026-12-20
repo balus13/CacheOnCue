@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite CacheOnCue and identify the exact revision you evaluated."
+type: software
+title: "CacheOnCue"
+authors:
+  - family-names: "Telegin"
+    given-names: "Valentin"
+license: Apache-2.0
