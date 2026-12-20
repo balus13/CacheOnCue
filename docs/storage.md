@@ -1,4 +1,4 @@
-# PostgreSQL and Redis · v0.6.0-SNAPSHOT
+# PostgreSQL and Redis · v0.7.0-SNAPSHOT
 
 The optional `cacheoncue-storage` module implements `Cache<String, V>` for synthetic
 workloads. It accepts the same jobs as the [scheduler](scheduler.md). Use an opaque
@@ -8,7 +8,7 @@ codec version. Enforce access before every call. Keep the JDBC search path fixed
 ## Wire a cache
 
 Follow the [local Maven instructions](framework.md). Add
-`io.github.balus13.cacheoncue:cacheoncue-storage:0.6.0-SNAPSHOT` and provide a PostgreSQL
+`io.github.balus13.cacheoncue:cacheoncue-storage:0.7.0-SNAPSHOT` and provide a PostgreSQL
 JDBC driver and a DataSource. The host owns that DataSource and its connection pool.
 Use auto-commit, bounded pool waits, connection and network timeouts. Run
 `PostgresSnapshots(pool, namespace).install()` during setup with DDL privileges.
@@ -59,12 +59,12 @@ Manual refresh bypasses the cooldown. Setting refreshAfter to null disables auto
 revalidation. Share a clock with the scheduler. Use invalidateAsync from coroutines
 because the base invalidate method blocks on JDBC. Close the cache when finished.
 
-PostgreSQL chooses the visible revision on every read, including hot hits. A concurrent
+The default policy checks PostgreSQL on every read, including hot hits. See [revision reuse and reconciliation](cluster.md) for an optional bounded window. A concurrent
 read can complete using the revision it saw before an invalidation. Writes compare
 against the revision observed before fetching. A losing writer raises RevisionConflict.
 Recheck authorization and read again when appropriate. Never remove tombstones while
 old writers could still commit. Invalidation is logical. Old Redis values can remain
-until TTL or eviction. This module provides no cross-node subscription or erasure API.
+until TTL or eviction. Reconciliation polls remembered metadata. It does not physically erase old Redis values.
 
 If Redis fails, durable reads and writes can still succeed. A successful HOT preparation
 therefore does not guarantee residency. A PostgreSQL failure propagates instead of

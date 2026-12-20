@@ -21,6 +21,9 @@ internal data class Head(val revision: UUID, val time: Instant?, val checksum: B
 internal interface Ledger {
     fun head(key: String): Head?
 
+    fun revisions(keys: List<String>): Map<String, UUID?> =
+        keys.associateWith { head(it)?.revision }
+
     fun payload(key: String, revision: UUID): ByteArray?
 
     fun commit(key: String, expected: UUID?, time: Instant, bytes: ByteArray): UUID?
@@ -83,6 +86,33 @@ class PostgresSnapshots(private val pool: DataSource, private val namespace: Str
                         Head(rows.getObject(1, UUID::class.java), time, rows.getBytes(4))
                     }
                 }
+
+            override fun revisions(keys: List<String>): Map<String, UUID?> {
+                require(keys.size in 1..512)
+                return pool.connection.use { db ->
+                    val ids = db.createArrayOf("text", keys.toTypedArray())
+                    try {
+                        db.prepareStatement(
+                                "SELECT cache_key, revision FROM cacheoncue_snapshots_v1 WHERE scope_id=? AND cache_key=ANY(?)"
+                            )
+                            .use { stmt ->
+                                stmt.queryTimeout = 5
+                                stmt.setString(1, namespace)
+                                stmt.setArray(2, ids)
+                                stmt.executeQuery().use { rows ->
+                                    buildMap {
+                                        while (rows.next()) put(
+                                            rows.getString(1),
+                                            rows.getObject(2, UUID::class.java),
+                                        )
+                                    }
+                                }
+                            }
+                    } finally {
+                        ids.free()
+                    }
+                }
+            }
 
             override fun payload(key: String, revision: UUID): ByteArray? =
                 sql(

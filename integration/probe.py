@@ -70,6 +70,49 @@ if __name__=="__main__":
         cleanup.callback(stopdb)
         startdb()
         r=redis()
+        if sys.argv[1:] == ["--cluster"]:
+            cp = os.environ["CLUSTER_CP"] + os.pathsep + str(base / "postgresql-42.7.8.jar")
+            java = ["java", "-XX:ActiveProcessorCount=3", "-Xmx256m", "-cp", cp,
+                    "io.github.balus13.cacheoncue.cluster.ClusterProbeKt"]
+
+            def run_phase(phase):
+                sp.run(java + [phase], env=env, check=True, timeout=60)
+
+            def launch(*args):
+                child = sp.Popen(java + list(args), env=env, stdin=sp.PIPE,
+                                 stdout=sp.PIPE, text=True)
+                cleanup.callback(halt, child)
+                return child
+
+            def finish(child, message):
+                output, _ = child.communicate(message + "\n", timeout=90)
+                print(output.strip())
+                if child.returncode:
+                    raise RuntimeError(child.returncode)
+
+            run_phase("seed")
+            watcher = launch("watch")
+            expect(watcher, None, "READY")
+            run_phase("invalidate")
+            finish(watcher, "sync")
+            holder = launch("hold")
+            expect(holder, None, "READY")
+            holder.kill()
+            holder.wait()
+            run_phase("recover")
+            nodes = [launch("load", str(i)) for i in range(3)]
+            for child in nodes:
+                expect(child, None, "READY")
+            for child in nodes:
+                child.stdin.write("go\n")
+                child.stdin.flush()
+            for child in nodes:
+                if child.wait(timeout=120):
+                    raise RuntimeError(child.returncode)
+                print(child.stdout.read().strip())
+            run_phase("audit")
+            run_phase("checks")
+            sys.exit(0)
         if sys.argv[1:] == ["--storage"]:
             def storage(scenario):
                 cp = os.environ["STORAGE_CP"] + os.pathsep + str(base / "postgresql-42.7.8.jar")

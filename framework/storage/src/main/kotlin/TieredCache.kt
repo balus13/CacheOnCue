@@ -22,9 +22,13 @@ data class StoragePolicy(
     val sourceTimeout: Duration = Duration.ofSeconds(30),
     val concurrency: Int = 16,
     val pending: Int = 1024,
+    val revisionReuse: Duration = Duration.ZERO,
+    val revisionCapacity: Int = 4096,
 ) {
     init {
         require(!maxAge.isNegative && (refreshAfter == null || refreshAfter > Duration.ZERO))
+        require(!revisionReuse.isNegative && revisionReuse <= Duration.ofMinutes(5))
+        require(revisionCapacity in 1..100000)
         require(sourceTimeout.toMillis() > 0 && concurrency > 0 && pending > 0)
     }
 }
@@ -32,6 +36,8 @@ data class StoragePolicy(
 enum class StorageEvent {
     READ,
     HOT_HIT,
+    REUSED_HEAD,
+    REMOTE_CHANGE,
     BACKING_HIT,
     MISS,
     PROMOTION,
@@ -88,6 +94,81 @@ internal constructor(
 
     private val watches = mutableMapOf<String, Watch<V>>()
     private var closed = false
+
+    private class Hint(val head: Head, val at: Instant, val tick: Long)
+
+    private val hints = LinkedHashMap<String, Hint>(16, 0.75f, true)
+    private var epoch = 0L
+
+    private fun forget(key: String) {
+        epoch++
+        hints.remove(key)
+    }
+
+    private fun readHead(key: String): Head? {
+        if (policy.revisionReuse.isZero) return durable { db.head(key) }
+        val at = clock.instant()
+        val tick = System.nanoTime()
+        val captured =
+            synchronized(guard) {
+                val hint = hints[key]
+                if (
+                    hint != null &&
+                        at >= hint.at &&
+                        Duration.between(hint.at, at) < policy.revisionReuse &&
+                        tick - hint.tick in 0 until policy.revisionReuse.toNanos() &&
+                        eligible(hint.head)
+                ) {
+                    count(StorageEvent.REUSED_HEAD)
+                    return hint.head
+                }
+                epoch
+            }
+        val head = durable { db.head(key) }
+        synchronized(guard) {
+            if (!closed && captured == epoch) {
+                if (head?.time != null) {
+                    hints[key] = Hint(head, at, tick)
+                    if (hints.size > policy.revisionCapacity) hints.remove(hints.keys.first())
+                } else hints.remove(key)
+            }
+        }
+        return head
+    }
+
+    /** Compare remembered revisions in batches. A poll never extends a reuse window. */
+    suspend fun synchronizeRevisions(): Int =
+        withContext(dispatcher) {
+            val snapshot =
+                synchronized(guard) {
+                    checkOpen()
+                    hints.toMap()
+                }
+            var changed = 0
+            for (keys in snapshot.keys.chunked(512)) {
+                val current = durable { db.revisions(keys) }
+                synchronized(guard) {
+                    for (key in keys) {
+                        val old = snapshot.getValue(key)
+                        if (hints[key] === old && old.head.revision != current[key]) {
+                            forget(key)
+                            publish(key, null, null)
+                            count(StorageEvent.REMOTE_CHANGE)
+                            changed++
+                        }
+                    }
+                }
+            }
+            changed
+        }
+
+    suspend fun monitorRevisions(interval: Duration = Duration.ofSeconds(1)) {
+        require(interval.toMillis() > 0)
+        while (currentCoroutineContext().isActive && synchronized(guard) { !closed }) {
+            synchronizeRevisions()
+            delay(interval.toMillis())
+        }
+    }
 
     fun metrics() = StorageMetrics(counters.mapValues { it.value.sum() }, nanos.sum())
 
@@ -177,12 +258,16 @@ internal constructor(
             try {
                 repeat(3) {
                     val ticket = generation(key)
-                    val head = durable { db.head(key) }
+                    val head = readHead(key)
                     if (!eligible(head)) {
                         count(StorageEvent.MISS)
                         return@withContext load(key, head, Tier.HOT)
                     }
-                    val hit = lookup(key, checkNotNull(head)) ?: return@repeat
+                    val hit = lookup(key, checkNotNull(head))
+                    if (hit == null) {
+                        synchronized(guard) { forget(key) }
+                        return@repeat
+                    }
                     publish(key, ticket, hit, false)
                     val interval = policy.refreshAfter
                     if (
@@ -255,6 +340,7 @@ internal constructor(
                                 val version = durable {
                                     db.commit(key, flight.expected, snapshot.verifiedAt, bytes)
                                 }
+                                synchronized(guard) { forget(key) }
                                 if (version == null) {
                                     count(StorageEvent.CONFLICT)
                                     throw RevisionConflict()
@@ -308,6 +394,7 @@ internal constructor(
         durable { db.invalidate(key) }
         synchronized(guard) {
             attempts.remove(key)
+            forget(key)
             publish(key, null, null)
         }
         count(StorageEvent.INVALIDATION)
@@ -339,6 +426,7 @@ internal constructor(
             watches.values.forEach { it.stopped.value = true }
             watches.clear()
             attempts.clear()
+            hints.clear()
         }
         scope.cancel()
     }

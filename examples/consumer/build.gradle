@@ -12,7 +12,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'io.github.balus13.cacheoncue:cacheoncue-core:0.6.0-SNAPSHOT'
+    implementation 'io.github.balus13.cacheoncue:cacheoncue-core:0.7.0-SNAPSHOT'
 }
 
 application { mainClass = 'InventoryKt' }
@@ -20,7 +20,7 @@ application { mainClass = 'InventoryKt' }
 // Resolve prediction and billing from Maven metadata in a separate source set.
 sourceSets { forecast }
 dependencies {
-    forecastImplementation 'io.github.balus13.cacheoncue:cacheoncue-billing:0.6.0-SNAPSHOT'
+    forecastImplementation 'io.github.balus13.cacheoncue:cacheoncue-billing:0.7.0-SNAPSHOT'
 }
 tasks.register('forecast', JavaExec) {
     dependsOn forecastClasses
@@ -30,7 +30,7 @@ tasks.register('forecast', JavaExec) {
 
 sourceSets { adaptive }
 dependencies {
-    adaptiveImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:0.6.0-SNAPSHOT'
+    adaptiveImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:0.7.0-SNAPSHOT'
 }
 tasks.register('adaptive', JavaExec) {
     dependsOn adaptiveClasses
@@ -40,8 +40,8 @@ tasks.register('adaptive', JavaExec) {
 
 sourceSets { schedule }
 dependencies {
-    scheduleImplementation 'io.github.balus13.cacheoncue:cacheoncue-scheduler:0.6.0-SNAPSHOT'
-    scheduleImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:0.6.0-SNAPSHOT'
+    scheduleImplementation 'io.github.balus13.cacheoncue:cacheoncue-scheduler:0.7.0-SNAPSHOT'
+    scheduleImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:0.7.0-SNAPSHOT'
 }
 tasks.register('schedule', JavaExec) {
     dependsOn scheduleClasses

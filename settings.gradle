@@ -4,7 +4,7 @@ dependencyResolutionManagement {
     repositories { mavenCentral() }
 }
 rootProject.name = 'cacheoncue'
-['api', 'core', 'prediction', 'cohorts', 'adaptive', 'scheduler', 'storage', 'billing'].each { name ->
+['api', 'core', 'prediction', 'cohorts', 'adaptive', 'scheduler', 'storage', 'cluster', 'billing'].each { name ->
     include "cacheoncue-$name"
     project(":cacheoncue-$name").projectDir = file("framework/$name")
 }

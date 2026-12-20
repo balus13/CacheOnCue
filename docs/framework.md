@@ -1,4 +1,4 @@
-# CacheOnCue v0.6.0-SNAPSHOT · Runtime design
+# CacheOnCue v0.7.0-SNAPSHOT · Runtime design
 
 Status — private development. Kotlin 2.1.21, JVM 17 bytecode. The packages under
 `io.github.balus13.cacheoncue` are provisional. The project has no public Maven release.
@@ -14,6 +14,7 @@ Status — private development. Kotlin 2.1.21, JVM 17 bytecode. The packages und
 | cacheoncue-adaptive | [Feedback, model selection and budget allocation](adaptive.md) | cohorts |
 | cacheoncue-scheduler | [Local queue, execution limits and restart recovery](scheduler.md) | core |
 | cacheoncue-storage | [PostgreSQL revisions and Redis hot copies](storage.md) | core |
+| cacheoncue-cluster | [Distributed queue, leases and source limits](cluster.md) | scheduler |
 | cacheoncue-billing | Optional payment history adapters plus the original Kotlin reference sources | api, cohorts |
 
 The generic library does not import account types. The billing adapter uses the same
@@ -29,10 +30,10 @@ destination is the local directory `build/repository`. For an independent Gradle
 point a Maven repository at that directory and include the following dependency.
 
 ```kotlin
-implementation("io.github.balus13.cacheoncue:cacheoncue-core:0.6.0-SNAPSHOT")
+implementation("io.github.balus13.cacheoncue:cacheoncue-core:0.7.0-SNAPSHOT")
 ```
 
-Add `io.github.balus13.cacheoncue:cacheoncue-billing:0.6.0-SNAPSHOT` for the monthly
+Add `io.github.balus13.cacheoncue:cacheoncue-billing:0.7.0-SNAPSHOT` for the monthly
 payment strategy. The [inventory app](../examples/consumer/build.gradle) restricts the
 CacheOnCue group to the local repository so a missing artifact fails the build.
 

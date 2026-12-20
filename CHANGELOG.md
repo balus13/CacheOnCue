@@ -1,6 +1,12 @@
 # Changelog
 
-## v0.6.0-SNAPSHOT (unreleased)
+## v0.7.0-SNAPSHOT (unreleased)
+
+- Coordinate source limits, leased jobs, renewals, retries and overload pauses through PostgreSQL.
+- Support opt-in bounded revision reuse, cross-node reconciliation and strict reads by default.
+- Verify node loss, stale claims, remote invalidation and shared limits with multiple JVMs.
+
+## v0.6.0-SNAPSHOT (accepted private baseline)
 
 - Add a JDBC snapshot ledger and a loopback Redis adapter with bounded TTL.
 - Promote fresh snapshots, fence superseded writes and coalesce local source requests.

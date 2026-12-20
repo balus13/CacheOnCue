@@ -15,7 +15,8 @@ private class FakeLedger : Ledger {
 
     override fun head(key: String) = heads[key]
 
-    override fun payload(key: String, revision: UUID) = values[revision]
+    override fun payload(key: String, revision: UUID) =
+        values[revision]?.takeIf { head(key)?.revision == revision }
 
     override fun commit(key: String, expected: UUID?, time: Instant, bytes: ByteArray): UUID? {
         if (head(key)?.revision != expected) return null
@@ -231,6 +232,73 @@ class TieredCacheTest {
                 assertEquals("busy", active.await())
                 assertEquals("next", c.get("next"))
             }
+    }
+
+    @Test
+    fun strictReaderRejectsInvalidatedHotCopy() = runTest {
+        cache().use { c ->
+            c.get("k")
+            c.get("k")
+            db.invalidate("k")
+            assertEquals("v2", c.get("k"))
+            assertEquals(0L, c.metrics().counts[StorageEvent.REUSED_HEAD])
+        }
+    }
+
+    @Test
+    fun boundedReaderCannotExtendWindowOnHits() = runTest {
+        cache(StoragePolicy(revisionReuse = Duration.ofSeconds(3))).use { c ->
+            c.get("k")
+            c.get("k")
+            db.invalidate("k")
+            time.now = Instant.ofEpochSecond(2)
+            assertEquals("v1", c.get("k"))
+            time.now = Instant.ofEpochSecond(3)
+            assertEquals("v2", c.get("k"))
+        }
+    }
+
+    @Test
+    fun localInvalidationClearsHintsImmediately() = runTest {
+        cache(StoragePolicy(revisionReuse = Duration.ofMinutes(1))).use { c ->
+            c.get("k")
+            c.get("k")
+            c.invalidateAsync("k")
+            assertEquals("v2", c.get("k"))
+        }
+    }
+
+    @Test
+    fun missingHotCopyDiscardsStaleHintAndRechecksLedger() = runTest {
+        cache(StoragePolicy(revisionReuse = Duration.ofMinutes(1))).use { c ->
+            c.get("k")
+            c.get("k")
+            db.invalidate("k")
+            hot.data.clear()
+            assertEquals("v2", c.get("k"))
+        }
+    }
+
+    @Test
+    fun peerChangesClearWatchedValueAndRespectCapacity() = runTest {
+        cache(StoragePolicy(revisionReuse = Duration.ofMinutes(1), revisionCapacity = 1)).use { c ->
+            val values = mutableListOf<String?>()
+            val observer = launch { c.observe("b").collect { values.add(it?.value) } }
+            runCurrent()
+            for (k in listOf("a", "b")) {
+                c.get(k)
+                c.get(k)
+            }
+            runCurrent()
+            db.invalidate("a")
+            db.invalidate("b")
+            assertEquals(1, c.synchronizeRevisions())
+            runCurrent()
+            assertEquals(null, values.last())
+            assertTrue("v2" in values)
+            assertEquals("v3", c.get("a"))
+            observer.cancelAndJoin()
+        }
     }
 
     @Test

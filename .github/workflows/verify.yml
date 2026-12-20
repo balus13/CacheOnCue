@@ -2,7 +2,7 @@ name: Verify
 on:
   pull_request:
   push:
-    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0]
+    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0]
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,7 +41,7 @@ jobs:
           set -eu
           echo '2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
           ./gradlew clean test publish :cacheoncue-billing:replayForecasts :cacheoncue-adaptive:replayAdaptive
-          ./gradlew :cacheoncue-storage:verifyStorage
+          ./gradlew :cacheoncue-storage:verifyStorage :cacheoncue-cluster:verifyCluster
           cmp verification/forecast.csv build/forecast.csv
           cmp verification/adaptive.csv build/adaptive.csv
           ./gradlew -p examples/consumer clean run forecast adaptive schedule

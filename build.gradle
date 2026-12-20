@@ -104,3 +104,18 @@ project(':cacheoncue-storage') {
         commandLine 'python3', 'integration/probe.py', '--storage'
     }
 }
+
+project(':cacheoncue-cluster') {
+    dependencies {
+        api project(':cacheoncue-scheduler')
+        testImplementation project(':cacheoncue-storage')
+    }
+    tasks.register('verifyCluster', Exec) {
+        dependsOn testClasses, sourceSets.test.runtimeClasspath
+        workingDir rootProject.projectDir
+        doFirst {
+            environment 'CLUSTER_CP', sourceSets.test.runtimeClasspath.asPath
+        }
+        commandLine 'python3', 'integration/probe.py', '--cluster'
+    }
+}
