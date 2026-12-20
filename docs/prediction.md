@@ -1,0 +1,102 @@
+# Monthly demand and cohort planning
+
+Version 0.3.0-SNAPSHOT adds two modules. The generic predictor accepts cycle and visit
+events for one key. The cohort module groups the resulting forecasts, then expands each
+group into time windows accepted by the existing cache. The original BillingPlanner API
+remains available. The new path is opt-in through BillingDemand.
+
+## Run the examples
+
+```bash
+./gradlew clean test publish :cacheoncue-billing:replayForecasts
+cmp verification/forecast.csv build/forecast.csv
+./gradlew -p examples/consumer clean run forecast
+```
+
+The [forecast consumer](../examples/consumer/src/forecast/kotlin/Forecast.kt) resolves
+the billing artifact and its dependencies from the local build repository, independently
+of the inventory example. The [integration test](../framework/billing/src/test/kotlin/BillingDemandTest.kt)
+passes the generated windows to a cache with a controlled clock.
+
+## What information is available to a forecast?
+
+Supply a bounded history for a single key, including all relevant corrections. The predictor
+ignores other keys and events that occurred or became known after the cutoff. The most
+recent known revision wins within each signal and event id. Conflicting final revisions
+with the same timestamp yield CONFLICT. Exact duplicates are harmless. An unsuccessful
+or cancelled payment retracts the event. Overdue status must reflect knowledge at the cutoff.
+
+The reference date is local to the supplied zone. An automatic payment since the start of
+the preceding 12 calendar months, including the current partial month, excludes the account.
+The date estimator receives the first eligible payment day from each of the last three
+complete months in chronological order. Its history length is configurable from one
+to twelve. Missing months and a day range over seven are excluded by default. A cycle
+straddling the month boundary can therefore be excluded. Past target months are invalid.
+A day already past in the current month yields PAST. Month-end dates clamp to the last day.
+
+| Estimator | Calculation for days 10, 10, 16 | Forecast |
+| --- | --- | --- |
+| MEAN (default) | (10 + 10 + 16) / 3 | 12 |
+| MEDIAN | Middle of the sorted observations | 10 |
+| RECENCY | (10 + 20 + 48) / 6 | 13 |
+
+DayEstimator accepts custom implementations. All built-ins round halves up. The default
+uses the original arithmetic mean. The new conflict, elapsed-date and collapsed-window
+rules can differ from the legacy path.
+
+Visit time is optional. First visits in each of the last 12 completed months vote for
+a local four-hour interval. At least three distinct months and a strict majority are
+required by default. Without that evidence the band is absent. The band partitions
+cohorts and does not change the nightly preparation time. Payment timestamps never vote.
+
+## Grouping and memory
+
+Billing partitions include tenant, billing source, authorization scope and schema.
+A cohort also includes the local forecast date, zone identifier and optional time band.
+Authorization still belongs to the application. Membership is never a grant to read data.
+
+* Use CohortIndex for updates during one planning cycle. Serialize access. It stores one
+  entry per observed key, including exclusions, and membership sets for active groups.
+  Older updates are ignored. Equal cutoffs must agree on membership. Newer forecasts
+  move or remove members. Create a fresh index for a new cycle. Input order determines
+  batch order. Do not mutate the index from inside the batch callback.
+* Use forEachCohortBatch for a one-pass snapshot with exactly one final assignment per
+  key. Upstream must deduplicate input. Each full batch is emitted immediately. When
+  all group slots are occupied the least recently accessed partial batch is flushed.
+  Retained key references are bounded by maxSize times maxOpenGroups, excluding data
+  retained by the caller. Several batches can refer to the same cohort. Apply shared
+  budgets across batches and never assume the batch count equals the cohort count.
+
+PreparationWindows resolves wall-clock rules once per group batch. Defaults are BACKING
+at D−3 and HOT at D−1, both 01:00 inclusive to 05:00 exclusive local time. Custom windows
+may cross midnight. A nonexistent local time moves forward by the gap. An overlap uses
+the earlier offset. An interval with no positive duration is omitted. Already ended
+windows are dropped. The host owns scheduling, quotas, cancellation of superseded plans,
+and retry policy. Calling prepare before the window does not enqueue work.
+
+## Reproducible synthetic comparison
+
+[Replay.kt](../framework/billing/src/test/kotlin/Replay.kt) uses a fixed random seed and
+385 accounts in each of four profiles. Each has 12 initial months and six consecutive
+held-out months. Each target month's observations are appended after all three methods
+are scored. All methods see the same 9,240 cases. Dates are generated by construction,
+with visits jittered by at most one day around the underlying anchor.
+
+| Profile | Cases | Within one day, MEAN | MEDIAN | RECENCY |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed payment day | 2,310 | 2,310 | 2,310 | 2,310 |
+| One day of drift every two months | 2,310 | 1,512 | 1,512 | 1,914 |
+| Payment delayed five days every fifth month | 2,310 | 1,377 | 2,310 | 1,371 |
+| Alternating 12-day shift | 2,310 | No forecast | No forecast | No forecast |
+
+The [reference CSV](../verification/forecast.csv) separates coverage, exact hits,
+hits within one day and total absolute error. Divide errors by forecasts, not cases.
+Zero forecasts imply undefined accuracy. A higher within-one-day count can coincide
+with fewer exact hits. Under drift the recency method has 754 exact hits versus 769
+for the mean. Selecting a policy requires a cost objective and independent validation.
+
+A separate streaming check passes four million unique integer keys with precomputed
+assignments, seven source labels and eleven zones through the batching path. A bit
+set checks uniqueness and completeness. The task runs with a 256 MiB Java heap.
+This test does not execute four million forecasts, user sessions, cache requests or
+backend calls. It does not measure production performance or historical adoption.

@@ -38,8 +38,25 @@ project(':cacheoncue-api') {
 project(':cacheoncue-core') {
     dependencies { api project(':cacheoncue-api') }
 }
+project(':cacheoncue-cohorts') {
+    dependencies {
+        api project(':cacheoncue-api')
+        api project(':cacheoncue-prediction')
+    }
+}
 project(':cacheoncue-billing') {
     sourceSets.main.kotlin.srcDir rootProject.file('core/src')
+    dependencies { api project(':cacheoncue-cohorts') }
     dependencies { testImplementation project(':cacheoncue-core') }
     dependencies { api project(':cacheoncue-api') }
+}
+
+project(':cacheoncue-billing') {
+    tasks.register('replayForecasts', JavaExec) {
+        dependsOn testClasses
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'io.github.balus13.cacheoncue.billing.ReplayKt'
+        maxHeapSize = '256m'
+        args rootProject.layout.buildDirectory.file('forecast.csv').get().asFile.absolutePath
+    }
 }

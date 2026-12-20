@@ -1,0 +1,13 @@
+profile,estimate,cases,forecast,exact,within_one_day,total_absolute_error_days
+stable,MEAN,2310,2310,770,2310,1540
+stable,MEDIAN,2310,2310,770,2310,1540
+stable,RECENCY,2310,2310,770,2310,1540
+drift,MEAN,2310,2310,769,1512,2339
+drift,MEDIAN,2310,2310,769,1512,2339
+drift,RECENCY,2310,2310,754,1914,1952
+outlier,MEAN,2310,2310,318,1377,3405
+outlier,MEDIAN,2310,2310,771,2310,1539
+outlier,RECENCY,2310,2310,480,1371,3409
+irregular,MEAN,2310,0,0,0,0
+irregular,MEDIAN,2310,0,0,0,0
+irregular,RECENCY,2310,0,0,0,0

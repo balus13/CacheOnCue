@@ -1,6 +1,13 @@
 # Changelog
 
-## v0.2.0-SNAPSHOT (unreleased)
+## v0.3.0-SNAPSHOT (unreleased)
+
+- Add interchangeable monthly estimators, cutoff-aware event revisions and optional visit bands.
+- Group forecasts by isolation domain, date, zone and band. Support incremental updates and bounded streaming.
+- Resolve preparation windows per batch and verify the independent forecast consumer.
+- Compare forecasts on held-out synthetic months and check batching for four million synthetic assignments.
+
+## v0.2.0-SNAPSHOT (accepted private baseline)
 
 - Add generic Kotlin/JVM contracts, a coroutine runtime and an optional billing planner.
 - Coalesce concurrent requests, observe refreshed values and fence late responses after invalidation.

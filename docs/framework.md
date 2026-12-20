@@ -1,4 +1,4 @@
-# CacheOnCue v0.2.0-SNAPSHOT · Runtime design
+# CacheOnCue v0.3.0-SNAPSHOT · Runtime design
 
 Status — private development. Kotlin 2.1.21, JVM 17 bytecode. The packages under
 `io.github.balus13.cacheoncue` are provisional. The project has no public Maven release.
@@ -9,7 +9,9 @@ Status — private development. Kotlin 2.1.21, JVM 17 bytecode. The packages und
 | --- | --- | --- |
 | cacheoncue-api | Generic source, snapshots, storage, cache lifecycle and typed prediction contracts | Coroutines and Kotlin |
 | cacheoncue-core | Factory, per-key concurrency, age policy, observation and bounded in-memory tiers | api |
-| cacheoncue-billing | Optional payment history adapter plus the original Kotlin reference sources | api |
+| cacheoncue-prediction | Monthly estimators, event revisions and optional local visit bands | Kotlin |
+| cacheoncue-cohorts | Incremental membership, bounded batches and local preparation windows | api, prediction |
+| cacheoncue-billing | Optional payment history adapters plus the original Kotlin reference sources | api, cohorts |
 
 The generic library does not import account types. The billing adapter uses the same
 [forecast implementation](../core/src/Plan.kt) as the original sample. The old namespace
@@ -24,10 +26,10 @@ destination is the local directory `build/repository`. For an independent Gradle
 point a Maven repository at that directory and include the following dependency.
 
 ```kotlin
-implementation("io.github.balus13.cacheoncue:cacheoncue-core:0.2.0-SNAPSHOT")
+implementation("io.github.balus13.cacheoncue:cacheoncue-core:0.3.0-SNAPSHOT")
 ```
 
-Add `io.github.balus13.cacheoncue:cacheoncue-billing:0.2.0-SNAPSHOT` for the monthly
+Add `io.github.balus13.cacheoncue:cacheoncue-billing:0.3.0-SNAPSHOT` for the monthly
 payment strategy. The [inventory app](../examples/consumer/build.gradle) restricts the
 CacheOnCue group to the local repository so a missing artifact fails the build.
 
@@ -92,8 +94,6 @@ windows, reads after invalidation and source call counts. Do not share writes or
 local queue files across the two implementations. To roll back, stop the new job producer,
 close the cache and resume the previous path from a clean local store.
 
-## Next experiment
+## Evaluation
 
-Evaluate multiple visit estimators and cohort construction using a time-based holdout.
-Report source calls, preparation cost, correct displays, missing displays and stale displays
-by source under an equal budget. The v0.1 synthetic study did not measure the new runtime.
+See the [monthly forecast comparison](prediction.md) for the temporal holdout and streaming checks. The earlier synthetic cache study uses the reference implementation.

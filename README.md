@@ -4,17 +4,23 @@ Predictive snapshot caching for Kotlin/JVM.
 
 An account screen may open at the same point in each billing cycle. CacheOnCue uses payment history to propose a visit date, schedules preparation within source limits and checks snapshot freshness before display. A durable copy can survive hot-cache eviction.
 
-**[v0.2.0-SNAPSHOT](RELEASE.md) · Source evaluation** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+**[v0.3.0-SNAPSHOT](RELEASE.md) · Source evaluation** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+
+## Forecast and group visits
+
+The [monthly planning guide](docs/prediction.md) covers three estimators, optional
+visit-hour bands, incremental membership and streaming cohorts. See the
+[standalone forecast example](examples/consumer/src/forecast/kotlin/Forecast.kt).
 
 ## Try the development API
 
 This is an unpublished snapshot. Use a JDK (17 or 21). The wrapper downloads Gradle 8.12.1.
 The first command runs the module tests and writes artifacts to `build/repository` inside this checkout.
-The second builds a separate inventory application using only the generic library and its transitive dependencies.
+The second builds two separate examples. Inventory uses the generic library and forecast uses the optional billing adapter.
 
 ```bash
 ./gradlew clean test publish
-./gradlew -p examples/consumer clean run
+./gradlew -p examples/consumer clean run forecast
 ```
 
 ```kotlin
