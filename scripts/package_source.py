@@ -1,0 +1,64 @@
+"""Create a deterministic source ZIP from a clean Git index without dependencies."""
+import hashlib
+from pathlib import Path, PurePosixPath
+import re
+import subprocess
+from zipfile import ZipFile, ZipInfo
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT)
+
+
+def main():
+    if git("diff", "--name-only"):
+        raise SystemExit("Unstaged changes detected. Review the source tree before packaging.")
+    version = git("show", ":VERSION").decode().strip()
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        raise SystemExit("Invalid VERSION")
+    for path in ("README.md", "CHANGELOG.md", "RELEASE.md", "site/index.html"):
+        if "v" + version not in git("show", ":" + path).decode():
+            raise SystemExit(f"Version mismatch in {path}")
+    if f'version: "{version}"' not in git("show", ":CITATION.cff").decode().splitlines():
+        raise SystemExit("Citation version mismatch")
+    files = {}
+    for entry in git("ls-files", "--stage", "-z").split(b"\0"):
+        if not entry:
+            continue
+        meta, name = entry.decode().split("\t", 1)
+        mode, oid, stage = meta.split()
+        path = PurePosixPath(name)
+        if mode not in ("100644", "100755") or stage != "0":
+            raise SystemExit(f"Unsupported index entry {path}")
+        if any(p in {".tools", ".servers", "build", ".git", "__pycache__"} for p in path.parts):
+            raise SystemExit(f"Unexpected directory in {path}")
+        if path.suffix not in {".md", ".kt", ".py", ".csv", ".json", ".sh", ".txt",
+                               ".html", ".cjs", ".cff", ".sha256", ".yml"} and name not in {
+                ".gitignore", ".gitattributes", "LICENSE", "NOTICE", "VERSION", "checksums",
+                "deps", "integration/pins"}:
+            raise SystemExit(f"Review unexpected file {path}")
+        files[name] = (int(mode, 8), git("cat-file", "blob", oid))
+    for name in ("LICENSE", "NOTICE", "AUTHORS.md", "SECURITY.md", ".github/VULNERABILITY_REPORT.yml"):
+        if name not in files:
+            raise SystemExit(f"Missing {name}")
+    prefix = f"CacheOnCue-{version}"
+    target = ROOT / "build" / f"{prefix}-source.zip"
+    target.parent.mkdir(exist_ok=True)
+    with ZipFile(target, "w") as archive:
+        for name, (mode, data) in sorted(files.items()):
+            info = ZipInfo(f"{prefix}/{name}", (1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = mode << 16
+            archive.writestr(info, data)
+    with ZipFile(target) as archive:
+        if archive.testzip() or len(archive.infolist()) != len(files):
+            raise SystemExit("Archive integrity check failed")
+    digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    target.with_suffix(".zip.sha256").write_text(f"{digest}  {target.name}\n")
+    print(f"PASS {len(files)} source files, SHA-256 {digest}")
+
+
+if __name__ == "__main__":
+    main()
