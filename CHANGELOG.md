@@ -1,6 +1,12 @@
 # Changelog
 
-## v0.5.0-SNAPSHOT (unreleased)
+## v0.6.0-SNAPSHOT (unreleased)
+
+- Add a JDBC snapshot ledger and a loopback Redis adapter with bounded TTL.
+- Promote fresh snapshots, fence superseded writes and coalesce local source requests.
+- Measure storage outcomes and exercise expiry, outages and concurrent invalidation on real servers.
+
+## v0.5.0-SNAPSHOT (accepted private baseline)
 
 - Dispatch bounded preparation waves independently per source with backoff and overload pauses.
 - Deduplicate plans, cancel pending jobs and expose queue metrics.

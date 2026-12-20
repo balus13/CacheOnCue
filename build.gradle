@@ -88,3 +88,19 @@ project(':cacheoncue-scheduler') {
         testImplementation project(':cacheoncue-cohorts')
     }
 }
+
+project(':cacheoncue-storage') {
+    dependencies {
+        api project(':cacheoncue-core')
+        testImplementation project(':cacheoncue-scheduler')
+    }
+    tasks.register('verifyStorage', Exec) {
+        dependsOn testClasses
+        dependsOn sourceSets.test.runtimeClasspath
+        workingDir rootProject.projectDir
+        doFirst {
+            environment 'STORAGE_CP', sourceSets.test.runtimeClasspath.asPath
+        }
+        commandLine 'python3', 'integration/probe.py', '--storage'
+    }
+}

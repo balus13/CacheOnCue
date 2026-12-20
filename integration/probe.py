@@ -1,4 +1,5 @@
 """Local synthetic two-JVM fault harness. No connection parameters from the host."""
+import sys
 import os, socket, subprocess as sp, time, tempfile, secrets, select
 from pathlib import Path
 from contextlib import ExitStack
@@ -69,6 +70,24 @@ if __name__=="__main__":
         cleanup.callback(stopdb)
         startdb()
         r=redis()
+        if sys.argv[1:] == ["--storage"]:
+            def storage(scenario):
+                cp = os.environ["STORAGE_CP"] + os.pathsep + str(base / "postgresql-42.7.8.jar")
+                sp.run(["java", "-cp", cp, "io.github.balus13.cacheoncue.storage.StorageProbeKt",
+                        scenario], env=env, check=True, timeout=40)
+            storage("plan")
+            storage("repair")
+            storage("expiry")
+            halt(r)
+            storage("redis-down")
+            r = redis()
+            storage("restore")
+            storage("timing")
+            stopdb()
+            storage("pg-down")
+            startdb()
+            storage("race")
+            sys.exit(0)
         a,b=worker(),worker()
         assert a.pid!=b.pid
         expect(a,"early","APPLIED")
