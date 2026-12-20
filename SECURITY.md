@@ -1,7 +1,11 @@
-# Security
+# Security policy
 
-This is an evaluation build for isolated synthetic workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run the integration suite as an unprivileged user on a disposable machine. Keep the test ports on loopback.
+CacheOnCue v0.1.0 is an evaluation build for synthetic workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
 
-Do not post suspected vulnerabilities, tokens or private logs in public issues. A private reporting channel has not yet been configured. Until one is available, contact the maintainer through an established private channel to request a secure reporting route before sending details.
+## Report a suspected vulnerability
 
-Include the revision, runtime, affected module, observable impact and a minimal synthetic reproduction. No response-time commitment is in place.
+Use [GitHub Private Vulnerability Reporting](https://github.com/balus13/CacheOnCue/security/advisories). Choose **Report a vulnerability** and confirm that the submission is private. If the button is unavailable, keep the details private until the maintainer provides a secure channel. Never put the report in an issue, pull request, discussion or public log.
+
+Include the affected version or full commit SHA, runtime, component, expected behavior and observed impact. Describe the smallest reproduction using synthetic data. Remove credentials, account identifiers, endpoints and customer information. For a possible disclosure across accounts, use fictitious accounts and explain the expected access boundary.
+
+The maintainer reviews reports privately and coordinates any fix and disclosure with the reporter. There is no guaranteed response time or support window. For ordinary functional defects, follow [the contribution guide](CONTRIBUTING.md).

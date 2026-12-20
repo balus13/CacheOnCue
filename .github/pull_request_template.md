@@ -1,3 +1,5 @@
+For suspected vulnerabilities, use the [private reporting instructions](https://github.com/balus13/CacheOnCue/security/policy). Keep security details out of pull requests.
+
 ## Change and motivation
 
 ## Verification
