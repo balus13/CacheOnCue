@@ -11,7 +11,7 @@ for(const line of lines){
  const r=Object.fromEntries(line.split(',').map((v,i)=>[keys[i],v]));
  nodes.reg.value=r.regime; nodes.mode.value=r.mode;nodes.reg.onchange();
  for(const name of ['fast','stale','sync','total']){
-   assert.equal(nodes[name].textContent,Number(r[name]).toFixed(2)+(['fast','stale'].includes(name)?'%':''));
+   assert.equal(nodes[name].textContent,Number(r[name]).toFixed(2)+(name==='stale'?'%':''));
  }
  assert.equal(nodes.bar.value,+r.fast);
  assert(nodes.note.textContent.startsWith(r.seeds_above_2pct+' of 30'));
