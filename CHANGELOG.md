@@ -1,6 +1,13 @@
 # Changelog
 
-## v0.9.0-SNAPSHOT (unreleased)
+## v0.10.0-SNAPSHOT (unreleased)
+
+- Persist immutable monthly cohort evidence in PostgreSQL with retention and restart checks.
+- Select a profile using paired replay results and explicit source quality limits.
+- Pause preparation for affected sources on outages or missing history.
+- Run a four-million-key planner fixture and pin top-level JVM API signatures.
+
+## v0.9.0-SNAPSHOT (private development baseline)
 
 - Add opt-in cohort timing, bounded drift correction and change-aware preparation.
 - Rank jobs under shared source and hourly limits with explicit skip reasons.

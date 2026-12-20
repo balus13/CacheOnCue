@@ -43,6 +43,7 @@ internal object TextCodec : SnapshotCodec<String> {
 
 fun main(args: Array<String>): Unit = runBlocking {
     val pool = LocalPool()
+    checkHistory(pool, args.single())
     val pg = PostgresSnapshots(pool, "scope-v1")
     val redis = RedisSnapshots(System.getenv("DC_REDIS").toInt(), System.getenv("DC_RPASS"))
     val key = "record"

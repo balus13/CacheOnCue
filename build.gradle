@@ -154,3 +154,15 @@ project(':cacheoncue-observability') {
         args providers.gradleProperty('prefetchSeed').getOrElse('901')
     }
 }
+
+project(':cacheoncue-storage') {
+    dependencies { testImplementation project(':cacheoncue-adaptive') }
+}
+project(':cacheoncue-adaptive') {
+    tasks.register('scaleGuarded', JavaExec) {
+        dependsOn testClasses
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'io.github.balus13.cacheoncue.adaptive.GuardedScaleKt'
+        maxHeapSize = '256m'
+    }
+}
