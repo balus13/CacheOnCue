@@ -9,3 +9,4 @@ java -cp "$compiler" org.jetbrains.kotlin.cli.jvm.K2JVMCompiler -Werror -jvm-tar
 python3 notices.py build/visit.jar
 java -cp "$cp:build/visit.jar" PlanVisitKt | tee build/visit.txt
 diff -u examples/expected.txt build/visit.txt
+sha256sum -c verification/visit.sha256
