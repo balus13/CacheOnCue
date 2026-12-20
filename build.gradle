@@ -81,3 +81,10 @@ project(':cacheoncue-adaptive') {
         }
     }
 }
+
+project(':cacheoncue-scheduler') {
+    dependencies {
+        api project(':cacheoncue-core')
+        testImplementation project(':cacheoncue-cohorts')
+    }
+}

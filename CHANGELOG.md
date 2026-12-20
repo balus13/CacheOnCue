@@ -1,6 +1,13 @@
 # Changelog
 
-## v0.4.0-SNAPSHOT (unreleased)
+## v0.5.0-SNAPSHOT (unreleased)
+
+- Dispatch bounded preparation waves independently per source with backoff and overload pauses.
+- Deduplicate plans, cancel pending jobs and expose queue metrics.
+- Restore a local checkpoint and exercise process interruption and replay.
+- Verify the adaptive planner and scheduler together in a standalone Maven consumer.
+
+## v0.4.0-SNAPSHOT (accepted private baseline)
 
 - Add optional feedback-driven estimator selection, drift detection and bounded date correction.
 - Compare prefetch windows and allocate a shared planning budget across cohorts per source.

@@ -2,7 +2,7 @@ name: Verify
 on:
   pull_request:
   push:
-    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0]
+    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0]
   workflow_dispatch:
 permissions:
   contents: read
@@ -43,7 +43,7 @@ jobs:
           ./gradlew clean test publish :cacheoncue-billing:replayForecasts :cacheoncue-adaptive:replayAdaptive
           cmp verification/forecast.csv build/forecast.csv
           cmp verification/adaptive.csv build/adaptive.csv
-          ./gradlew -p examples/consumer clean run forecast adaptive
+          ./gradlew -p examples/consumer clean run forecast adaptive schedule
           python3 scripts/package_source.py
           (cd build && sha256sum -c "CacheOnCue-$(cat ../VERSION)-source.zip.sha256")
       - name: Check commit email privacy without printing addresses

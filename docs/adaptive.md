@@ -1,4 +1,4 @@
-# Adaptive planning · v0.4.0-SNAPSHOT
+# Adaptive planning · v0.5.0-SNAPSHOT
 
 This optional module chooses a calendar estimator, applies a bounded day correction
 and ranks prefetch windows under per-source call budgets. It requires no model service.
@@ -8,7 +8,7 @@ A planned hot hit gives no assurance of freshness, authorization or actual avail
 ## Connect one planning cycle
 
 Use the local Maven repository described in the [runtime guide](framework.md).
-Add `io.github.balus13.cacheoncue:cacheoncue-adaptive:0.4.0-SNAPSHOT`. For payment
+Add `io.github.balus13.cacheoncue:cacheoncue-adaptive:0.5.0-SNAPSHOT`. For payment
 histories add the billing artifact at the same version. See the [independent consumer](../examples/consumer/src/adaptive/kotlin/Adaptive.kt)
 and the [monthly replay](../framework/adaptive/src/test/kotlin/AdaptiveReplay.kt).
 
@@ -22,7 +22,7 @@ and the [monthly replay](../framework/adaptive/src/test/kotlin/AdaptiveReplay.kt
 3. Call AdaptiveOptimizer.decide before seeing outcomes. Request one key per account.
    Include every cohort sharing each source in one BudgetPlanner.allocate call.
    Preserve the returned decision including its original candidates until feedback arrives.
-4. Dispatch the allocated jobs during their windows via cache.prepare. The host handles
+4. Use the [scheduler](scheduler.md) or call cache.prepare directly. The host configures
    retries, obsolete work and real-time rate limits. A zero-job result still allows
    ordinary reads. Never interpret QUOTA as an authorization failure.
 5. For every eligible account, even when skipped for quota, record the first actual
