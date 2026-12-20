@@ -1,6 +1,12 @@
 # Changelog
 
-## v0.7.0-SNAPSHOT (unreleased)
+## v0.8.0-SNAPSHOT (unreleased)
+
+- Instrument lookups, actual source calls, forecast outcomes and durations with Micrometer.
+- Propagate OpenTelemetry trace context across detached loads and add a Prometheus example.
+- Include runtime and forecast dashboards, seeded comparisons and a latency report.
+
+## v0.7.0-SNAPSHOT (accepted private baseline)
 
 - Coordinate source limits, leased jobs, renewals, retries and overload pauses through PostgreSQL.
 - Support opt-in bounded revision reuse, cross-node reconciliation and strict reads by default.

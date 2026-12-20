@@ -260,6 +260,7 @@ internal constructor(
                     val ticket = generation(key)
                     val head = readHead(key)
                     if (!eligible(head)) {
+                        currentCoroutineContext()[CacheObservation]?.lookup(false)
                         count(StorageEvent.MISS)
                         return@withContext load(key, head, Tier.HOT)
                     }
@@ -268,6 +269,7 @@ internal constructor(
                         synchronized(guard) { forget(key) }
                         return@repeat
                     }
+                    currentCoroutineContext()[CacheObservation]?.lookup(true)
                     publish(key, ticket, hit, false)
                     val interval = policy.refreshAfter
                     if (
@@ -284,7 +286,7 @@ internal constructor(
             }
         }
 
-    private fun background(key: String, head: Head, interval: Duration) {
+    private suspend fun background(key: String, head: Head, interval: Duration) {
         val now = clock.instant()
         synchronized(guard) {
             val last = attempts[key]
@@ -298,7 +300,9 @@ internal constructor(
             attempts[key] = now
             if (attempts.size > policy.pending) attempts.remove(attempts.keys.first())
         }
-        scope.launch {
+        scope.launch(
+            currentCoroutineContext()[CacheObservation] ?: kotlin.coroutines.EmptyCoroutineContext
+        ) {
             try {
                 load(key, head, Tier.HOT)
             } catch (failure: Exception) {
@@ -316,6 +320,9 @@ internal constructor(
     )
 
     private suspend fun load(key: String, head: Head?, tier: Tier): Snapshot<V> {
+        val trace =
+            currentCoroutineContext()[CacheObservation]?.trace
+                ?: kotlin.coroutines.EmptyCoroutineContext
         val flight = Flight(key, head?.revision)
         val task =
             synchronized(guard) {
@@ -325,7 +332,7 @@ internal constructor(
                         if (loads.size >= policy.pending) throw CacheBusyException()
                         val ticket = generation(key)
                         val result =
-                            scope.async(start = CoroutineStart.LAZY) {
+                            scope.async(trace, start = CoroutineStart.LAZY) {
                                 val value =
                                     withTimeout(policy.sourceTimeout.toMillis()) {
                                         permits.withPermit {

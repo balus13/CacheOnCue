@@ -1,0 +1,243 @@
+{
+  "uid": "cacheoncue-runtime",
+  "title": "CacheOnCue · Runtime",
+  "schemaVersion": 39,
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "prometheus",
+        "type": "datasource",
+        "query": "prometheus",
+        "label": "Prometheus",
+        "refresh": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "title": "Cache hit ratio",
+      "id": 1,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (cache) (rate(cacheoncue_lookups_total{outcome=\"hit\"}[$__rate_interval])) / sum by (cache) (rate(cacheoncue_lookups_total[$__rate_interval]))",
+          "legendFormat": "{{cache}}"
+        }
+      ]
+    },
+    {
+      "title": "Source calls per second",
+      "id": 2,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (cache) (rate(cacheoncue_calls_total{operation=\"source\"}[$__rate_interval]))",
+          "legendFormat": "{{cache}}"
+        }
+      ]
+    },
+    {
+      "title": "Read latency",
+      "id": 3,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "histogram_quantile(0.5, sum by (le,cache) (rate(cacheoncue_duration_seconds_bucket{operation=\"read\",result=\"ok\"}[$__rate_interval])))",
+          "legendFormat": "{{cache}} P50"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "histogram_quantile(0.95, sum by (le,cache) (rate(cacheoncue_duration_seconds_bucket{operation=\"read\",result=\"ok\"}[$__rate_interval])))",
+          "legendFormat": "{{cache}} P95"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "histogram_quantile(0.99, sum by (le,cache) (rate(cacheoncue_duration_seconds_bucket{operation=\"read\",result=\"ok\"}[$__rate_interval])))",
+          "legendFormat": "{{cache}} P99"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "histogram_quantile(0.999, sum by (le,cache) (rate(cacheoncue_duration_seconds_bucket{operation=\"read\",result=\"ok\"}[$__rate_interval])))",
+          "legendFormat": "{{cache}} P99.9"
+        }
+      ]
+    },
+    {
+      "title": "Read errors per second",
+      "id": 4,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (cache) (rate(cacheoncue_duration_seconds_count{operation=\"read\",result=\"error\"}[$__rate_interval]))",
+          "legendFormat": "{{cache}}"
+        }
+      ]
+    },
+    {
+      "title": "Read attempts per second",
+      "id": 5,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (cache) (rate(cacheoncue_calls_total{operation=\"read\"}[$__rate_interval]))",
+          "legendFormat": "{{cache}}"
+        }
+      ]
+    },
+    {
+      "title": "Source call reduction vs uncached",
+      "id": 6,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "1 - sum by (cache) (rate(cacheoncue_calls_total{operation=\"source\"}[$__rate_interval])) / sum by (cache) (rate(cacheoncue_calls_total{operation=\"read\"}[$__rate_interval]))",
+          "legendFormat": "{{cache}}"
+        }
+      ]
+    }
+  ]
+}

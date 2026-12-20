@@ -119,3 +119,27 @@ project(':cacheoncue-cluster') {
         commandLine 'python3', 'integration/probe.py', '--cluster'
     }
 }
+
+project(':cacheoncue-observability') {
+    dependencies {
+        api project(':cacheoncue-api')
+        api 'io.micrometer:micrometer-core:1.14.5'
+        api 'io.opentelemetry:opentelemetry-api:1.48.0'
+        testImplementation 'io.opentelemetry:opentelemetry-sdk-testing:1.48.0'
+        testImplementation 'io.micrometer:micrometer-registry-prometheus:1.14.5'
+        testImplementation project(':cacheoncue-core')
+        testImplementation project(':cacheoncue-adaptive')
+    }
+    tasks.register('benchmark', JavaExec) {
+        dependsOn testClasses
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'io.github.balus13.cacheoncue.observability.BenchmarkKt'
+        args rootProject.layout.buildDirectory.dir('performance').get().asFile.absolutePath
+        args providers.gradleProperty('benchmarkSeed').getOrElse('20261220')
+    }
+}
+
+tasks.register('performanceReport', Exec) {
+    dependsOn ':cacheoncue-observability:benchmark'
+    commandLine 'python3', 'scripts/performance_report.py'
+}

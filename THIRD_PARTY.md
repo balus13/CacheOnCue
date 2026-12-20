@@ -10,3 +10,8 @@ The separate Gradle distribution is verified using the checksum in gradle-wrappe
 Gradle resolves Kotlin 2.1.21 and kotlinx-coroutines 1.8.0 from Maven Central.
 JUnit 4.13.2 and kotlinx-coroutines-test 1.8.0 are used for testing.
 The reference dependency inventory above covers the shell build only.
+
+The optional observability module uses Micrometer Core 1.14.5 and OpenTelemetry API
+1.48.0. The example and tests use Micrometer Registry Prometheus 1.14.5 and tests
+use OpenTelemetry SDK Testing 1.48.0. Gradle resolves these from Maven Central.
+No Grafana or Prometheus server binaries are included in the source distribution.

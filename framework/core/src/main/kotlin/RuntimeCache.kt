@@ -53,6 +53,7 @@ internal class RuntimeCache<K : Any, V : Any>(
 
     override suspend fun read(key: K): Snapshot<V> {
         currentCoroutineContext().ensureActive()
+        val observation = currentCoroutineContext()[CacheObservation]
         var work: Deferred<Snapshot<V>>? = null
         val cached =
             synchronized(lock) {
@@ -62,7 +63,7 @@ internal class RuntimeCache<K : Any, V : Any>(
                 val interval = refreshAfter
                 val last = attempts[key]
                 if (hit == null) {
-                    work = load(key, Tier.HOT, false)
+                    work = load(key, Tier.HOT, false, observation)
                 } else if (
                     interval != null &&
                         Duration.between(hit.verifiedAt, now) >= interval &&
@@ -70,7 +71,7 @@ internal class RuntimeCache<K : Any, V : Any>(
                         key !in loads &&
                         loads.size < limit
                 ) {
-                    work = load(key, Tier.HOT, true)
+                    work = load(key, Tier.HOT, true, observation)
                     attempts.remove(key)
                     attempts[key] = now
                     if (attempts.size > limit) {
@@ -79,21 +80,24 @@ internal class RuntimeCache<K : Any, V : Any>(
                 }
                 hit
             }
+        observation?.lookup(cached != null)
         work?.start()
         return cached ?: checkNotNull(work).await()
     }
 
     override suspend fun refresh(key: K): Snapshot<V> {
         currentCoroutineContext().ensureActive()
+        val observation = currentCoroutineContext()[CacheObservation]
         return synchronized(lock) {
                 checkOpen()
-                load(key, Tier.HOT, false)
+                load(key, Tier.HOT, false, observation)
             }
             .await()
     }
 
     override suspend fun prepare(job: Preparation<K>): Boolean {
         currentCoroutineContext().ensureActive()
+        val observation = currentCoroutineContext()[CacheObservation]
         val task =
             synchronized(lock) {
                 checkOpen()
@@ -101,14 +105,19 @@ internal class RuntimeCache<K : Any, V : Any>(
                 if (now < job.due || now >= job.deadline) {
                     return false
                 }
-                load(job.key, job.tier, false)
+                load(job.key, job.tier, false, observation)
             }
         task.await()
         return true
     }
 
     // The caller holds lock. Lazy start keeps the source outside the critical section.
-    private fun load(key: K, tier: Tier, background: Boolean): Deferred<Snapshot<V>> {
+    private fun load(
+        key: K,
+        tier: Tier,
+        background: Boolean,
+        observation: CacheObservation?,
+    ): Deferred<Snapshot<V>> {
         loads[key]?.let {
             if (tier == Tier.HOT) {
                 it.tier = Tier.HOT
@@ -120,7 +129,10 @@ internal class RuntimeCache<K : Any, V : Any>(
         }
         val flight = Load<V>(tier)
         flight.result =
-            scope.async(start = CoroutineStart.LAZY) {
+            scope.async(
+                observation?.trace ?: kotlin.coroutines.EmptyCoroutineContext,
+                start = CoroutineStart.LAZY,
+            ) {
                 try {
                     val value =
                         withTimeout(timeoutMillis) { permits.withPermit { source.fetch(key) } }

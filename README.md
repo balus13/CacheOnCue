@@ -4,7 +4,13 @@ Predictive snapshot caching for Kotlin/JVM.
 
 An account screen may open at the same point in each billing cycle. CacheOnCue uses payment history to propose a visit date, schedules preparation within source limits and checks snapshot freshness before display. A durable copy can survive hot-cache eviction.
 
-**[v0.7.0-SNAPSHOT](RELEASE.md) · Source evaluation** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+**[v0.8.0-SNAPSHOT](RELEASE.md) · Source evaluation** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+
+## Observe and compare
+
+The [observability guide](docs/observability.md) connects Micrometer, Prometheus,
+OpenTelemetry and two Grafana dashboards. Run `./gradlew performanceReport` for a
+synthetic comparison of cache policies and a separate concurrency test.
 
 ## Coordinate workers
 
@@ -39,11 +45,11 @@ visit-hour bands, incremental membership and streaming cohorts. See the
 
 This is an unpublished snapshot. Use a JDK (17 or 21). The wrapper downloads Gradle 8.12.1.
 The first command runs the module tests and writes artifacts to `build/repository` inside this checkout.
-The second builds four examples covering inventory, forecasts, adaptive planning and scheduled execution.
+The second builds five examples covering inventory, forecasts, adaptive planning, scheduled execution and telemetry.
 
 ```bash
 ./gradlew clean test publish
-./gradlew -p examples/consumer clean run forecast adaptive schedule
+./gradlew -p examples/consumer clean run forecast adaptive schedule telemetry
 ```
 
 ```kotlin

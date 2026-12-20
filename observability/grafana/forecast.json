@@ -1,0 +1,216 @@
+{
+  "uid": "cacheoncue-forecast",
+  "title": "CacheOnCue · Forecasts and preparation",
+  "schemaVersion": 39,
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "prometheus",
+        "type": "datasource",
+        "query": "prometheus",
+        "label": "Prometheus",
+        "refresh": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "title": "Visits within one calendar day",
+      "id": 1,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (cache) (rate(cacheoncue_predictions_total{outcome=~\"exact|near\"}[$__rate_interval])) / sum by (cache) (rate(cacheoncue_predictions_total{outcome=~\"exact|near|outside\"}[$__rate_interval]))",
+          "legendFormat": "{{cache}}"
+        }
+      ]
+    },
+    {
+      "title": "Exact day accuracy",
+      "id": 2,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (cache) (rate(cacheoncue_predictions_total{outcome=~\"exact\"}[$__rate_interval])) / sum by (cache) (rate(cacheoncue_predictions_total{outcome=~\"exact|near|outside\"}[$__rate_interval]))",
+          "legendFormat": "{{cache}}"
+        }
+      ]
+    },
+    {
+      "title": "Confirmed absence ratio",
+      "id": 3,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (cache) (rate(cacheoncue_predictions_total{outcome=~\"absent\"}[$__rate_interval])) / sum by (cache) (rate(cacheoncue_predictions_total[$__rate_interval]))",
+          "legendFormat": "{{cache}}"
+        }
+      ]
+    },
+    {
+      "title": "Preparation attempts per second",
+      "id": 4,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (cache) (rate(cacheoncue_calls_total{operation=\"prepare\"}[$__rate_interval]))",
+          "legendFormat": "{{cache}}"
+        }
+      ]
+    },
+    {
+      "title": "Preparation errors per second",
+      "id": 5,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (cache) (rate(cacheoncue_duration_seconds_count{operation=\"prepare\",result=\"error\"}[$__rate_interval]))",
+          "legendFormat": "{{cache}}"
+        }
+      ]
+    },
+    {
+      "title": "Skipped windows per second",
+      "id": 6,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (cache) (rate(cacheoncue_duration_seconds_count{operation=\"prepare\",result=\"skipped\"}[$__rate_interval]))",
+          "legendFormat": "{{cache}}"
+        }
+      ]
+    }
+  ]
+}
