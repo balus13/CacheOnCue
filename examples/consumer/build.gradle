@@ -12,7 +12,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'io.github.balus13.cacheoncue:cacheoncue-core:0.3.0-SNAPSHOT'
+    implementation 'io.github.balus13.cacheoncue:cacheoncue-core:0.4.0-SNAPSHOT'
 }
 
 application { mainClass = 'InventoryKt' }
@@ -20,10 +20,20 @@ application { mainClass = 'InventoryKt' }
 // Resolve prediction and billing from Maven metadata in a separate source set.
 sourceSets { forecast }
 dependencies {
-    forecastImplementation 'io.github.balus13.cacheoncue:cacheoncue-billing:0.3.0-SNAPSHOT'
+    forecastImplementation 'io.github.balus13.cacheoncue:cacheoncue-billing:0.4.0-SNAPSHOT'
 }
 tasks.register('forecast', JavaExec) {
     dependsOn forecastClasses
     classpath = sourceSets.forecast.runtimeClasspath
     mainClass = 'ForecastKt'
+}
+
+sourceSets { adaptive }
+dependencies {
+    adaptiveImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:0.4.0-SNAPSHOT'
+}
+tasks.register('adaptive', JavaExec) {
+    dependsOn adaptiveClasses
+    classpath = sourceSets.adaptive.runtimeClasspath
+    mainClass = 'AdaptiveKt'
 }

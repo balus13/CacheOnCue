@@ -60,3 +60,21 @@ project(':cacheoncue-billing') {
         args rootProject.layout.buildDirectory.file('forecast.csv').get().asFile.absolutePath
     }
 }
+
+project(':cacheoncue-adaptive') {
+    dependencies {
+        api project(':cacheoncue-cohorts')
+        testImplementation project(':cacheoncue-core')
+        testImplementation project(':cacheoncue-billing')
+    }
+}
+
+project(':cacheoncue-adaptive') {
+    tasks.register('replayAdaptive', JavaExec) {
+        dependsOn testClasses
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'io.github.balus13.cacheoncue.adaptive.AdaptiveReplayKt'
+        maxHeapSize = '256m'
+        args rootProject.layout.buildDirectory.file('adaptive.csv').get().asFile.absolutePath
+    }
+}

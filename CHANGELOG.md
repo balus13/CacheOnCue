@@ -1,6 +1,12 @@
 # Changelog
 
-## v0.3.0-SNAPSHOT (unreleased)
+## v0.4.0-SNAPSHOT (unreleased)
+
+- Add optional feedback-driven estimator selection, drift detection and bounded date correction.
+- Compare prefetch windows and allocate a shared planning budget across cohorts per source.
+- Expose decision evidence and replay a synthetic comparison against a fixed policy.
+
+## v0.3.0-SNAPSHOT (accepted private baseline)
 
 - Add interchangeable monthly estimators, cutoff-aware event revisions and optional visit bands.
 - Group forecasts by isolation domain, date, zone and band. Support incremental updates and bounded streaming.

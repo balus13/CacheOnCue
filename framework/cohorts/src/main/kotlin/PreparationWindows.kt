@@ -14,6 +14,17 @@ data class PreparationWindow(
     init {
         require(daysBefore >= 1 && start != end)
     }
+
+    fun resolve(target: LocalDate, zone: ZoneId, cutoff: Instant): Pair<Instant, Instant>? {
+        val date = target.minusDays(daysBefore.toLong())
+        val endDate = if (end < start) date.plusDays(1) else date
+        val due = date.atTime(start).atZone(zone).toInstant()
+        val deadline = endDate.atTime(end).atZone(zone).toInstant()
+        if (deadline <= cutoff || deadline <= due) {
+            return null
+        }
+        return due to deadline
+    }
 }
 
 class PreparationWindows(
@@ -31,13 +42,7 @@ class PreparationWindows(
         sequence {
             val group = batch.cohort
             for (window in ordered) {
-                val date = group.date.minusDays(window.daysBefore.toLong())
-                val endDate = if (window.end < window.start) date.plusDays(1) else date
-                val due = date.atTime(window.start).atZone(group.zone).toInstant()
-                val deadline = endDate.atTime(window.end).atZone(group.zone).toInstant()
-                if (deadline <= cutoff || deadline <= due) {
-                    continue
-                }
+                val (due, deadline) = window.resolve(group.date, group.zone, cutoff) ?: continue
                 for (key in batch.members) {
                     yield(Preparation(key, window.tier, due, deadline))
                 }
