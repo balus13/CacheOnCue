@@ -10,7 +10,7 @@ fun interface Reader<V : Any> {
 
 class SessionController<V : Any>(
     private val clock: Clock,
-    private val lookup: suspend (AccountKey) -> Snapshot<V>?
+    private val lookup: suspend (AccountKey) -> Snapshot<V>?,
 ) {
     private val lock = Any()
     private var current: Any? = null

@@ -38,7 +38,9 @@ suspend fun main() {
     repeat(2) { check(!display.record(null)) }
     check(display.outcome == Outcome.UNKNOWN && initial.verifiedAt == Instant.EPOCH)
     val next = initial.unchanged(version, now, "v")
-    check(next.verifiedAt == now && next.observedAt == Instant.EPOCH && next.version == Version(3,8))
+    check(
+        next.verifiedAt == now && next.observedAt == Instant.EPOCH && next.version == Version(3, 8)
+    )
     rejects { next.unchanged(version, now, "v") }
     rejects { next.unchanged(next.version, Instant.EPOCH, "v") }
     rejects { next.unchanged(next.version, now, "x") }
@@ -49,12 +51,22 @@ suspend fun main() {
 
     var calls = 0
     var shows = 0
-    val session = SessionController<Int>(clock) { calls++; initial }
+    val session =
+        SessionController<Int>(clock) {
+            calls++
+            initial
+        }
     val keys = mutableSetOf(key)
     val reader = session.grant(keys, Instant.MAX)
     keys.add(other)
-    for (bad in listOf(other, key.copy(scopeId="x"), key.copy(tenantId="x"),
-        key.copy(billingId="x"), key.copy(schemaVersion=2))) {
+    for (bad in
+        listOf(
+            other,
+            key.copy(scopeId = "x"),
+            key.copy(tenantId = "x"),
+            key.copy(billingId = "x"),
+            key.copy(schemaVersion = 2),
+        )) {
         check(!reader.read(bad) { shows++ })
     }
     check(calls == 0 && shows == 0)
@@ -68,11 +80,12 @@ suspend fun main() {
 
     val started = CountDownLatch(1)
     val resume = CountDownLatch(1)
-    val racing = SessionController<Int>(clock) {
-        started.countDown()
-        check(resume.await(5, TimeUnit.SECONDS))
-        initial
-    }
+    val racing =
+        SessionController<Int>(clock) {
+            started.countDown()
+            check(resume.await(5, TimeUnit.SECONDS))
+            initial
+        }
     val old = racing.grant(setOf(key), Instant.MAX)
     val worker = thread {
         if (started.await(5, TimeUnit.SECONDS)) {
@@ -83,7 +96,11 @@ suspend fun main() {
     }
     check(!old.read(key) { shows++ })
     worker.join()
-    val slow = SessionController<Int>(clock) { clock.advance(Duration.ofSeconds(1)); initial }
+    val slow =
+        SessionController<Int>(clock) {
+            clock.advance(Duration.ofSeconds(1))
+            initial
+        }
     check(!slow.grant(setOf(key), now.plusSeconds(1)).read(key) { shows++ })
     check(shows == 1)
     println("T11 PASS pre-read denial, wrong key, revoke, account switch, expiry")
