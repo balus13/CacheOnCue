@@ -2,7 +2,7 @@ name: Verify
 on:
   pull_request:
   push:
-    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0, feature/v0.14.0, feature/v0.15.0, feature/v0.16.0, feature/v1.0.0-RC1, feature/v1.0.0-RC2, feature/v1.0.0-RC3, feature/v1.0.0-RC4]
+    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0, feature/v0.14.0, feature/v0.15.0, feature/v0.16.0, feature/v1.0.0-RC1, feature/v1.0.0-RC2, feature/v1.0.0-RC3, feature/v1.0.0-RC4, feature/v1.0.0-RC5]
   workflow_dispatch:
 permissions:
   contents: read
@@ -47,6 +47,7 @@ jobs:
           cmp verification/forecast.csv build/forecast.csv
           cmp verification/adaptive.csv build/adaptive.csv
           ./gradlew -p examples/consumer clean run forecast adaptive schedule telemetry timing guarded replay automatic distributed budget
+          ./gradlew -p examples/java clean run
           ./gradlew -p examples/spring clean installDist
           python3 integration/probe.py --spring
           ./gradlew :cacheoncue-observability:benchmark

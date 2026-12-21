@@ -236,3 +236,10 @@ project(':cacheoncue-redis-lettuce') {
         commandLine 'python3', 'integration/probe.py', '--lettuce'
     }
 }
+
+project(':cacheoncue-java') {
+    dependencies {
+        api project(':cacheoncue-core')
+        api project(':cacheoncue-adaptive')
+    }
+}

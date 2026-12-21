@@ -1,10 +1,10 @@
 # CacheOnCue
 
-Predictive snapshot caching for Kotlin/JVM.
+Predictive snapshot caching for Kotlin and Java on the JVM.
 
 An account screen may open at the same point in each billing cycle. CacheOnCue uses payment history to propose a visit date, schedules preparation within source limits and checks snapshot freshness before display. A durable copy can survive hot-cache eviction.
 
-**[v1.0.0-RC4](RELEASE.md) · Private release candidate** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+**[v1.0.0-RC5](RELEASE.md) · Private release candidate** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
 
 ## Start here
 
@@ -177,3 +177,16 @@ python3 scripts/check_release.py
 - [Dependencies](THIRD_PARTY.md) · [Contributing](CONTRIBUTING.md) · [Citation](CITATION.cff)
 
 The previous working name was DemandCache. Replace imports under `example.demandcache` with `example.cacheoncue` and rebuild clients. This version is distributed as source only. No Maven coordinates are published.
+
+## Java
+
+Build the local artifacts with `./gradlew publish` and run `./gradlew -p examples/java clean run`. The [Java example](examples/java/src/main/java/Inventory.java) depends only on cacheoncue-java and its transitive runtime dependencies.
+
+```java
+import io.github.balus13.cacheoncue.jdk.CacheOnCue;
+
+// Inside a method
+try (var cache = CacheOnCue.<String, Integer>builder().source(String::length).build()) {
+    int size = cache.getAsync("inventory").join();
+}
+```

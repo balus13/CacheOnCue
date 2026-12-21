@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.0-RC5 (private release candidate)
+
+- Add blocking and asynchronous Java access to the JVM cache and guarded planner.
+- Exercise the Java-only consumer against local Maven artifacts.
+
 ## v1.0.0-RC4 (private release candidate)
 
 - Separate subscription state, cluster policy and distributed replay accounting.

@@ -40,7 +40,7 @@ def main():
                 raise SystemExit("Unverified Gradle wrapper")
             files[name] = (int(mode, 8), wrapper)
             continue
-        if path.suffix not in {".md", ".kt", ".py", ".csv", ".json", ".sh", ".txt",
+        if path.suffix not in {".md", ".kt", ".java", ".py", ".csv", ".json", ".sh", ".txt",
                                ".html", ".cjs", ".cff", ".sha256", ".yml"} and name not in {
                 ".gitignore", ".gitattributes", "LICENSE", "NOTICE", "VERSION", "checksums",
                 "deps", "integration/pins", "gradlew", "gradlew.bat", "gradle.properties",
@@ -48,6 +48,7 @@ def main():
                 "examples/spring/build.gradle", "examples/spring/settings.gradle",
                 "quality/build.gradle", "quality/settings.gradle",
                 "examples/spring/Dockerfile", "examples/spring/.dockerignore", "framework/spring-boot-starter/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports",
+                "examples/java/build.gradle", "examples/java/settings.gradle",
                 "examples/consumer/build.gradle", "examples/consumer/settings.gradle"}:
             raise SystemExit(f"Review unexpected file {path}")
         files[name] = (int(mode, 8), git("cat-file", "blob", oid))
