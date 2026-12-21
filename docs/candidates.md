@@ -42,7 +42,7 @@ For display, call snapshot.stateAt(now, refreshAfter, maxAge). A missing, future
 - The single-process scheduler still commits a full checkpoint atomically per wave. This preserves recovery compatibility. Frequent updates on large queues can be expensive. Use the PostgreSQL queue for high churn and multiple workers. Changing to an incremental local journal would require a separate crash recovery and migration design.
 - The storage adapter keeps observation and generation tracking in LocalSubscriptions. Cluster policy types and distributed replay counter encoding have their own files. Storage schemas and the order of persisted counters are unchanged.
 - Run `./gradlew -p quality spotlessCheck detekt` with JDK 21 for isolated runtime-source checks. Spotless checks a staged copy with ktfmt 0.54. Detekt uses the selected rules in quality/detekt.yml. The gate does not evaluate examples or tests.
-- After the first build and consumer run, use `python3 scripts/package_source.py` then `python3 scripts/verify_candidate.py` in a clean checkout. The independent build compares 13 sets of four artifacts and the source ZIP. Use a full JDK and retain the Gradle dependency cache.
+- After the first build and consumer run, use `python3 scripts/package_source.py` then `python3 scripts/verify_candidate.py` in a clean checkout. The independent build compares 14 sets of four artifacts and the source ZIP. Use a full JDK and retain the Gradle dependency cache.
 - For workload assumptions and restrictions see the [readiness study](readiness.md) and [traffic measurements](traffic.md). These are repeatable synthetic scenarios. They establish no deployment history or service-level commitment.
 
 ## RC5 Java API
@@ -56,3 +56,7 @@ Use plan on a worker thread with one clock and shared DispatchBudget per source 
 ## RC6 Hybrid interoperability
 
 The [versioned contract](../conformance/README.md) defines 30 cases for forecast windows, admission and local reads. The Kotlin and Java paths share one JVM implementation. Python runs an independent reference calculation. Future transport and distributed allocation requirements are documented separately from the executable guarantees.
+
+## v1.1.0 Prediction Engine
+
+The optional [engine](engine.md) uses both HTTP and gRPC on the same host. Existing local applications do not require the engine. Build the protocol and run the installed replay with a full JDK and Python.

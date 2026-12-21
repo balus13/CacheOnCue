@@ -1,0 +1,86 @@
+syntax = "proto3";
+
+package cacheoncue.v1;
+option java_package = "io.github.balus13.cacheoncue.protocol";
+option java_multiple_files = true;
+
+service Prediction {
+  rpc Plan(PlanRequest) returns (PlanReply);
+  rpc Claim(ClaimRequest) returns (ClaimReply);
+}
+
+// One authoritative plan per scope. All instants use RFC 3339 UTC.
+message Scope {
+  string version = 1;
+  string domain = 2;
+  string source = 3;
+  string cycle = 4; // YYYY-MM in the server's configured zone
+  int64 revision = 5;
+  string cutoff = 6;
+}
+
+message Candidate {
+  string key = 1;
+  string cohort = 2;
+  repeated string payments = 3; // finalized payment instants known at cutoff
+  bool overdue = 4;
+  bool automatic = 5;
+  optional uint32 local_hour = 6;
+}
+
+message Sample {
+  string id = 1;
+  string cohort = 2;
+  string anchor = 3; // local date-time without offset
+  string issued_at = 4;
+  string finalized_at = 5;
+  string first_visit = 6;
+  bool changes_known = 7;
+  string last_change = 8;
+}
+
+message Outcome {
+  int32 fresh = 1;
+  int32 stale = 2;
+  int32 calls = 3;
+}
+
+message Trial {
+  string closed_at = 1;
+  int32 visits = 2;
+  Outcome economy = 3;
+  Outcome coverage = 4;
+  optional int32 demand_calls = 5;
+}
+
+message PlanRequest {
+  Scope scope = 1;
+  repeated Candidate candidates = 2;
+  repeated Sample history = 3;
+  Trial trial = 4;
+  bool offline = 5;
+}
+
+message Job {
+  string key = 1;
+  string tier = 2;
+  string due = 3;
+  string deadline = 4;
+}
+
+message PlanReply {
+  Scope scope = 1;
+  string profile = 2;
+  string reason = 3;
+  repeated Job jobs = 4;
+}
+
+message ClaimRequest {
+  Scope scope = 1;
+  string key = 2;
+}
+
+message ClaimReply {
+  string admission = 1;
+  Job job = 2; // only populated for ACCEPTED
+}

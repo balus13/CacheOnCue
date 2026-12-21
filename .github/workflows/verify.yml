@@ -2,7 +2,7 @@ name: Verify
 on:
   pull_request:
   push:
-    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0, feature/v0.14.0, feature/v0.15.0, feature/v0.16.0, feature/v1.0.0-RC1, feature/v1.0.0-RC2, feature/v1.0.0-RC3, feature/v1.0.0-RC4, feature/v1.0.0-RC5, feature/v1.0.0-RC6]
+    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0, feature/v0.14.0, feature/v0.15.0, feature/v0.16.0, feature/v1.0.0-RC1, feature/v1.0.0-RC2, feature/v1.0.0-RC3, feature/v1.0.0-RC4, feature/v1.0.0-RC5, feature/v1.0.0-RC6, feature/v1.1.0]
   workflow_dispatch:
 permissions:
   contents: read
@@ -41,6 +41,8 @@ jobs:
           set -eu
           echo '2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046  gradle/wrapper/gradle-wrapper.jar' | sha256sum -c -
           ./gradlew clean test publish :cacheoncue-billing:replayForecasts :cacheoncue-adaptive:replayAdaptive
+          ./gradlew :cacheoncue-engine:installDist
+          python3 integration/engine.py
           ./gradlew :cacheoncue-storage:verifyStorage :cacheoncue-cluster:verifyCluster :cacheoncue-redis-lettuce:verifyLettuce
           ./gradlew :cacheoncue-adaptive:scaleGuarded
           python3 scripts/check_jvm_api.py

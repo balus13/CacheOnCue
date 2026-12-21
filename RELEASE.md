@@ -1,11 +1,11 @@
-# CacheOnCue v1.0.0
+# CacheOnCue v1.1.0
 
-Private build for Kotlin and Java. Both entry points share the same JVM runtime, planning policy and snapshot lifecycle. The public JVM signature baseline is unchanged from RC6. No packages have been published.
+Private build for Kotlin and Java. Both entry points share the same JVM runtime, planning policy and snapshot lifecycle. The optional [Prediction Engine](docs/engine.md) adds HTTP and gRPC to the v1.0.0 JVM modules. No packages have been published.
 
 | Application | Dependency | Entry point |
 | --- | --- | --- |
-| Kotlin | `io.github.balus13.cacheoncue:cacheoncue-core:1.0.0` | `io.github.balus13.cacheoncue.CacheOnCue.create` |
-| Java | `io.github.balus13.cacheoncue:cacheoncue-java:1.0.0` | `io.github.balus13.cacheoncue.jdk.CacheOnCue.builder` |
+| Kotlin | `io.github.balus13.cacheoncue:cacheoncue-core:1.1.0` | `io.github.balus13.cacheoncue.CacheOnCue.create` |
+| Java | `io.github.balus13.cacheoncue:cacheoncue-java:1.1.0` | `io.github.balus13.cacheoncue.jdk.CacheOnCue.builder` |
 
 Build with a full JDK 17 or 21. The Gradle publish task writes only to build/repository inside this checkout.
 
@@ -16,7 +16,7 @@ Build with a full JDK 17 or 21. The Gradle publish task writes only to build/rep
 python3 conformance/reference.py
 ```
 
-See the [upgrade guide](docs/candidates.md), [runtime modules](docs/framework.md) and [interoperability scope](conformance/README.md). Python is a reference calculation only. The external prediction service is outside this build.
+See the [upgrade guide](docs/candidates.md), [runtime modules](docs/framework.md) and [interoperability scope](conformance/README.md). Python is a reference calculation only. Run the engine on loopback with synthetic data. Quota state is process-local and must be reconciled after restart.
 
 See the [v0.16 stabilization results](docs/traffic.md) for dispatch budgets, opt-in revision reuse, recovery and deployment limits.
 
@@ -74,7 +74,7 @@ From a clean Git checkout of the reviewed revision, run the following commands w
 
 ```bash
 python3 scripts/package_source.py
-(cd build && sha256sum -c CacheOnCue-1.0.0-source.zip.sha256)
+(cd build && sha256sum -c CacheOnCue-1.1.0-source.zip.sha256)
 ```
 
 The digest identifies this specific ZIP. GitHub's automatic source downloads use different archive metadata. To compare them, compare the extracted files.

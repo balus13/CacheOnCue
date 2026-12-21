@@ -6,7 +6,7 @@ This document defines the v1.0.0 interoperability profile introduced in RC6. The
 
 The host owns cache keys, access checks, snapshot values, storage, invalidation, demand loads and job execution. An optional external planner may consume pseudonymous events and per-source limits and return proposed work. It MUST NOT require cached payloads. Missing or invalid plans disable new speculative work. Demand reads and manual refresh remain available. A disconnected client MUST NOT infer fresh capacity.
 
-A future transport must carry profile version, isolation domain, source, cycle, cutoff, monotonic plan revision and opaque key. Each proposed job must include tier, due and deadline in UTC. Reject unknown versions, mismatched domains, stale revisions and conflicting plans at the same revision. Exact replays do not grant capacity. Multiple processes need an authoritative allocator or disjoint quotas. The current DispatchBudget is process-local. These transport requirements are design constraints, outside the executable v1 fixture profile.
+The [v1.1.0 engine](../docs/engine.md) implements the following transport boundary. A transport must carry profile version, isolation domain, source, cycle, cutoff, monotonic plan revision and opaque key. Each proposed job must include tier, due and deadline in UTC. Reject unknown versions, mismatched domains, stale revisions and conflicting plans at the same revision. Exact replays do not grant capacity. Multiple processes need an authoritative allocator or disjoint quotas. The current DispatchBudget is process-local. Transport behavior is exercised by the separate engine tests outside the v1 fixture profile.
 
 ## Fixture encoding
 

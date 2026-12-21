@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.1.0 (private development)
+
+- Add an optional JVM Prediction Engine with a typed gRPC service and HTTP ProtoJSON endpoints.
+- Reuse monthly prediction, cohort timing and traffic guards for server-side planning.
+- Share revision checks and cycle and hourly admission limits between transports.
+- Add a deadline-bound JVM worker client, integration tests and a loopback CLI replay.
+- Keep snapshot values and source access local. The engine has no durable dispatch ledger.
+
 ## v1.0.0 (private build)
 
 - Support Kotlin and Java on JDK 17 and 21 with one shared JVM runtime.

@@ -15,3 +15,5 @@ The optional observability module uses Micrometer Core 1.14.5 and OpenTelemetry 
 1.48.0. The example and tests use Micrometer Registry Prometheus 1.14.5 and tests
 use OpenTelemetry SDK Testing 1.48.0. Gradle resolves these from Maven Central.
 No Grafana or Prometheus server binaries are included in the source distribution.
+
+The optional Prediction Engine resolves gRPC Java 1.80.0, including the shaded Netty transport, and Protobuf Java and JSON utilities 4.34.1. The build uses protobuf-gradle-plugin 0.9.5, protoc 4.34.1, protoc-gen-grpc-java 1.80.0 and the compile-only javax.annotation API 1.3.2. Generated classes are built from the included service schema.

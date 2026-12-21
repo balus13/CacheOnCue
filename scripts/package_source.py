@@ -41,7 +41,7 @@ def main():
                 raise SystemExit("Unverified Gradle wrapper")
             files[name] = (int(mode, 8), wrapper)
             continue
-        if path.suffix not in {".md", ".kt", ".java", ".py", ".csv", ".json", ".sh", ".txt",
+        if path.suffix not in {".md", ".kt", ".java", ".proto", ".py", ".csv", ".json", ".sh", ".txt",
                                ".html", ".cjs", ".cff", ".sha256", ".yml"} and name not in {
                 ".gitignore", ".gitattributes", "LICENSE", "NOTICE", "VERSION", "checksums",
                 "deps", "integration/pins", "gradlew", "gradlew.bat", "gradle.properties",

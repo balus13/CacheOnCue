@@ -1,0 +1,35 @@
+{
+  "scope": {
+    "version": "v1",
+    "domain": "demo",
+    "source": "west",
+    "cycle": "2024-05",
+    "revision": "1",
+    "cutoff": "2024-05-01T00:00:00Z"
+  },
+  "candidates": [
+    {
+      "key": "sku1",
+      "cohort": "monthly",
+      "payments": ["2024-02-15T12:00:00Z", "2024-03-15T12:00:00Z", "2024-04-15T12:00:00Z"]
+    }
+  ],
+  "history": [
+    {
+      "id": "observation1",
+      "cohort": "monthly",
+      "anchor": "2024-04-15T12:00:00",
+      "issuedAt": "2024-04-01T00:00:00Z",
+      "finalizedAt": "2024-05-01T00:00:00Z",
+      "firstVisit": "2024-04-15T12:00:00Z",
+      "changesKnown": true
+    }
+  ],
+  "trial": {
+    "closedAt": "2024-05-01T00:00:00Z",
+    "visits": 100,
+    "demandCalls": 100,
+    "economy": {"fresh": 65, "calls": 101},
+    "coverage": {"fresh": 95, "calls": 111}
+  }
+}
