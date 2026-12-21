@@ -85,14 +85,7 @@ internal constructor(
     private val loads = mutableMapOf<Flight, Deferred<Saved<V>>>()
     private val attempts = linkedMapOf<String, Instant>()
 
-    private class Watch<V : Any> {
-        var subscribers = 0
-        var generation = 0L
-        val values = MutableStateFlow<Snapshot<V>?>(null)
-        val stopped = MutableStateFlow(false)
-    }
-
-    private val watches = mutableMapOf<String, Watch<V>>()
+    private val subscriptions = LocalSubscriptions<V>(guard, clock, policy.maxAge, ::checkOpen)
     private var closed = false
 
     private class Hint(val head: Head, val at: Instant, val tick: Long)
@@ -152,7 +145,7 @@ internal constructor(
                         val old = snapshot.getValue(key)
                         if (hints[key] === old && old.head.revision != current[key]) {
                             forget(key)
-                            publish(key, null, null)
+                            subscriptions.publish(key, null, null)
                             count(StorageEvent.REMOTE_CHANGE)
                             changed++
                         }
@@ -230,34 +223,13 @@ internal constructor(
         return Snapshot(codec.decode(bytes), checkNotNull(head.time))
     }
 
-    private fun generation(key: String) =
-        synchronized(guard) {
-            checkOpen()
-            watches[key]?.let { it to it.generation }
-        }
-
-    private fun publish(
-        key: String,
-        ticket: Pair<Watch<V>, Long>?,
-        snapshot: Snapshot<V>?,
-        mutation: Boolean = true,
-    ) {
-        synchronized(guard) {
-            val watch = watches[key] ?: return
-            if (snapshot != null && (ticket?.first !== watch || ticket.second != watch.generation))
-                return
-            if (mutation) watch.generation++
-            watch.values.value = snapshot
-        }
-    }
-
     override suspend fun read(key: String): Snapshot<V> =
         withContext(dispatcher) {
             validateId(key)
             val start = System.nanoTime()
             try {
                 repeat(3) {
-                    val ticket = generation(key)
+                    val ticket = subscriptions.generation(key)
                     val head = readHead(key)
                     if (!eligible(head)) {
                         currentCoroutineContext()[CacheObservation]?.lookup(false)
@@ -270,7 +242,7 @@ internal constructor(
                         return@repeat
                     }
                     currentCoroutineContext()[CacheObservation]?.lookup(true)
-                    publish(key, ticket, hit, false)
+                    subscriptions.publish(key, ticket, hit, false)
                     val interval = policy.refreshAfter
                     if (
                         interval != null &&
@@ -331,9 +303,7 @@ internal constructor(
                     ?: run {
                         if (loads.size >= policy.pending) throw CacheBusyException()
                         // Pin the generation through completion, even before the first subscriber.
-                        val pinned = watches.getOrPut(key) { Watch() }
-                        pinned.subscribers++
-                        val ticket = pinned to pinned.generation
+                        val ticket = subscriptions.pin(key)
                         val result =
                             scope.async(trace, start = CoroutineStart.LAZY) {
                                 val value =
@@ -355,7 +325,7 @@ internal constructor(
                                     count(StorageEvent.CONFLICT)
                                     throw RevisionConflict()
                                 }
-                                publish(key, ticket, snapshot)
+                                subscriptions.publish(key, ticket, snapshot)
                                 synchronized(guard) { attempts.remove(key) }
                                 Saved(snapshot, version, bytes)
                             }
@@ -363,7 +333,7 @@ internal constructor(
                         result.invokeOnCompletion {
                             synchronized(guard) {
                                 loads.remove(flight, result)
-                                if (--pinned.subscribers == 0) watches.remove(key, pinned)
+                                subscriptions.release(key, ticket.first)
                             }
                         }
                         result
@@ -408,44 +378,20 @@ internal constructor(
         synchronized(guard) {
             attempts.remove(key)
             forget(key)
-            publish(key, null, null)
+            subscriptions.publish(key, null, null)
         }
         count(StorageEvent.INVALIDATION)
     }
 
     suspend fun invalidateAsync(key: String) = withContext(dispatcher) { invalidate(key) }
 
-    override fun observe(key: String): Flow<Snapshot<V>?> = flow {
-        validateId(key)
-        val watch =
-            synchronized(guard) {
-                checkOpen()
-                watches.getOrPut(key) { Watch() }.also { it.subscribers++ }
-            }
-        try {
-            watch.values
-                .combine(watch.stopped) { value, stopped -> value to stopped }
-                .takeWhile { !it.second }
-                .map { (snapshot, _) ->
-                    val now = clock.instant()
-                    snapshot?.takeIf {
-                        it.verifiedAt <= now &&
-                            Duration.between(it.verifiedAt, now) <= policy.maxAge
-                    }
-                }
-                .distinctUntilChanged()
-                .collect { emit(it) }
-        } finally {
-            synchronized(guard) { if (--watch.subscribers == 0) watches.remove(key, watch) }
-        }
-    }
+    override fun observe(key: String): Flow<Snapshot<V>?> = subscriptions.observe(key)
 
     override fun close() {
         synchronized(guard) {
             if (closed) return
             closed = true
-            watches.values.forEach { it.stopped.value = true }
-            watches.clear()
+            subscriptions.stop()
             attempts.clear()
             hints.clear()
         }

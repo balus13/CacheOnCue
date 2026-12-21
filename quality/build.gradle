@@ -1,0 +1,35 @@
+buildscript {
+    repositories { mavenCentral() }
+    dependencies { classpath 'com.diffplug.spotless:spotless-plugin-gradle:7.0.2' }
+}
+apply plugin: 'com.diffplug.spotless'
+repositories { mavenCentral() }
+configurations { analyzer }
+dependencies { analyzer 'io.gitlab.arturbosch.detekt:detekt-cli:1.23.8' }
+
+def runtime = fileTree('..') {
+    include 'framework/*/src/main/kotlin/**/*.kt', 'core/src/**/*.kt'
+}
+spotless {
+    kotlin {
+        target fileTree("build/runtime") { include "**/*.kt" }
+        ktfmt('0.54').kotlinlangStyle()
+    }
+}
+
+tasks.register('detekt', JavaExec) {
+    classpath = configurations.analyzer
+    mainClass = 'io.gitlab.arturbosch.detekt.cli.Main'
+    args '--input', runtime.files.sort().join(','), '--config', file('detekt.yml').absolutePath
+}
+
+// Keep tooling isolated from the runtime build and never rewrite the checkout.
+tasks.register('stageSources', Sync) {
+    from runtime
+    into layout.buildDirectory.dir('runtime')
+    doLast {
+        if (runtime.files.empty) throw new GradleException("Missing runtime sources")
+        println "Checking ${runtime.files.size()} Kotlin files"
+    }
+}
+tasks.matching { it.name == 'spotlessKotlin' }.configureEach { dependsOn 'stageSources' }

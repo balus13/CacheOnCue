@@ -4,11 +4,11 @@ Predictive snapshot caching for Kotlin/JVM.
 
 An account screen may open at the same point in each billing cycle. CacheOnCue uses payment history to propose a visit date, schedules preparation within source limits and checks snapshot freshness before display. A durable copy can survive hot-cache eviction.
 
-**[v1.0.0-RC3](RELEASE.md) · Private release candidate** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+**[v1.0.0-RC4](RELEASE.md) · Private release candidate** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
 
 ## Start here
 
-Follow the [candidate guide](docs/candidates.md) to run a three-read inventory example, migrate from v0.16.0 and verify an independent rebuild. The candidate is available for private evaluation only.
+Follow the [candidate guide](docs/candidates.md) to run a three-read inventory example, compare candidate changes and verify an independent rebuild. The candidate is available for private evaluation only.
 
 ## Evaluate the trade-offs
 
@@ -79,11 +79,11 @@ visit-hour bands, incremental membership and streaming cohorts. See the
 
 This is an unpublished release candidate. Use a full JDK (17 or 21). The wrapper downloads Gradle 8.12.1.
 The first command runs the module tests and writes artifacts to `build/repository` inside this checkout.
-The second builds ten examples covering inventory, forecasts, adaptive planning, scheduled execution, telemetry, timing, source protection, paired replay, automatic selection and distributed routing.
+The second builds eleven examples covering inventory, forecasts, adaptive planning, scheduled execution, telemetry, timing, source protection, paired replay, automatic selection, distributed routing and shared dispatch quotas.
 
 ```bash
 ./gradlew clean test publish
-./gradlew -p examples/consumer clean run forecast adaptive schedule telemetry timing guarded replay automatic distributed
+./gradlew -p examples/consumer clean run forecast adaptive schedule telemetry timing guarded replay automatic distributed budget
 ```
 
 ```kotlin

@@ -19,3 +19,28 @@ The optional cacheoncue-redis-lettuce artifact implements HotSnapshots. Use a de
 The integration task `:cacheoncue-redis-lettuce:verifyLettuce` uses the pinned Linux fixture. It reads and writes across both adapters, measures connections during 1,024 operations, stops Redis, then verifies reconnect on the same client. This checks connection reuse under concurrency without claiming a production throughput figure.
 
 Spring refresh and invalidation now suspend. HTTP routes are unchanged. A refresh timeout returns 504. Recompile direct Kotlin callers of CacheManagement and call from a coroutine. Applications using only the original storage module do not acquire a Lettuce dependency.
+
+## RC4
+
+The [budget consumer](../examples/consumer/src/budget/kotlin/Budget.kt) uses the same clock and source allowance for two batches. Run `./gradlew -p examples/consumer budget` after building local artifacts. For a standalone application include cacheoncue-adaptive and your chosen runtime (cacheoncue-core or cacheoncue-storage).
+
+```kotlin
+val plan = cacheOnCue(cache) {
+    clock = time
+    prediction(reader, SourceGuard(TimingPolicy(100))) { "west" }
+    traffic(budget, extraBasisPoints = 500) { authorizedProfile() }
+}
+val work = plan.plan(requests, trial, demandCalls)
+```
+
+Planning is blocking and belongs on a host IO thread. Inspect work.batch.selection and submit work.batch.jobs to a scheduler. At dispatch call work.prepare(job) to enforce the shared allowance. The host owns the cache, shared budget, clock, workload partition and authorization callback. Return DEMAND from the callback to stop dispatch, including when the source is offline. A changed profile requires re-planning. The absolute budget limits preparations. The relative comparison uses historical traffic and cannot cap future demand.
+
+For display, call snapshot.stateAt(now, refreshAfter, maxAge). A missing, future or expired snapshot maps to Empty. From refreshAfter through maxAge the result is Stale with a verification timestamp. Earlier results are Fresh by age only. The caller controls its own loading indicator, schedules further clock checks and decides whether stale values may be displayed. Never infer source accuracy from age alone.
+
+### Operational boundaries
+
+- The single-process scheduler still commits a full checkpoint atomically per wave. This preserves recovery compatibility. Frequent updates on large queues can be expensive. Use the PostgreSQL queue for high churn and multiple workers. Changing to an incremental local journal would require a separate crash recovery and migration design.
+- The storage adapter keeps observation and generation tracking in LocalSubscriptions. Cluster policy types and distributed replay counter encoding have their own files. Storage schemas and the order of persisted counters are unchanged.
+- Run `./gradlew -p quality spotlessCheck detekt` with JDK 21 for isolated runtime-source checks. Spotless checks a staged copy with ktfmt 0.54. Detekt uses the selected rules in quality/detekt.yml. The gate does not evaluate examples or tests.
+- After the first build and consumer run, use `python3 scripts/package_source.py` then `python3 scripts/verify_candidate.py` in a clean checkout. The independent build compares 12 sets of four artifacts and the source ZIP. Use a full JDK and retain the Gradle dependency cache.
+- For workload assumptions and restrictions see the [readiness study](readiness.md) and [traffic measurements](traffic.md). These are repeatable synthetic scenarios. They establish no deployment history or service-level commitment.

@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.0-RC4 (private release candidate)
+
+- Separate subscription state, cluster policy and distributed replay accounting.
+- Add a Kotlin entry point for guarded preparation and explicit snapshot freshness.
+- Verify formatting, static analysis, integration and the private candidate archive.
+
 ## v1.0.0-RC3 (private release candidate)
 
 - Support a shared Lettuce connection with bounded operations and automatic recovery.

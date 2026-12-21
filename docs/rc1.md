@@ -2,6 +2,8 @@
 
 This is a private candidate for synthetic evaluation. Use a full JDK 17 or 21 with javac and javap. The build uses Gradle 8.12.1, Kotlin 2.1.21 and JVM 17 bytecode. The Gradle publication destination is the local build/repository directory. No external repository credentials are needed.
 
+This document records RC1 only. Use the [current candidate guide](candidates.md) for later versions.
+
 ## First run
 
 From the checkout root, run the commands below. After extracting the packaged ZIP on Linux, restore the wrapper permission with `chmod +x gradlew` if needed.

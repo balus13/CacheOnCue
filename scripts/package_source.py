@@ -46,6 +46,7 @@ def main():
                 "deps", "integration/pins", "gradlew", "gradlew.bat", "gradle.properties",
                 "gradle/wrapper/gradle-wrapper.properties", "build.gradle", "settings.gradle",
                 "examples/spring/build.gradle", "examples/spring/settings.gradle",
+                "quality/build.gradle", "quality/settings.gradle",
                 "examples/spring/Dockerfile", "examples/spring/.dockerignore", "framework/spring-boot-starter/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports",
                 "examples/consumer/build.gradle", "examples/consumer/settings.gradle"}:
             raise SystemExit(f"Review unexpected file {path}")
