@@ -52,3 +52,7 @@ The optional cacheoncue-java module uses the same JVM core and planner. See [Inv
 The builder is single-threaded. Each build owns a new memory store. For an existing tiered runtime, CacheOnCue.wrap transfers close responsibility to the Java handle. Use try-with-resources. Closing cancels pending bridge futures and closes the underlying runtime.
 
 Use plan on a worker thread with one clock and shared DispatchBudget per source and cycle. Supply an active profile checked again at dispatch. Submit only through the returned JavaBatch.prepareAsync for guarded work. Direct cache.prepareAsync checks the time window but bypasses the planner budget. The host owns scheduling, retries and cross-process coordination.
+
+## RC6 Hybrid interoperability
+
+The [versioned contract](../conformance/README.md) defines 30 cases for forecast windows, admission and local reads. The Kotlin and Java paths share one JVM implementation. Python runs an independent reference calculation. Future transport and distributed allocation requirements are documented separately from the executable guarantees.

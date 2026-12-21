@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.0-RC6 (private release candidate)
+
+- Define the hybrid runtime boundary and versioned schedule and admission rules.
+- Verify shared synthetic fixtures in Kotlin, Java and an independent Python reference.
+
 ## v1.0.0-RC5 (private release candidate)
 
 - Add blocking and asynchronous Java access to the JVM cache and guarded planner.

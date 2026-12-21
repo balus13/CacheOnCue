@@ -9,8 +9,15 @@ repositories {
 }
 
 dependencies {
-    implementation 'io.github.balus13.cacheoncue:cacheoncue-java:1.0.0-RC5'
+    implementation 'io.github.balus13.cacheoncue:cacheoncue-java:1.0.0-RC6'
 }
 
 application { mainClass = 'Inventory' }
 tasks.withType(JavaCompile).configureEach { options.release = 17 }
+
+tasks.register('conformance', JavaExec) {
+    dependsOn classes
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'Conformance'
+    args file('../../conformance').absolutePath
+}

@@ -73,7 +73,8 @@ def main():
             raise ValueError([key for key in expected if expected[key] != actual.get(key)])
         run(clean, sys.executable, "scripts/check_jvm_api.py")
         run(clean, *gradle, "-p", "examples/consumer", "clean", "run")
-        run(clean, *gradle, "-p", "examples/java", "clean", "run")
+        run(clean, *gradle, "-p", "examples/java", "clean", "run", "conformance")
+        run(clean, sys.executable, "conformance/reference.py")
     manifest = ROOT / "build/candidate.sha256"
     expected[archive.name] = digest(archive)
     manifest.write_text("".join(f"{v}  {k}\n" for k, v in sorted(expected.items())))

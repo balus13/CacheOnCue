@@ -4,11 +4,13 @@ Predictive snapshot caching for Kotlin and Java on the JVM.
 
 An account screen may open at the same point in each billing cycle. CacheOnCue uses payment history to propose a visit date, schedules preparation within source limits and checks snapshot freshness before display. A durable copy can survive hot-cache eviction.
 
-**[v1.0.0-RC5](RELEASE.md) · Private release candidate** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+**[v1.0.0-RC6](RELEASE.md) · Private release candidate** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
 
 ## Start here
 
 Follow the [candidate guide](docs/candidates.md) to run a three-read inventory example, compare candidate changes and verify an independent rebuild. The candidate is available for private evaluation only.
+
+See the [hybrid contract and conformance examples](conformance/README.md) for the local cache and future planner boundary.
 
 ## Evaluate the trade-offs
 

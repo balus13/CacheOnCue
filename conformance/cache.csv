@@ -1,0 +1,8 @@
+case,now,operation,expected
+cold,0,READ,1
+warm,30,READ,1
+inclusive,60,READ,1
+expired,61,READ,2
+manual,62,REFRESH,3
+invalidated,62,INVALIDATE_READ,4
+clock_rollback,61,READ,5
