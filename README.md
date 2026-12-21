@@ -4,11 +4,11 @@ Predictive snapshot caching for Kotlin and Java on the JVM.
 
 An account screen may open at the same point in each billing cycle. CacheOnCue uses payment history to propose a visit date, schedules preparation within source limits and checks snapshot freshness before display. A durable copy can survive hot-cache eviction.
 
-**[v1.0.0-RC6](RELEASE.md) · Private release candidate** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+**[v1.0.0](RELEASE.md) · Private build** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
 
 ## Start here
 
-Follow the [candidate guide](docs/candidates.md) to run a three-read inventory example, compare candidate changes and verify an independent rebuild. The candidate is available for private evaluation only.
+Choose the [Kotlin example](examples/consumer/src/main/kotlin/Inventory.kt) or the [Java example](examples/java/src/main/java/Inventory.java). Both use the same cache runtime. See the [upgrade and verification guide](docs/candidates.md) for the changes since RC1 and instructions for rebuilding the private artifacts.
 
 See the [hybrid contract and conformance examples](conformance/README.md) for the local cache and future planner boundary.
 
@@ -77,15 +77,16 @@ The [monthly planning guide](docs/prediction.md) covers three estimators, option
 visit-hour bands, incremental membership and streaming cohorts. See the
 [standalone forecast example](examples/consumer/src/forecast/kotlin/Forecast.kt).
 
-## Try the candidate API
+## Try the Kotlin and Java APIs
 
-This is an unpublished release candidate. Use a full JDK (17 or 21). The wrapper downloads Gradle 8.12.1.
+This build is private. Use a full JDK (17 or 21). The wrapper downloads Gradle 8.12.1.
 The first command runs the module tests and writes artifacts to `build/repository` inside this checkout.
-The second builds eleven examples covering inventory, forecasts, adaptive planning, scheduled execution, telemetry, timing, source protection, paired replay, automatic selection, distributed routing and shared dispatch quotas.
+The second builds eleven examples covering inventory, forecasts, adaptive planning, scheduled execution, telemetry, timing, source protection, paired replay, automatic selection, distributed routing and shared dispatch quotas. The third runs the Java consumer and conformance suite.
 
 ```bash
 ./gradlew clean test publish
 ./gradlew -p examples/consumer clean run forecast adaptive schedule telemetry timing guarded replay automatic distributed budget
+./gradlew -p examples/java clean run conformance
 ```
 
 ```kotlin

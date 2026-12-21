@@ -1,6 +1,6 @@
 # Hybrid contract v1
 
-This document defines the private RC6 interoperability profile. The JVM library runs locally. No network service or Python SDK is required or provided. A conforming implementation MUST reproduce every expected field in these ordered, synthetic fixtures. Changing an existing decision or a field's meaning requires a new profile version.
+This document defines the v1.0.0 interoperability profile introduced in RC6. The JVM library runs locally. No network service or Python SDK is required or provided. A conforming implementation MUST reproduce every expected field in these ordered, synthetic fixtures. Changing an existing decision or a field's meaning requires a new profile version.
 
 ## Ownership and failure
 

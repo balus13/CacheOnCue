@@ -1,4 +1,4 @@
-# Private candidate evaluation
+# Private build verification and upgrade history
 
 Use a full JDK 17 or 21. From a clean checkout run `./gradlew clean test publish`, then `./gradlew -p examples/consumer clean run`. The only Maven destination is build/repository. Use the same version as VERSION for every CacheOnCue dependency. See the [architecture](framework.md), [rollback instructions](../ROLLBACK.md) and [original compatibility baseline](rc1.md). Use synthetic data.
 

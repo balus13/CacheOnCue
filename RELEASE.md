@@ -1,14 +1,30 @@
-# CacheOnCue v1.0.0-RC6
+# CacheOnCue v1.0.0
 
-See the [candidate changes and upgrade instructions](docs/candidates.md). Builds stay in the local Maven directory.
+Private build for Kotlin and Java. Both entry points share the same JVM runtime, planning policy and snapshot lifecycle. The public JVM signature baseline is unchanged from RC6. No packages have been published.
+
+| Application | Dependency | Entry point |
+| --- | --- | --- |
+| Kotlin | `io.github.balus13.cacheoncue:cacheoncue-core:1.0.0` | `io.github.balus13.cacheoncue.CacheOnCue.create` |
+| Java | `io.github.balus13.cacheoncue:cacheoncue-java:1.0.0` | `io.github.balus13.cacheoncue.jdk.CacheOnCue.builder` |
+
+Build with a full JDK 17 or 21. The Gradle publish task writes only to build/repository inside this checkout.
+
+```sh
+./gradlew clean test publish
+./gradlew -p examples/consumer clean run
+./gradlew -p examples/java clean run conformance
+python3 conformance/reference.py
+```
+
+See the [upgrade guide](docs/candidates.md), [runtime modules](docs/framework.md) and [interoperability scope](conformance/README.md). Python is a reference calculation only. The external prediction service is outside this build.
 
 See the [v0.16 stabilization results](docs/traffic.md) for dispatch budgets, opt-in revision reuse, recovery and deployment limits.
 
 The [v0.15 readiness review](docs/readiness.md) covers the private development build and its remaining release gates. The [measurements](verification/readiness/report.md) use synthetic inputs.
 
-Development only. The private v0.1.0 draft stays on its previous revision. No artifacts have been released to a registry. See the [module guide](docs/framework.md) for the new API. The experiments below cover the retained reference implementation.
+## Reference experiments
 
-CacheOnCue is a Kotlin/JVM framework for preparing account snapshots before a likely visit. Start with the [forecast example](README.md#run-a-forecast), then compare the cost of a second fetch with the risk of displaying the wrong version.
+CacheOnCue is a Kotlin and Java framework for preparing account snapshots before a likely visit. Start with the [forecast example](README.md#run-a-forecast), then compare the cost of a second fetch with the risk of displaying the wrong version.
 
 See the [v0.3 planning guide](docs/prediction.md) for the separate synthetic monthly replay and its limitations.
 
@@ -58,7 +74,7 @@ From a clean Git checkout of the reviewed revision, run the following commands w
 
 ```bash
 python3 scripts/package_source.py
-(cd build && sha256sum -c CacheOnCue-1.0.0-RC6-source.zip.sha256)
+(cd build && sha256sum -c CacheOnCue-1.0.0-source.zip.sha256)
 ```
 
 The digest identifies this specific ZIP. GitHub's automatic source downloads use different archive metadata. To compare them, compare the extracted files.

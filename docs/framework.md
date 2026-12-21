@@ -1,6 +1,6 @@
-# CacheOnCue v1.0.0-RC6 · Runtime design
+# CacheOnCue v1.0.0 · Runtime design
 
-Status — private release candidate. Kotlin 2.1.21, JVM 17 bytecode. The [candidate guide](candidates.md) defines the API baseline and evaluation limits. The project has no public Maven release.
+Status — private build. Kotlin 2.1.21, JVM 17 bytecode. The [verification guide](candidates.md) defines the API baseline and evaluation limits. The project has no public Maven release.
 
 ## Module boundary
 
@@ -8,6 +8,7 @@ Status — private release candidate. Kotlin 2.1.21, JVM 17 bytecode. The [candi
 | --- | --- | --- |
 | cacheoncue-api | Generic source, snapshots, storage, cache lifecycle and typed prediction contracts | Coroutines and Kotlin |
 | cacheoncue-core | Factory, per-key concurrency, age policy, observation and bounded in-memory tiers | api |
+| cacheoncue-java | [Java builder and future-based API](../examples/java/src/main/java/Inventory.java), guarded batches | core, adaptive |
 | cacheoncue-prediction | Monthly estimators, event revisions and optional local visit bands | Kotlin |
 | cacheoncue-cohorts | Incremental membership, bounded batches and local preparation windows | api, prediction |
 | cacheoncue-adaptive | [Feedback, model selection and budget allocation](adaptive.md), [paired replay](replay.md), [automatic selection](automatic.md) and [distributed replay](distributed.md) | cohorts, core at runtime |
@@ -32,10 +33,12 @@ destination is the local directory `build/repository`. For an independent Gradle
 point a Maven repository at that directory and include the following dependency.
 
 ```kotlin
-implementation("io.github.balus13.cacheoncue:cacheoncue-core:1.0.0-RC6")
+implementation("io.github.balus13.cacheoncue:cacheoncue-core:1.0.0")
 ```
 
-Add `io.github.balus13.cacheoncue:cacheoncue-billing:1.0.0-RC6` for the monthly
+For Java, use `io.github.balus13.cacheoncue:cacheoncue-java:1.0.0` and import `io.github.balus13.cacheoncue.jdk.CacheOnCue`. The [Java build](../examples/java/build.gradle) uses the application plugin and no Kotlin compiler.
+
+Add `io.github.balus13.cacheoncue:cacheoncue-billing:1.0.0` for the monthly
 payment strategy. The [inventory app](../examples/consumer/build.gradle) restricts the
 CacheOnCue group to the local repository so a missing artifact fails the build.
 

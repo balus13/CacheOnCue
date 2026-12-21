@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.0 (private build)
+
+- Support Kotlin and Java on JDK 17 and 21 with one shared JVM runtime.
+- Provide Java blocking and asynchronous operations, snapshot observation and guarded preparation.
+- Verify 30 schedule, admission and freshness cases against a separate Python reference.
+- Use English policy identifiers in the synthetic replay. See the [policy table](simulation/README.md) before importing older CSV exports.
+- Keep the RC6 public JVM signatures. No external publication.
+
 ## v1.0.0-RC6 (private release candidate)
 
 - Define the hybrid runtime boundary and versioned schedule and admission rules.
