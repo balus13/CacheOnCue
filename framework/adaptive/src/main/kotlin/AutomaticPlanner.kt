@@ -122,41 +122,6 @@ class AutomaticPlanner<K : Any>(
         )
     }
 
-    private fun decide(
-        cycle: YearMonth,
-        now: Instant,
-        prior: PrefetchProfile,
-        report: ReplayReport?,
-    ): ProfileState {
-        val excluded = mutableSetOf<PrefetchProfile>()
-        val trial = report?.trial
-        if (trial != null) {
-            fun checkRepeats(profile: PrefetchProfile, counts: ReplayCounts) {
-                val repeats = counts.reads - trial.visits
-                if (
-                    repeats > 0 &&
-                        (counts.staleReads - counts.openings.stale).toDouble() / repeats >
-                            repeatStaleCeiling
-                )
-                    excluded.add(profile)
-            }
-            checkRepeats(PrefetchProfile.ECONOMY, report.economy)
-            checkRepeats(PrefetchProfile.COVERAGE, report.coverage)
-        }
-        val baseline = guard.choose(now, trial, prior)
-        val selected = guard.selectProfile(now, trial, prior, true, excluded)
-        val cause =
-            when {
-                report == null -> DecisionCause.INCOMPLETE
-                baseline.profile in excluded || prior in excluded -> DecisionCause.REPEAT_STALE
-                selected.reason == GuardReason.SELECTED -> DecisionCause.SELECTED
-                selected.reason == GuardReason.RETAINED -> DecisionCause.RETAINED
-                selected.reason == GuardReason.INSUFFICIENT -> DecisionCause.INSUFFICIENT
-                else -> DecisionCause.QUALITY
-            }
-        return ProfileState(source, zone, cycle, selected.profile, cause)
-    }
-
     suspend fun evaluate(): ProfileState =
         withContext(Dispatchers.IO) {
             lock.withLock {
@@ -177,7 +142,8 @@ class AutomaticPlanner<K : Any>(
                         if (requests.isEmpty() || events.any { it.key !in keys }) null
                         else replay.evaluate(requests, events, guard.policy, now, push)
                     }
-                val state = decide(cycle, now, prior, report)
+                val state =
+                    guard.cycleDecision(source, zone, repeatStaleCeiling, cycle, now, prior, report)
                 currentCoroutineContext().ensureActive()
                 if (store.advance(state)) {
                     try {
@@ -250,4 +216,42 @@ class AutomaticPlanner<K : Any>(
                 .plan(requests, mapOf(source to guard.policy.forProfile(profile)), now)
                 .mapNotNull { it.job }
         }
+}
+
+internal fun SourceGuard.cycleDecision(
+    source: String,
+    zone: ZoneId,
+    repeatStaleCeiling: Double,
+    cycle: YearMonth,
+    now: Instant,
+    prior: PrefetchProfile,
+    report: ReplayReport?,
+): ProfileState {
+    val excluded = mutableSetOf<PrefetchProfile>()
+    val trial = report?.trial
+    if (trial != null) {
+        fun checkRepeats(profile: PrefetchProfile, counts: ReplayCounts) {
+            val repeats = counts.reads - trial.visits
+            if (
+                repeats > 0 &&
+                    (counts.staleReads - counts.openings.stale).toDouble() / repeats >
+                        repeatStaleCeiling
+            )
+                excluded.add(profile)
+        }
+        checkRepeats(PrefetchProfile.ECONOMY, report.economy)
+        checkRepeats(PrefetchProfile.COVERAGE, report.coverage)
+    }
+    val baseline = choose(now, trial, prior)
+    val selected = selectProfile(now, trial, prior, true, excluded)
+    val cause =
+        when {
+            report == null -> DecisionCause.INCOMPLETE
+            baseline.profile in excluded || prior in excluded -> DecisionCause.REPEAT_STALE
+            selected.reason == GuardReason.SELECTED -> DecisionCause.SELECTED
+            selected.reason == GuardReason.RETAINED -> DecisionCause.RETAINED
+            selected.reason == GuardReason.INSUFFICIENT -> DecisionCause.INSUFFICIENT
+            else -> DecisionCause.QUALITY
+        }
+    return ProfileState(source, zone, cycle, selected.profile, cause)
 }

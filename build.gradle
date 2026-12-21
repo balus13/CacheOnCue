@@ -166,3 +166,13 @@ project(':cacheoncue-adaptive') {
         maxHeapSize = '256m'
     }
 }
+
+project(':cacheoncue-storage') {
+    tasks.register('scaleDistributed', Exec) {
+        dependsOn testClasses
+        dependsOn sourceSets.test.runtimeClasspath
+        workingDir rootProject.projectDir
+        doFirst { environment 'STORAGE_CP', sourceSets.test.runtimeClasspath.asPath }
+        commandLine 'python3', 'integration/probe.py', '--distributed'
+    }
+}

@@ -60,6 +60,20 @@ class PairedReplay<K : Any>(
         cutoff: Instant,
         push: Boolean,
     ): ReplayReport {
+        val order = requests.mapIndexed { i, r -> r.key to i }.toMap()
+        val sorted = events.sortedWith(compareBy({ it.at }, { it.kind.ordinal }, { order[it.key] }))
+        return evaluateOrdered(requests, sorted.asSequence(), policy, cutoff, push)
+    }
+
+    /** The caller supplies a repeatable immutable trace sorted by event time and kind. */
+    @JvmName("evaluateOrdered")
+    internal suspend fun evaluateOrdered(
+        requests: List<TimingRequest<K, String>>,
+        trace: Sequence<ReplayEvent<K>>,
+        policy: TimingPolicy,
+        cutoff: Instant,
+        push: Boolean,
+    ): ReplayReport {
         require(requests.isNotEmpty())
         currentCoroutineContext().ensureActive()
         val batch = requests.toList()
@@ -96,9 +110,10 @@ class PairedReplay<K : Any>(
                 .sortedBy { it.due }
         val economy = jobs(PrefetchProfile.ECONOMY)
         val coverage = jobs(PrefetchProfile.COVERAGE)
-        val trace = events.sortedWith(compareBy({ it.at }, { it.kind.ordinal }, { keys[it.key] }))
+
         val opened = hashSetOf<K>()
         for (event in trace) {
+            currentCoroutineContext().ensureActive()
             require(event.key in keys && event.at >= start && event.at < end)
             when (event.kind) {
                 ReplayKind.OPEN -> require(opened.add(event.key)) { "Duplicate first opening" }
@@ -115,7 +130,7 @@ class PairedReplay<K : Any>(
     }
 
     private suspend fun run(
-        trace: List<ReplayEvent<K>>,
+        trace: Sequence<ReplayEvent<K>>,
         jobs: List<Preparation<K>>,
         start: Instant,
         policy: TimingPolicy,

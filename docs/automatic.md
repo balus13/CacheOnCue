@@ -2,6 +2,8 @@
 
 The optional v0.12 controller evaluates one closed calendar month at a time and applies the winning profile to the following month. The [standalone consumer](../examples/consumer/src/automatic/kotlin/Automatic.kt) uses a simulated clock and an in-memory profile store. Use PostgreSQL to preserve decisions across restarts.
 
+For multiple writers or recovery of raw events after a restart, use [distributed replay](distributed.md).
+
 ## Connect a source
 
 Use one coordinator and one complete event stream per namespace, source and zone. Allocate separate namespaces for independent shards, tenants and model configurations. Divide capacity across shards before planning. Keep opaque keys immutable.

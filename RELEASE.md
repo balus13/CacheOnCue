@@ -1,4 +1,4 @@
-# CacheOnCue v0.12.0-SNAPSHOT
+# CacheOnCue v0.13.0-SNAPSHOT
 
 Development only. The private v0.1.0 draft stays on its previous revision. No artifacts have been released to a registry. See the [module guide](docs/framework.md) for the new API. The experiments below cover the retained reference implementation.
 
@@ -24,6 +24,8 @@ See the [paired replay guide](docs/replay.md) for the v0.11 closed-month simulat
 
 See [automatic selection](docs/automatic.md) for the v0.12 journal, monthly rollback rules and deployment limits.
 
+See [distributed replay](docs/distributed.md) for the v0.13 PostgreSQL journal, worker protocol and scale fixture.
+
 ## What to evaluate
 
 - Predict a visit date, schedule early and late work, and apply source limits.
@@ -48,7 +50,7 @@ From a clean Git checkout of the reviewed revision, run the following commands w
 
 ```bash
 python3 scripts/package_source.py
-(cd build && sha256sum -c CacheOnCue-0.12.0-SNAPSHOT-source.zip.sha256)
+(cd build && sha256sum -c CacheOnCue-0.13.0-SNAPSHOT-source.zip.sha256)
 ```
 
 The digest identifies this specific ZIP. GitHub's automatic source downloads use different archive metadata. To compare them, compare the extracted files.

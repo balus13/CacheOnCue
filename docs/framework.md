@@ -1,4 +1,4 @@
-# CacheOnCue v0.12.0-SNAPSHOT · Runtime design
+# CacheOnCue v0.13.0-SNAPSHOT · Runtime design
 
 Status — private development. Kotlin 2.1.21, JVM 17 bytecode. The packages under
 `io.github.balus13.cacheoncue` are provisional. The project has no public Maven release.
@@ -11,7 +11,7 @@ Status — private development. Kotlin 2.1.21, JVM 17 bytecode. The packages und
 | cacheoncue-core | Factory, per-key concurrency, age policy, observation and bounded in-memory tiers | api |
 | cacheoncue-prediction | Monthly estimators, event revisions and optional local visit bands | Kotlin |
 | cacheoncue-cohorts | Incremental membership, bounded batches and local preparation windows | api, prediction |
-| cacheoncue-adaptive | [Feedback, model selection and budget allocation](adaptive.md) with [paired replay](replay.md) and [automatic selection](automatic.md) | cohorts, core at runtime |
+| cacheoncue-adaptive | [Feedback, model selection and budget allocation](adaptive.md), [paired replay](replay.md), [automatic selection](automatic.md) and [distributed replay](distributed.md) | cohorts, core at runtime |
 | cacheoncue-scheduler | [Local queue, execution limits and restart recovery](scheduler.md) | core |
 | cacheoncue-storage | [PostgreSQL revisions and Redis hot copies](storage.md) | core |
 | cacheoncue-cluster | [Distributed queue, leases and source limits](cluster.md) | scheduler |
@@ -31,10 +31,10 @@ destination is the local directory `build/repository`. For an independent Gradle
 point a Maven repository at that directory and include the following dependency.
 
 ```kotlin
-implementation("io.github.balus13.cacheoncue:cacheoncue-core:0.12.0-SNAPSHOT")
+implementation("io.github.balus13.cacheoncue:cacheoncue-core:0.13.0-SNAPSHOT")
 ```
 
-Add `io.github.balus13.cacheoncue:cacheoncue-billing:0.12.0-SNAPSHOT` for the monthly
+Add `io.github.balus13.cacheoncue:cacheoncue-billing:0.13.0-SNAPSHOT` for the monthly
 payment strategy. The [inventory app](../examples/consumer/build.gradle) restricts the
 CacheOnCue group to the local repository so a missing artifact fails the build.
 

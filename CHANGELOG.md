@@ -1,6 +1,13 @@
 # Changelog
 
-## v0.12.0-SNAPSHOT (unreleased)
+## v0.13.0-SNAPSHOT (unreleased)
+
+- Journal reads and source changes in PostgreSQL with event deduplication and a writer barrier.
+- Stream ordered pages through both cache policies and checkpoint completed shards.
+- Merge counts before selecting one profile and verify recovery after a process or database restart.
+- Add a distributed consumer and an opt-in two-million-event PostgreSQL fixture.
+
+## v0.12.0-SNAPSHOT (private development baseline)
 
 - Record foreground demand and periodically select a profile from closed source-months.
 - Veto stale repeat reads, pause unsafe preparations and allow later recovery.
