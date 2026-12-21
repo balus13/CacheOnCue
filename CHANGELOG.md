@@ -1,6 +1,13 @@
 # Changelog
 
-## v0.16.0-SNAPSHOT (unreleased)
+## v1.0.0-RC1 (private release candidate)
+
+- Freeze the documented Kotlin/JVM interface at the v0.16.0 baseline across eleven modules.
+- Align the example dependencies and local Maven coordinates with 1.0.0-RC1.
+- Rebuild from the source ZIP and compare binaries, sources and dependency descriptors.
+- Document installation, migration, rollback and the boundaries of the synthetic evidence.
+
+## v0.16.0-SNAPSHOT (private development baseline)
 
 - Compare source traffic with a paired demand-only baseline before choosing a profile.
 - Share per-cycle and hourly preparation quotas across concurrent batches in one JVM.

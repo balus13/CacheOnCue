@@ -16,7 +16,7 @@ def main():
     if git("diff", "--name-only"):
         raise SystemExit("Unstaged changes detected. Review the source tree before packaging.")
     version = git("show", ":VERSION").decode().strip()
-    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-SNAPSHOT)?", version):
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-SNAPSHOT|-RC[1-9][0-9]*)?", version):
         raise SystemExit("Invalid VERSION")
     for path in ("README.md", "CHANGELOG.md", "RELEASE.md", "site/index.html"):
         if "v" + version not in git("show", ":" + path).decode():
