@@ -1,7 +1,7 @@
-# Distributed execution · v0.13.0-SNAPSHOT
+# Distributed execution · v0.14.0-SNAPSHOT
 
 Use the [local Maven setup](framework.md) with
-`io.github.balus13.cacheoncue:cacheoncue-cluster:0.13.0-SNAPSHOT`.
+`io.github.balus13.cacheoncue:cacheoncue-cluster:0.14.0-SNAPSHOT`.
 The module accepts the [scheduler](scheduler.md) Work and Executor contracts.
 For persistent snapshots add the [storage module](storage.md) separately.
 

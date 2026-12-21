@@ -1,0 +1,26 @@
+plugins {
+    id 'org.jetbrains.kotlin.jvm' version '2.1.21'
+    id 'application'
+}
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = uri('../../build/repository') } }
+        filter { includeGroup('io.github.balus13.cacheoncue') }
+    }
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'io.github.balus13.cacheoncue:cacheoncue-spring-boot-starter:0.14.0-SNAPSHOT'
+    runtimeOnly 'org.postgresql:postgresql:42.7.8'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin.compilerOptions.jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+
+application { mainClass = 'demo.InventoryKt' }

@@ -1,0 +1,6 @@
+*
+!build/
+!build/install/
+!build/install/cacheoncue-demo/
+!build/install/cacheoncue-demo/lib/
+!build/install/cacheoncue-demo/lib/*.jar

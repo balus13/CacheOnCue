@@ -14,13 +14,27 @@ interface HotSnapshots {
     fun put(revision: UUID, payload: ByteArray)
 }
 
-/** Binary-safe RESP2 client for a password-protected local Redis instance. */
+/** Binary-safe RESP2 client for a password-protected Redis instance. */
 class RedisSnapshots(
     private val port: Int,
     private val password: String,
     ttl: Duration = Duration.ofHours(24),
     private val timeoutMillis: Int = 1000,
 ) : HotSnapshots {
+    private var host = "127.0.0.1"
+
+    /** Plain RESP2. Use a private network or a local encrypted tunnel. */
+    constructor(
+        host: String,
+        port: Int,
+        password: String,
+        ttl: Duration,
+        timeoutMillis: Int,
+    ) : this(port, password, ttl, timeoutMillis) {
+        require(host.isNotBlank())
+        this.host = host
+    }
+
     private companion object {
         val timeouts =
             ScheduledThreadPoolExecutor(1) { task ->
@@ -66,7 +80,7 @@ class RedisSnapshots(
                     TimeUnit.MILLISECONDS,
                 )
             try {
-                socket.connect(InetSocketAddress("127.0.0.1", port), timeoutMillis)
+                socket.connect(InetSocketAddress(host, port), timeoutMillis)
                 socket.soTimeout = timeoutMillis
                 val input = socket.getInputStream().buffered()
                 val output = socket.getOutputStream().buffered()

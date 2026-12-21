@@ -2,7 +2,7 @@ name: Verify
 on:
   pull_request:
   push:
-    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0]
+    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0, feature/v0.14.0]
   workflow_dispatch:
 permissions:
   contents: read
@@ -47,6 +47,8 @@ jobs:
           cmp verification/forecast.csv build/forecast.csv
           cmp verification/adaptive.csv build/adaptive.csv
           ./gradlew -p examples/consumer clean run forecast adaptive schedule telemetry timing guarded replay automatic distributed
+          ./gradlew -p examples/spring clean installDist
+          python3 integration/probe.py --spring
           ./gradlew :cacheoncue-observability:benchmark
           ./gradlew :cacheoncue-observability:replayPrefetch
           cmp verification/prefetch.csv build/prefetch.csv
@@ -56,6 +58,9 @@ jobs:
           cat build/performance/report.md >> "$GITHUB_STEP_SUMMARY"
           python3 scripts/package_source.py
           (cd build && sha256sum -c "CacheOnCue-$(cat ../VERSION)-source.zip.sha256")
+      - name: Verify the private Compose demo on loopback
+        if: matrix.java == 21
+        run: bash examples/spring/verify-compose.sh
       - name: Check commit email privacy without printing addresses
         if: github.event_name == 'push' && matrix.java == 21
         run: |

@@ -1,0 +1,39 @@
+server:
+  address: ${DEMO_ADDRESS:127.0.0.1}
+  port: ${DEMO_PORT:8080}
+spring:
+  datasource:
+    url: jdbc:postgresql://${PG_HOST:127.0.0.1}:${PG_PORT:5432}/postgres?connectTimeout=2&socketTimeout=4
+    username: ${PG_USER:cacheoncue}
+    password: ${PG_PASSWORD}
+    hikari:
+      connection-timeout: 2500
+      validation-timeout: 1000
+      maximum-pool-size: 6
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: always
+  health:
+    defaults:
+      enabled: false
+cacheoncue:
+  enabled: true
+  namespace: inventory-demo-v1
+  install-schema: true
+  max-age: 96h
+  refresh-after: 15m
+  source-timeout: 5s
+  concurrency: 8
+  pending: 128
+  redis-host: ${REDIS_HOST:127.0.0.1}
+  redis-port: ${REDIS_PORT:6379}
+  redis-password: ${REDIS_PASSWORD}
+  redis-ttl: 24h
+  redis-timeout: 1s
+  management-enabled: ${ADMIN_ENABLED:false}
+  management-token: ${ADMIN_TOKEN:}

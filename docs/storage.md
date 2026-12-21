@@ -1,4 +1,4 @@
-# PostgreSQL and Redis · v0.13.0-SNAPSHOT
+# PostgreSQL and Redis · v0.14.0-SNAPSHOT
 
 The optional `cacheoncue-storage` module implements `Cache<String, V>` for synthetic
 workloads. It accepts the same jobs as the [scheduler](scheduler.md). Use an opaque
@@ -8,7 +8,7 @@ codec version. Enforce access before every call. Keep the JDBC search path fixed
 ## Wire a cache
 
 Follow the [local Maven instructions](framework.md). Add
-`io.github.balus13.cacheoncue:cacheoncue-storage:0.13.0-SNAPSHOT` and provide a PostgreSQL
+`io.github.balus13.cacheoncue:cacheoncue-storage:0.14.0-SNAPSHOT` and provide a PostgreSQL
 JDBC driver and a DataSource. The host owns that DataSource and its connection pool.
 Use auto-commit, bounded pool waits, connection and network timeouts. Run
 `PostgresSnapshots(pool, namespace).install()` during setup with DDL privileges.
@@ -37,9 +37,7 @@ fun inventory(
 ```
 
 Use immutable values and a thread-safe codec. The payload limit is 4 MiB. Use a new
-namespace for incompatible codecs. RedisSnapshots opens an authenticated loopback
-connection per command and defaults to a 24-hour TTL. Supply a different HotSnapshots
-implementation for pooled or remote access. The bundled client has no TLS or clustering.
+namespace for incompatible codecs. RedisSnapshots opens an authenticated connection per command. The default host is loopback and the default TTL is 24 hours. The host overload supports a trusted private network. Supply a different HotSnapshots implementation for pooled or encrypted access. The bundled client has no TLS or clustering.
 Keep credentials outside source control. The checksum detects accidental damage only.
 
 ## Read and write behavior

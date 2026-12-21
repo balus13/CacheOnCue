@@ -70,6 +70,35 @@ if __name__=="__main__":
         cleanup.callback(stopdb)
         startdb()
         r=redis()
+        if sys.argv[1:] == ["--spring"]:
+            env.update(PG_PORT=str(pp), PG_USER="dc", PG_PASSWORD=env["DC_PASS"],
+                       REDIS_PORT=str(rp), REDIS_PASSWORD=env["DC_RPASS"],
+                       PG_HOST="127.0.0.1", REDIS_HOST="127.0.0.1", DEMO_ADDRESS="127.0.0.1",
+                       ADMIN_TOKEN=secrets.token_hex(32), DEMO_PORT=str(free()))
+
+            def check(mode):
+                sp.run([sys.executable, "examples/spring/check.py", mode], check=True, env=env, timeout=100)
+
+            for enabled in ("false", "true"):
+                env.update(ADMIN_ENABLED=enabled)
+                proc = sp.Popen(["java", "-cp", "examples/spring/build/install/cacheoncue-demo/lib/*",
+                                 "demo.InventoryKt"], env=env, stdout=sp.DEVNULL)
+                try:
+                    if enabled == "false":
+                        check("disabled")
+                    else:
+                        check("live")
+                        halt(r)
+                        check("degraded")
+                        r = redis()
+                        check("ready")
+                        stopdb()
+                        check("down")
+                        startdb()
+                        check("ready")
+                finally:
+                    halt(proc)
+            sys.exit(0)
         if sys.argv[1:] == ["--cluster"]:
             cp = os.environ["CLUSTER_CP"] + os.pathsep + str(base / "postgresql-42.7.8.jar")
             java = ["java", "-XX:ActiveProcessorCount=3", "-Xmx256m", "-cp", cp,

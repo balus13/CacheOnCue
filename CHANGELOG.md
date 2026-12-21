@@ -1,6 +1,13 @@
 # Changelog
 
-## v0.13.0-SNAPSHOT (unreleased)
+## v0.14.0-SNAPSHOT (unreleased)
+
+- Add opt-in Spring Boot auto-configuration for a tiered UTF-8 snapshot cache.
+- Bind age, refresh, timeout, capacity and Redis settings with validated defaults.
+- Provide token-protected refresh, invalidation and counters plus an Actuator health indicator.
+- Exercise a standalone application with disposable PostgreSQL and Redis instances and Compose.
+
+## v0.13.0-SNAPSHOT (private development baseline)
 
 - Journal reads and source changes in PostgreSQL with event deduplication and a writer barrier.
 - Stream ordered pages through both cache policies and checkpoint completed shards.
