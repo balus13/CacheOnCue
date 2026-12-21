@@ -2,7 +2,8 @@ package io.github.balus13.cacheoncue.spring
 
 import io.github.balus13.cacheoncue.storage.*
 import java.security.MessageDigest
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty
 import org.springframework.http.*
 import org.springframework.web.bind.annotation.*
@@ -41,23 +42,31 @@ class CacheManagement(private val cache: TieredCache<String>, token: String) {
     }
 
     @PostMapping("/entries/{key}/refresh")
-    fun refresh(
+    suspend fun refresh(
         @RequestHeader(value = "Authorization", required = false) header: String?,
         @PathVariable("key") key: String,
-    ) = execute(header, key) { runBlocking { cache.refresh(key) } }
+    ) = execute(header, key) { cache.refresh(key) }
 
     @DeleteMapping("/entries/{key}")
-    fun invalidate(
+    suspend fun invalidate(
         @RequestHeader(value = "Authorization", required = false) header: String?,
         @PathVariable("key") key: String,
-    ) = execute(header, key) { cache.invalidate(key) }
+    ) = execute(header, key) { cache.invalidateAsync(key) }
 
-    private fun execute(header: String?, key: String, operation: () -> Unit): ResponseEntity<Void> {
+    private suspend fun execute(
+        header: String?,
+        key: String,
+        operation: suspend () -> Unit,
+    ): ResponseEntity<Void> {
         if (!allowed(header)) return denied()
         if (!key.matches(Regex("[A-Za-z0-9_-]{1,128}"))) return ResponseEntity.badRequest().build()
         return try {
             operation()
             ResponseEntity.noContent().build()
+        } catch (_: TimeoutCancellationException) {
+            ResponseEntity.status(HttpStatus.GATEWAY_TIMEOUT).build()
+        } catch (cancel: CancellationException) {
+            throw cancel
         } catch (_: RevisionConflict) {
             ResponseEntity.status(HttpStatus.CONFLICT).build()
         } catch (_: Exception) {

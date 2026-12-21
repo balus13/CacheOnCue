@@ -41,7 +41,7 @@ def expect(p,cmd,expected):
     if cmd:
         p.stdin.write(cmd+"\n")
         p.stdin.flush()
-    if not select.select([p.stdout],[],[],12)[0]: raise TimeoutError(cmd)
+    if not select.select([p.stdout],[],[],30 if sys.argv[1:] == ["--lettuce"] else 12)[0]: raise TimeoutError(cmd)
     received=p.stdout.readline().strip()
     if expected is not None and received!=expected: raise RuntimeError((cmd,received,expected))
     return received
@@ -72,6 +72,25 @@ if __name__=="__main__":
         cleanup.callback(stopdb)
         startdb()
         r=redis()
+        if sys.argv[1:] == ["--lettuce"]:
+            from stack_load import connections
+            child = sp.Popen(["java", "-XX:ActiveProcessorCount=4", "-cp", env["LETTUCE_CP"],
+                              "io.github.balus13.cacheoncue.lettuce.LettuceProbeKt"],
+                             stdin=sp.PIPE, stdout=sp.PIPE, text=True, env=env)
+            cleanup.callback(halt, child)
+            expect(child, None, "CONNECTED")
+            before = connections(env)
+            expect(child, "go", "SHARED")
+            if connections(env) != before + 1:
+                raise RuntimeError("Extra Redis connections during shared workload")
+            halt(r)
+            expect(child, "down", "OFFLINE")
+            r = redis()
+            expect(child, "up", "RECOVERED")
+            if child.wait(15):
+                raise RuntimeError("Lettuce shutdown")
+            print("PASS Lettuce shared connection, binary compatibility and recovery")
+            sys.exit(0)
         if stack or sys.argv[1:] == ["--spring"]:
             env.update(PG_PORT=str(pp), PG_USER="dc", PG_PASSWORD=env["DC_PASS"],
                        REDIS_PORT=str(rp), REDIS_PASSWORD=env["DC_RPASS"],

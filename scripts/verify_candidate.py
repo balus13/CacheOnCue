@@ -12,7 +12,7 @@ GROUP = "io.github.balus13.cacheoncue"
 VERSION = (ROOT / "VERSION").read_text().strip()
 PREFIX = f"CacheOnCue-{VERSION}"
 MODULES = ("api", "core", "prediction", "cohorts", "adaptive", "scheduler", "storage",
-           "cluster", "observability", "billing", "spring-boot-starter")
+           "cluster", "observability", "billing", "spring-boot-starter", "redis-lettuce")
 
 
 def run(cwd, *args):
@@ -76,7 +76,7 @@ def main():
     manifest = ROOT / "build/candidate.sha256"
     expected[archive.name] = digest(archive)
     manifest.write_text("".join(f"{v}  {k}\n" for k, v in sorted(expected.items())))
-    print(f"PASS {len(expected)} byte-identical files including the source ZIP and 11 module sets")
+    print(f"PASS {len(expected)} byte-identical files including the source ZIP and {len(MODULES)} module sets")
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ javap = str(Path(os.environ["JAVA_HOME"]) / "bin/javap") if os.getenv("JAVA_HOME
 def snapshot(project):
     version = (project / "VERSION").read_text().strip()
     jars = sorted(project.glob(f"framework/*/build/libs/*-{version}.jar"))
-    assert len(jars) == 11, "Build all eleven modules first"
+    assert len(jars) == 12, "Build all twelve modules first"
     for jar in jars:
         with zipfile.ZipFile(jar) as archive:
             classes = sorted(p[:-6].replace("/", ".") for p in archive.namelist()
@@ -43,4 +43,4 @@ if __name__ == "__main__":
         if expected != actual:
             raise SystemExit("Review public JVM changes before updating the baseline\n" +
                              "\n".join(sorted(set(expected) ^ set(actual))))
-        print(f"PASS {len(actual)} top-level public JVM declarations across eleven modules")
+        print(f"PASS {len(actual)} top-level public JVM declarations across twelve modules")

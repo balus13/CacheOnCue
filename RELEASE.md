@@ -1,4 +1,4 @@
-# CacheOnCue v1.0.0-RC2
+# CacheOnCue v1.0.0-RC3
 
 See the [candidate changes and upgrade instructions](docs/candidates.md). Builds stay in the local Maven directory.
 
@@ -58,7 +58,7 @@ From a clean Git checkout of the reviewed revision, run the following commands w
 
 ```bash
 python3 scripts/package_source.py
-(cd build && sha256sum -c CacheOnCue-1.0.0-RC2-source.zip.sha256)
+(cd build && sha256sum -c CacheOnCue-1.0.0-RC3-source.zip.sha256)
 ```
 
 The digest identifies this specific ZIP. GitHub's automatic source downloads use different archive metadata. To compare them, compare the extracted files.

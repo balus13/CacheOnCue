@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.0.0-RC3 (private release candidate)
+
+- Support a shared Lettuce connection with bounded operations and automatic recovery.
+- Apply source budgets at dispatch and expose diagnostics for failed attempts.
+- Use suspending Spring management endpoints.
+
 ## v1.0.0-RC2 (private release candidate)
 
 - Keep traffic decisions through planning and reuse corrected cohort fits.
