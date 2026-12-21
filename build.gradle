@@ -64,7 +64,7 @@ project(':cacheoncue-billing') {
 project(':cacheoncue-adaptive') {
     dependencies {
         api project(':cacheoncue-cohorts')
-        testImplementation project(':cacheoncue-core')
+        implementation project(':cacheoncue-core')
         testImplementation project(':cacheoncue-billing')
     }
 }

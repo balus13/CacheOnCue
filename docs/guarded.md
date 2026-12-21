@@ -20,7 +20,7 @@ Reads exclude the target month, future finalizations and evidence outside the co
 
 ## Choose a profile
 
-Supply a paired replay for one source over identical visits and the same time window. Count current first-read cache hits, stale first reads and all backend calls for each profile. A fresh value fetched on a miss is neither a fresh hit nor a stale read. Do not substitute the all-read stale counter from the v0.9 experiment. The host provides paired results, last active profile and online status. The library does not generate counterfactual observations from a single live stream.
+Supply a paired replay for one source over identical visits and the same time window. Count current first-read cache hits, stale first reads and all backend calls for each profile. A fresh value fetched on a miss is neither a fresh hit nor a stale read. Do not substitute the all-read stale counter from the v0.9 experiment. Use [paired replay](replay.md) or host-supplied trials. The host provides the last active profile and online status. The library does not generate counterfactual observations from a single live stream.
 
 - By default require at least 100 visits and a closed evaluation period no older than 35 days.
 - Exclude a candidate with less than 50% fresh hits, more than 1% stale openings or over four calls per visit.

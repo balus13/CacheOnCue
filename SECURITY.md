@@ -1,6 +1,6 @@
 # Security policy
 
-CacheOnCue v0.10.0-SNAPSHOT is an evaluation build for synthetic workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
+CacheOnCue v0.11.0-SNAPSHOT is an evaluation build for synthetic workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
 
 ## Report a suspected vulnerability
 

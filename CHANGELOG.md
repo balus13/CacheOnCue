@@ -1,13 +1,20 @@
 # Changelog
 
-## v0.10.0-SNAPSHOT (unreleased)
+## v0.11.0-SNAPSHOT (unreleased)
+
+- Evaluate Economy and Coverage against the same closed source-month using isolated runtime caches.
+- Track stale first openings separately from repeat reads and include unused preparations in costs.
+- Feed paired results directly to the source guard and share profile settings with live planning.
+- Add a runtime dependency from the adaptive module to core and an independent replay example.
+
+## v0.10.0-SNAPSHOT (accepted private baseline)
 
 - Persist immutable monthly cohort evidence in PostgreSQL with retention and restart checks.
 - Select a profile using paired replay results and explicit source quality limits.
 - Pause preparation for affected sources on outages or missing history.
 - Run a four-million-key planner fixture and pin top-level JVM API signatures.
 
-## v0.9.0-SNAPSHOT (private development baseline)
+## v0.9.0-SNAPSHOT (accepted private baseline)
 
 - Add opt-in cohort timing, bounded drift correction and change-aware preparation.
 - Rank jobs under shared source and hourly limits with explicit skip reasons.

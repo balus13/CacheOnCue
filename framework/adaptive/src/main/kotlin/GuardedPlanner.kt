@@ -141,14 +141,7 @@ class GuardedPlanner<K : Any>(
         }
         val selected = guard.choose(cutoff, trial, current, online)
         if (selected.profile == PrefetchProfile.DEMAND) return GuardedBatch(selected, emptyList())
-        val policy =
-            if (selected.profile == PrefetchProfile.COVERAGE) {
-                val coverage = TimingPolicy.coverage(guard.policy.budget)
-                guard.policy.copy(
-                    minimumValue = coverage.minimumValue,
-                    refreshCost = coverage.refreshCost,
-                )
-            } else guard.policy
+        val policy = guard.policy.forProfile(selected.profile)
         val histories = mutableMapOf<Segment<String>, TimingHistory<String>>()
         for (segment in requests.map { it.segment }.distinct()) {
             val history =
