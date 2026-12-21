@@ -28,9 +28,7 @@ private fun fixture(n: Int, allowed: Int, max: Double) {
         val (left, right, total, valid) = line.split(',')
         val a = Action.entries[i / n]
         val b = Action.entries[i % n]
-        check(
-            left.replace("Пропуск", "SKIP") == a.name && right.replace("Пропуск", "SKIP") == b.name
-        )
+        check(left == a.name && right == b.name)
         val sum = score(a, listOf(40, 30, 10, 10)) + score(b, listOf(2, 8, 55, 25))
         val ok = a.offsets.none { it in b.offsets }
         check(abs(total.toDouble() - sum) < 1e-6 && ok == (valid == "1")) { "row $i of $n" }

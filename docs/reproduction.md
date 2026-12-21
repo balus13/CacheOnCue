@@ -8,7 +8,7 @@ Run `python3 scripts/check_study.py` with Python 3.12. This offline check uses o
 
 For a manual cross-check, select EMPIRICAL in the [summary](../research/summary.csv). The wrong-version rate rises from 0.21% under stable demand to 3.82% under drift. The number of seeds above 2% rises from 0 to 30. Both cases use the same preparation plans. The historical filter provides no guarantee when conditions change.
 
-The [timing pilot](../simulation/results/timing_summary.csv) measures a different outcome. For regular demand, compare R1Q with Д. The second window buys 485 additional fast correct displays, adds 28 wrong versions and requires 5,600 extra attempts across 6,580 visits. In the churn scenario, compare R2Q with Д. The extra window adds 349 wrong versions without gaining a single fast correct display. Keep both comparisons in your report.
+The [timing pilot](../simulation/results/timing_summary.csv) measures a different outcome. For regular demand, compare R1Q with `DUAL_WINDOW_SHIFTED`. The second window buys 485 additional fast correct displays, adds 28 wrong versions and requires 5,600 extra attempts across 6,580 visits. In the churn scenario, compare R2Q with `DUAL_WINDOW_SHIFTED`. The extra window adds 349 wrong versions without gaining a single fast correct display. Keep both comparisons in your report.
 
 ## 2. Can I regenerate the adaptive study?
 
