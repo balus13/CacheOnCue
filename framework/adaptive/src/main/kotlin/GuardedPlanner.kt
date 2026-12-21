@@ -135,6 +135,34 @@ class GuardedPlanner<K : Any>(
         trial: TrialPair?,
         current: PrefetchProfile = PrefetchProfile.DEMAND,
         online: Boolean = true,
+    ): GuardedBatch<K> =
+        build(requests, guard, cutoff, trial, guard.choose(cutoff, trial, current, online))
+
+    /** Apply the paired traffic ceiling and quality gates in a single selection. */
+    fun planWithinTraffic(
+        requests: List<GuardedRequest<K>>,
+        guard: SourceGuard,
+        cutoff: Instant,
+        trial: TrialPair?,
+        demandCalls: Int?,
+        extraBasisPoints: Int = 0,
+        current: PrefetchProfile = PrefetchProfile.DEMAND,
+        online: Boolean = true,
+    ): GuardedBatch<K> =
+        build(
+            requests,
+            guard,
+            cutoff,
+            trial,
+            guard.chooseWithinTraffic(cutoff, trial, demandCalls, extraBasisPoints, current, online),
+        )
+
+    private fun build(
+        requests: List<GuardedRequest<K>>,
+        guard: SourceGuard,
+        cutoff: Instant,
+        trial: TrialPair?,
+        selected: Selection,
     ): GuardedBatch<K> {
         require(requests.isNotEmpty())
         val target = YearMonth.from(requests.first().anchor)
@@ -145,7 +173,6 @@ class GuardedPlanner<K : Any>(
             require(r.segment.partition == source && partition(r.key) == source)
             require(keys.add(r.key) && YearMonth.from(r.anchor) == target)
         }
-        val selected = guard.choose(cutoff, trial, current, online)
         if (selected.profile == PrefetchProfile.DEMAND) return GuardedBatch(selected, emptyList())
         val policy = guard.policy.forProfile(selected.profile)
         val histories = mutableMapOf<Segment<String>, TimingHistory<String>>()

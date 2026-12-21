@@ -47,6 +47,8 @@ class PrefetchPlanner<K : Any, P : Any, S : Any>(
         cutoff: Instant,
     ): List<TimingPlan<K>> {
         val fits = mutableMapOf<Pair<TimingHistory<P>, YearMonth>, TimingFit>()
+        // Cache only within this round. Corrections can differ at a month boundary.
+        val adjusted = LinkedHashMap<Triple<TimingHistory<P>, YearMonth, Duration>, TimingFit>()
         val forecasts = mutableListOf<Forecast<S>>()
         val options = mutableListOf<Candidate>()
         val best = arrayOfNulls<Candidate>(requests.size)
@@ -74,7 +76,11 @@ class PrefetchPlanner<K : Any, P : Any, S : Any>(
             val applied = Duration.between(anchor, predicted)
             val fit =
                 if (applied == unconstrained.correction) unconstrained
-                else TimingModel.fit(history, cutoff, month, policy, applied)
+                else
+                    adjusted.getOrPut(Triple(history, month, applied)) {
+                        if (adjusted.size >= 256) adjusted.remove(adjusted.keys.first())
+                        TimingModel.fit(history, cutoff, month, policy, applied)
+                    }
             forecasts.add(Forecast(backend, predicted, fit))
             for (score in fit.scores) {
                 val due = predicted.minus(score.lead)

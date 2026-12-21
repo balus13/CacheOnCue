@@ -1,6 +1,6 @@
-# CacheOnCue v1.0.0-RC1
+# CacheOnCue v1.0.0-RC2
 
-RC1 keeps the runtime and schema of v0.16.0 unchanged. The [candidate guide](docs/rc1.md) covers local installation, API scope, migration and reproducible builds. No public tag or external package accompanies this review.
+See the [candidate changes and upgrade instructions](docs/candidates.md). Builds stay in the local Maven directory.
 
 See the [v0.16 stabilization results](docs/traffic.md) for dispatch budgets, opt-in revision reuse, recovery and deployment limits.
 
@@ -58,7 +58,7 @@ From a clean Git checkout of the reviewed revision, run the following commands w
 
 ```bash
 python3 scripts/package_source.py
-(cd build && sha256sum -c CacheOnCue-1.0.0-RC1-source.zip.sha256)
+(cd build && sha256sum -c CacheOnCue-1.0.0-RC2-source.zip.sha256)
 ```
 
 The digest identifies this specific ZIP. GitHub's automatic source downloads use different archive metadata. To compare them, compare the extracted files.

@@ -143,7 +143,12 @@ internal class RuntimeCache<K : Any, V : Any>(
                             throw CancellationException("Superseded")
                         }
                         val snapshot = Snapshot(value, clock.instant())
-                        storage.write(key, snapshot, flight.tier)
+                        if (storage is MemoryStorage<K, V>) {
+                            storage.writeAndEvict(key, snapshot, flight.tier)?.let { victim ->
+                                attempts.remove(victim)
+                                watches[victim]?.changes?.value = Any()
+                            }
+                        } else storage.write(key, snapshot, flight.tier)
                         attempts.remove(key)
                         loads.remove(key)
                         watches[key]?.changes?.value = Any()

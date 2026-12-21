@@ -18,9 +18,16 @@ class MemoryStorage<K : Any, V : Any>(
     }
 
     override fun write(key: K, snapshot: Snapshot<V>, tier: Tier) {
+        writeAndEvict(key, snapshot, tier)
+    }
+
+    @JvmName("writeAndEvict")
+    internal fun writeAndEvict(key: K, snapshot: Snapshot<V>, tier: Tier): K? {
         backing[key] = snapshot
+        var evicted: K? = null
         if (backing.size > capacity) {
-            remove(backing.keys.first())
+            evicted = backing.keys.first()
+            remove(evicted)
         }
         if (tier == Tier.HOT && hotCapacity > 0) {
             hot[key] = snapshot
@@ -30,6 +37,7 @@ class MemoryStorage<K : Any, V : Any>(
         } else {
             hot.remove(key)
         }
+        return evicted
     }
 
     override fun remove(key: K) {

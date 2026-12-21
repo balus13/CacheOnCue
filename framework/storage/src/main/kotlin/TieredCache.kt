@@ -330,7 +330,10 @@ internal constructor(
                 loads[flight]
                     ?: run {
                         if (loads.size >= policy.pending) throw CacheBusyException()
-                        val ticket = generation(key)
+                        // Pin the generation through completion, even before the first subscriber.
+                        val pinned = watches.getOrPut(key) { Watch() }
+                        pinned.subscribers++
+                        val ticket = pinned to pinned.generation
                         val result =
                             scope.async(trace, start = CoroutineStart.LAZY) {
                                 val value =
@@ -358,7 +361,10 @@ internal constructor(
                             }
                         loads[flight] = result
                         result.invokeOnCompletion {
-                            synchronized(guard) { loads.remove(flight, result) }
+                            synchronized(guard) {
+                                loads.remove(flight, result)
+                                if (--pinned.subscribers == 0) watches.remove(key, pinned)
+                            }
                         }
                         result
                     }
@@ -420,7 +426,15 @@ internal constructor(
             watch.values
                 .combine(watch.stopped) { value, stopped -> value to stopped }
                 .takeWhile { !it.second }
-                .collect { emit(it.first) }
+                .map { (snapshot, _) ->
+                    val now = clock.instant()
+                    snapshot?.takeIf {
+                        it.verifiedAt <= now &&
+                            Duration.between(it.verifiedAt, now) <= policy.maxAge
+                    }
+                }
+                .distinctUntilChanged()
+                .collect { emit(it) }
         } finally {
             synchronized(guard) { if (--watch.subscribers == 0) watches.remove(key, watch) }
         }

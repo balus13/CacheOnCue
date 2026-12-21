@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.0.0-RC2 (private release candidate)
+
+- Keep traffic decisions through planning and reuse corrected cohort fits.
+- Notify observers on eviction and in-flight completion, and filter expired emissions.
+
 ## v1.0.0-RC1 (private release candidate)
 
 - Freeze the documented Kotlin/JVM interface at the v0.16.0 baseline across eleven modules.
