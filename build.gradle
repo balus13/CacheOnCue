@@ -197,6 +197,15 @@ project(':cacheoncue-observability') {
         args rootProject.layout.buildDirectory.file('readiness/population.csv').get().asFile.absolutePath
         args providers.gradleProperty('studyUsers').getOrElse('14003'), '1501'
     }
+    tasks.register('boundedStudy', JavaExec) {
+        dependsOn testClasses
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'io.github.balus13.cacheoncue.observability.PopulationStudyKt'
+        maxHeapSize = '512m'
+        jvmArgs '-XX:ActiveProcessorCount=4'
+        args rootProject.layout.buildDirectory.file('bounded.csv').get().asFile.absolutePath
+        args providers.gradleProperty('studyUsers').getOrElse('14003'), '1501', 'bounded'
+    }
     tasks.register('sourceSoak', JavaExec) {
         dependsOn testClasses
         mustRunAfter 'populationStudy'

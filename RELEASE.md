@@ -1,4 +1,6 @@
-# CacheOnCue v0.15.0-SNAPSHOT
+# CacheOnCue v0.16.0-SNAPSHOT
+
+See the [v0.16 stabilization results](docs/traffic.md) for dispatch budgets, opt-in revision reuse, recovery and deployment limits.
 
 The [v0.15 readiness review](docs/readiness.md) covers the private development build and its remaining release gates. The [measurements](verification/readiness/report.md) use synthetic inputs.
 
@@ -54,7 +56,7 @@ From a clean Git checkout of the reviewed revision, run the following commands w
 
 ```bash
 python3 scripts/package_source.py
-(cd build && sha256sum -c CacheOnCue-0.15.0-SNAPSHOT-source.zip.sha256)
+(cd build && sha256sum -c CacheOnCue-0.16.0-SNAPSHOT-source.zip.sha256)
 ```
 
 The digest identifies this specific ZIP. GitHub's automatic source downloads use different archive metadata. To compare them, compare the extracted files.

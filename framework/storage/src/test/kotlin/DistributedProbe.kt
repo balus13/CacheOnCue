@@ -94,6 +94,8 @@ internal suspend fun distributedProbe(pool: DataSource, stage: String) {
                 runCatching { cycle.append("west", listOf(event(0, 0, 4), event(1, 2))) }.isFailure
             )
             check(runCatching { cycle.closeWriter("east", layout.end.minusNanos(1)) }.isFailure)
+            // The west process exits after persisting an event but before sealing its feed.
+            cycle.append("west", listOf(event(3, 2)))
             cycle.closeWriter("east", layout.end)
             check(cycle.work(layout.end, ::requests) == null)
             check(cycle.finish(layout.end) == null)
@@ -105,11 +107,31 @@ internal suspend fun distributedProbe(pool: DataSource, stage: String) {
             check(
                 runCatching { DistributedCycle(pool, layout, guard, true).initialize() }.isFailure
             )
-            cycle.append(
+            // The replacement retries after the last available connection has been returned.
+            val limited =
+                object : DataSource by pool {
+                    var held: java.sql.Connection? = null
+
+                    override fun getConnection(): java.sql.Connection {
+                        if (held?.isClosed == false)
+                            throw java.sql.SQLTransientConnectionException("pool full")
+                        return pool.connection.also { held = it }
+                    }
+                }
+            val replacement = DistributedCycle(limited, layout, guard, false, pageSize = 1)
+            limited.connection.use {
+                check(
+                    runCatching { replacement.closeWriter("west", layout.end) }.exceptionOrNull()
+                        is java.sql.SQLTransientConnectionException
+                )
+            }
+            check(replacement.finish(layout.end) == null)
+            check(replacement.work(layout.end, ::requests) == null)
+            replacement.append(
                 "west",
                 listOf(event(1, 0), event(3, 2), event(4, 3), event(6, 0, 2), event(5, 0, 1, true)),
             )
-            cycle.closeWriter("west", layout.end)
+            replacement.closeWriter("west", layout.end)
             check(runCatching { cycle.work(layout.end) { error("lost worker") } }.isFailure)
             check(cycle.work(layout.end, ::requests) == 0)
             check(cycle.finish(layout.end) == null)

@@ -64,13 +64,15 @@ if __name__=="__main__":
         (tmp/"password").write_text(env["DC_PASS"]+"\n")
         command(pg/"initdb","-D",data,"--locale=C","-E","UTF8","-U","dc","--auth=scram-sha-256","--pwfile",tmp/"password")
         (tmp/"password").unlink()
+        stack = sys.argv[1:] in (["--stack"], ["--stack-full"])
         with (data/"postgresql.conf").open("a") as f:
+            if stack: f.write("\nlog_connections=on\n")
             f.write(f"\nlisten_addresses='127.0.0.1'\nport={pp}\nunix_socket_directories=''\n")
         (tmp/"redis.conf").write_text(f'bind 127.0.0.1\nport {rp}\ndir {tmp}\nsave ""\nappendonly no\nrequirepass '+env["DC_RPASS"]+'\n')
         cleanup.callback(stopdb)
         startdb()
         r=redis()
-        if sys.argv[1:] == ["--spring"]:
+        if stack or sys.argv[1:] == ["--spring"]:
             env.update(PG_PORT=str(pp), PG_USER="dc", PG_PASSWORD=env["DC_PASS"],
                        REDIS_PORT=str(rp), REDIS_PASSWORD=env["DC_RPASS"],
                        PG_HOST="127.0.0.1", REDIS_HOST="127.0.0.1", DEMO_ADDRESS="127.0.0.1",
@@ -78,6 +80,21 @@ if __name__=="__main__":
 
             def check(mode):
                 sp.run([sys.executable, "examples/spring/check.py", mode], check=True, env=env, timeout=100)
+
+            if stack:
+                import stack_load
+
+                def process():
+                    return sp.Popen(["java", "-cp", "examples/spring/build/install/cacheoncue-demo/lib/*",
+                                     "demo.InventoryKt"], env=env, stdout=sp.DEVNULL)
+
+                def restart():
+                    global r
+                    r = redis()
+
+                stack_load.run(env, tmp/"postgres.log", process, lambda: halt(r), restart,
+                               check, sys.argv[1] == "--stack-full")
+                sys.exit(0)
 
             for enabled in ("false", "true"):
                 env.update(ADMIN_ENABLED=enabled)

@@ -1,6 +1,13 @@
 # Changelog
 
-## v0.15.0-SNAPSHOT (unreleased)
+## v0.16.0-SNAPSHOT (unreleased)
+
+- Compare source traffic with a paired demand-only baseline before choosing a profile.
+- Share per-cycle and hourly preparation quotas across concurrent batches in one JVM.
+- Expose opt-in Spring revision reuse with strict verification by default.
+- Exercise fixed-rate HTTP traffic during Redis loss and recovery, plus writer replacement under pool pressure.
+
+## v0.15.0-SNAPSHOT (private development baseline)
 
 - Compare four cache policies on identical seeded reads and version changes across seven sources.
 - Measure JVM read latency through a single-source slowdown and recovery.

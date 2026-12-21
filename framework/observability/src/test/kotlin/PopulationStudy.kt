@@ -13,6 +13,7 @@ private enum class StudyStrategy {
     SWR,
     FIXED,
     ADAPTIVE,
+    BOUNDED,
 }
 
 private class StudyClock(var value: Instant) : Clock() {
@@ -73,6 +74,16 @@ private val expiry = Duration.ofHours(96)
 private const val chunk = 1000
 
 private class Region(val id: Int, seed: Long) {
+    val budget =
+        DispatchBudget<Int>(
+            id.toString(),
+            boundary,
+            boundary.plusSeconds(31 * 86400L),
+            120000,
+            12000,
+        ) {
+            (it % 7).toString()
+        }
     val push = id % 2 == 0
     private val rng = Random(seed + id * 100003L)
     private val planner = PrefetchPlanner<Int, Int, Int>({ it % 7 }, { it })
@@ -117,7 +128,7 @@ private class Region(val id: Int, seed: Long) {
                 Preparation(r.key, Tier.HOT, due, due.plusSeconds(300))
             }
         val policy = TimingPolicy.coverage(keys.size).copy(refreshAfter = refresh, maxAge = expiry)
-        val adaptive = planner.plan(batch, mapOf(id to policy), boundary).mapNotNull { it.job }
+        val plans = planner.plan(batch, mapOf(id to policy), boundary)
         // Freeze both schedules before drawing any May visits or version changes.
         val trace = ArrayList<Action>()
         for (r in batch) {
@@ -130,11 +141,17 @@ private class Region(val id: Int, seed: Long) {
             trace.add(Action(visit.plusSeconds(1500), key, Step.READ))
         }
         trace.sortWith(compareBy({ it.at }, { it.step.ordinal }, { it.key }))
-        for (arm in StudyStrategy.entries) {
+        for (arm in totals.keys) {
             val jobs =
                 when (arm) {
                     StudyStrategy.FIXED -> fixed
-                    StudyStrategy.ADAPTIVE -> adaptive
+                    StudyStrategy.ADAPTIVE -> plans.mapNotNull { it.job }
+                    StudyStrategy.BOUNDED ->
+                        plans
+                            .filter {
+                                push && !it.drift && it.score?.lead == Duration.ofMinutes(10)
+                            }
+                            .mapNotNull { it.job }
                     else -> emptyList()
                 }
             val ordered =
@@ -185,7 +202,14 @@ private class Region(val id: Int, seed: Long) {
                             if (push) cache.invalidate(a.key)
                         }
                         Step.PREPARE -> {
-                            check(cache.prepare(checkNotNull(a.job)))
+                            val job = checkNotNull(a.job)
+                            if (
+                                arm == StudyStrategy.BOUNDED &&
+                                    budget.claim(job, a.at, PrefetchProfile.COVERAGE) !=
+                                        Admission.ACCEPTED
+                            )
+                                continue
+                            check(cache.prepare(job))
                             stats.jobs++
                         }
                         else -> {
@@ -214,6 +238,10 @@ fun main(args: Array<String>): Unit = runBlocking {
     val seed = args[2].toLong()
     require(users in 7..4000000)
     file.parentFile.mkdirs()
+    val bounded = args.getOrNull(3) == "bounded"
+    val arms =
+        if (bounded) listOf(StudyStrategy.SWR, StudyStrategy.ADAPTIVE, StudyStrategy.BOUNDED)
+        else StudyStrategy.entries.filterNot { it == StudyStrategy.BOUNDED }
     val seen = BitSet(users)
     file.bufferedWriter().use { out ->
         out.appendLine(
@@ -221,7 +249,7 @@ fun main(args: Array<String>): Unit = runBlocking {
         )
         for (id in 0..6) {
             val region = Region(id, seed)
-            val totals = StudyStrategy.entries.associateWith { Summary() }
+            val totals = arms.associateWith { Summary() }
             var key = id
             while (key < users) {
                 val keys = ArrayList<Int>(chunk)
@@ -237,6 +265,12 @@ fun main(args: Array<String>): Unit = runBlocking {
                 check(stats.visits == (users - 1 - id) / 7 + 1)
                 if (region.push) check(stats.stale == 0)
                 out.appendLine("$seed,${id+1},${region.push},$arm,${stats.row()}")
+            }
+            if (bounded) {
+                val actual = totals.getValue(StudyStrategy.BOUNDED)
+                check(actual.jobs == region.budget.used() && actual.jobs <= 120000)
+                check(region.budget.peakHour() <= 12000 && actual.staleOpen == 0)
+                println("Source ${id+1} peak hourly preparations ${region.budget.peakHour()}")
             }
             out.flush()
             println("PASS source ${id+1}, ${seen.cardinality()} unique keys so far")

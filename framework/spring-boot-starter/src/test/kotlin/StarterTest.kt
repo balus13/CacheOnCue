@@ -27,6 +27,7 @@ class StarterTest {
                             "cacheoncue.max-age" to "8h",
                             "cacheoncue.refresh-after" to "10m",
                             "cacheoncue.concurrency" to "3",
+                            "cacheoncue.revision-reuse" to "250ms",
                         )
                     )
                 )
@@ -36,6 +37,7 @@ class StarterTest {
         assertEquals(Duration.ofHours(8), policy.maxAge)
         assertEquals(Duration.ofMinutes(10), policy.refreshAfter)
         assertEquals(3, policy.concurrency)
+        assertEquals(Duration.ofMillis(250), policy.revisionReuse)
         assertFalse(config.managementEnabled)
         assertFalse(config.installSchema)
     }
@@ -45,6 +47,10 @@ class StarterTest {
         val config = CacheOnCueProperties()
         assertThrows(IllegalArgumentException::class.java) { config.policy() }
         config.namespace = "test"
+        assertEquals(Duration.ZERO, config.policy().revisionReuse)
+        config.revisionReuse = Duration.ofMinutes(6)
+        assertThrows(IllegalArgumentException::class.java) { config.policy() }
+        config.revisionReuse = Duration.ZERO
         config.maxAge = Duration.ofMinutes(1)
         assertThrows(IllegalArgumentException::class.java) { config.policy() }
         config.refreshAfter = Duration.ofSeconds(10)

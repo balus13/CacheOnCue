@@ -29,6 +29,7 @@ class CacheOnCueProperties {
     var sourceTimeout: Duration = Duration.ofSeconds(10)
     var concurrency = 16
     var pending = 1024
+    var revisionReuse: Duration = Duration.ZERO
     var redisHost = "127.0.0.1"
     var redisPort = 6379
     var redisPassword = ""
@@ -40,7 +41,14 @@ class CacheOnCueProperties {
     fun policy(): StoragePolicy {
         require(namespace.isNotBlank() && namespace.length <= 128)
         require(refreshAfter <= maxAge)
-        return StoragePolicy(maxAge, refreshAfter, sourceTimeout, concurrency, pending)
+        return StoragePolicy(
+            maxAge,
+            refreshAfter,
+            sourceTimeout,
+            concurrency,
+            pending,
+            revisionReuse,
+        )
     }
 }
 

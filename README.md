@@ -4,9 +4,11 @@ Predictive snapshot caching for Kotlin/JVM.
 
 An account screen may open at the same point in each billing cycle. CacheOnCue uses payment history to propose a visit date, schedules preparation within source limits and checks snapshot freshness before display. A durable copy can survive hot-cache eviction.
 
-**[v0.15.0-SNAPSHOT](RELEASE.md) · Source evaluation** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+**[v0.16.0-SNAPSHOT](RELEASE.md) · Source evaluation** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
 
 ## Evaluate the trade-offs
+
+Use the [traffic controls](docs/traffic.md) to limit speculative work across batches. The guide compares the cost of faster first reads and covers the Spring Boot recovery test.
 
 The [readiness study](docs/readiness.md) compares blocking calls, stale responses and total source traffic on four million synthetic keys. A separate JVM test measures recovery from a slow source. See the [recorded results](verification/readiness/report.md) or run `./gradlew readinessReport` for a small sample.
 

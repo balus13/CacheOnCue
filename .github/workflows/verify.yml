@@ -2,7 +2,7 @@ name: Verify
 on:
   pull_request:
   push:
-    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0, feature/v0.14.0, feature/v0.15.0]
+    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0, feature/v0.14.0, feature/v0.15.0, feature/v0.16.0]
   workflow_dispatch:
 permissions:
   contents: read
@@ -51,7 +51,9 @@ jobs:
           python3 integration/probe.py --spring
           ./gradlew :cacheoncue-observability:benchmark
           ./gradlew :cacheoncue-observability:replayPrefetch
-          ./gradlew readinessReport
+          ./gradlew readinessReport :cacheoncue-observability:boundedStudy
+          python3 scripts/traffic_report.py
+          python3 scripts/traffic_report.py --archive >> "$GITHUB_STEP_SUMMARY"
           cmp verification/readiness/smoke.csv build/readiness/population.csv
           python3 scripts/readiness.py verification/readiness --verify
           python3 scripts/test_readiness.py
@@ -63,6 +65,9 @@ jobs:
           cat build/performance/report.md >> "$GITHUB_STEP_SUMMARY"
           python3 scripts/package_source.py
           (cd build && sha256sum -c "CacheOnCue-$(cat ../VERSION)-source.zip.sha256")
+      - name: Exercise Spring at fixed arrival rates through Redis recovery
+        if: matrix.java == 21
+        run: python3 integration/probe.py --stack
       - name: Verify the private Compose demo on loopback
         if: matrix.java == 21
         run: bash examples/spring/verify-compose.sh
