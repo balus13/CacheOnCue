@@ -1,6 +1,6 @@
 # Security policy
 
-CacheOnCue v1.1.0 is an evaluation build for synthetic workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
+CacheOnCue v1.2.0 is an evaluation build for synthetic workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
 
 ## Report a suspected vulnerability
 
@@ -11,3 +11,5 @@ Include the affected version or full commit SHA, runtime, component, expected be
 The maintainer reviews reports privately and coordinates any fix and disclosure with the reporter. There is no guaranteed response time or support window. For ordinary functional defects, follow [the contribution guide](CONTRIBUTING.md).
 
 The optional Prediction Engine uses plaintext IPv4 loopback listeners with a shared bearer token. Keep it on an isolated host with synthetic data. Do not forward the ports. Treat planning and admission as privileged operations. See the [engine limits](docs/engine.md) before running a worker.
+
+The Python FastAPI inventory example has no user authentication. Bind it only to loopback and use synthetic inputs. The Python worker requires a trusted local engine and checks authorization again before loading the approved key. Keep the token outside notebook cells, logs and repository files.

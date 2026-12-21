@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cacheoncue"
+version = "1.2.0"
+description = "Async snapshot caching and a loopback Prediction Engine client"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE.txt", "NOTICE.txt"]
+authors = [{ name = "Valentin Telegin" }]
+classifiers = ["Private :: Do Not Upload"]
+
+[project.optional-dependencies]
+examples = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1", "httpx>=0.28,<1"]
+notebook = ["ipykernel>=6,<8", "nbclient>=0.10,<1", "nbformat>=5.10,<6"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+cacheoncue = ["py.typed"]
