@@ -59,21 +59,21 @@ def simulate(inputs,region,scenario,policy):
         jobs=[]
         for i,h,auto,_,_ in inputs:
             d=predicted(h,auto)
-            if policy=='Б': jobs.append((i,True))
+            if policy=='ALL_ACCOUNTS': jobs.append((i,True))
             elif policy in ('invoice','matched_invoice') and i in issued and (policy=='invoice' or d is not None): jobs.append((i,True))
-            elif policy in ('В','Г','Д','calendar','R1Q','R2Q','R3Q') and d is not None:
+            elif policy in ('ONE_DAY','DUAL_WINDOW','DUAL_WINDOW_SHIFTED','calendar','R1Q','R2Q','R3Q') and d is not None:
                 if day==d-{'R2Q':2,'R3Q':3}.get(policy,1): jobs.append((i,True))
-                if policy in ('Г','Д') and day==d-3: jobs.append((i,False))
+                if policy in ('DUAL_WINDOW','DUAL_WINDOW_SHIFTED') and day==d-3: jobs.append((i,False))
         # Same 60 s release window, 1 reserved start and 1 reserved slot.
         busy=[]; starts=Counter(); completions=[]
         cursor=0
         for j,(i,promote) in enumerate(jobs):
             t=(j//5)*1000
-            if policy in ('Д','R1Q','R2Q','R3Q'): t=max(cursor,t)
+            if policy in ('DUAL_WINDOW_SHIFTED','R1Q','R2Q','R3Q'): t=max(cursor,t)
             while t<60000:
                 busy=[x for x in busy if x>t]
                 if len(busy)<slots-1 and starts[t]<rate-1: break
-                if policy not in ('Д','R1Q','R2Q','R3Q'): break
+                if policy not in ('DUAL_WINDOW_SHIFTED','R1Q','R2Q','R3Q'): break
                 t+=1000
             if t>=60000 or len(busy)>=slots-1 or starts[t]>=rate-1:
                 costs['skipped']+=1
@@ -132,7 +132,7 @@ def run():
             for r in range(7):
                 inputs=generate(seed,r,scenario)
                 fingerprint=sha256(json.dumps(inputs).encode()).hexdigest()
-                options=['calendar','invoice','matched_invoice'] if scenario=='utility' else list('АБВГД')+['R1Q']
+                options=['calendar','invoice','matched_invoice'] if scenario=='utility' else ['ON_DEMAND', 'ALL_ACCOUNTS', 'ONE_DAY', 'DUAL_WINDOW', 'DUAL_WINDOW_SHIFTED', 'R1Q']
                 for p in options:
                     rows.append(dict(scenario=scenario,seed=seed,region='B'+str(r+1),policy=p,
                         trace=fingerprint,**simulate(inputs,r,scenario,p)))
@@ -143,7 +143,7 @@ def run():
     # Paired comparisons, retained even if the candidate loses.
     pairs=[]
     for scenario in ('regular','random','tight','churn','utility'):
-        test,base=('matched_invoice','calendar') if scenario=='utility' else ('Д','R1Q')
+        test,base=('matched_invoice','calendar') if scenario=='utility' else ('DUAL_WINDOW_SHIFTED','R1Q')
         for seed in range(1001,1006):
             group=[x for x in rows if x['scenario']==scenario and x['seed']==seed]
             def value(p,k): return sum(x[k] for x in group if x['policy']==p)

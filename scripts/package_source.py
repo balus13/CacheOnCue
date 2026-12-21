@@ -3,6 +3,7 @@ import hashlib
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
+import unicodedata
 from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -51,7 +52,11 @@ def main():
                 "examples/java/build.gradle", "examples/java/settings.gradle",
                 "examples/consumer/build.gradle", "examples/consumer/settings.gradle"}:
             raise SystemExit(f"Review unexpected file {path}")
-        files[name] = (int(mode, 8), git("cat-file", "blob", oid))
+        data = git("cat-file", "blob", oid)
+        for line_number, line in enumerate(data.decode("utf-8").splitlines(), 1):
+            if not line.isascii() and any("CYRILLIC" in unicodedata.name(c, "") for c in line):
+                raise SystemExit(f"Use English text in {name} at line {line_number}")
+        files[name] = (int(mode, 8), data)
     for name in ("LICENSE", "NOTICE", "AUTHORS.md", "SECURITY.md", ".github/VULNERABILITY_REPORT.yml"):
         if name not in files:
             raise SystemExit(f"Missing {name}")
