@@ -186,3 +186,30 @@ project(':cacheoncue-spring-boot-starter') {
         implementation 'org.jetbrains.kotlin:kotlin-reflect:2.1.21'
     }
 }
+
+project(':cacheoncue-observability') {
+    tasks.register('populationStudy', JavaExec) {
+        dependsOn testClasses
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'io.github.balus13.cacheoncue.observability.PopulationStudyKt'
+        maxHeapSize = '512m'
+        jvmArgs '-XX:ActiveProcessorCount=4'
+        args rootProject.layout.buildDirectory.file('readiness/population.csv').get().asFile.absolutePath
+        args providers.gradleProperty('studyUsers').getOrElse('14003'), '1501'
+    }
+    tasks.register('sourceSoak', JavaExec) {
+        dependsOn testClasses
+        mustRunAfter 'populationStudy'
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'io.github.balus13.cacheoncue.observability.SourceSoakKt'
+        maxHeapSize = '512m'
+        jvmArgs '-XX:ActiveProcessorCount=4'
+        args rootProject.layout.buildDirectory.file('readiness/soak.csv').get().asFile.absolutePath
+        args providers.gradleProperty('soakSeconds').getOrElse('1'), providers.gradleProperty('soakWindows').getOrElse('3')
+    }
+}
+
+tasks.register('readinessReport', Exec) {
+    dependsOn ':cacheoncue-observability:populationStudy', ':cacheoncue-observability:sourceSoak'
+    commandLine 'python3', 'scripts/readiness.py', 'build/readiness'
+}

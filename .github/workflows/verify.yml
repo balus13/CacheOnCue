@@ -2,7 +2,7 @@ name: Verify
 on:
   pull_request:
   push:
-    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0, feature/v0.14.0]
+    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0, feature/v0.14.0, feature/v0.15.0]
   workflow_dispatch:
 permissions:
   contents: read
@@ -51,6 +51,11 @@ jobs:
           python3 integration/probe.py --spring
           ./gradlew :cacheoncue-observability:benchmark
           ./gradlew :cacheoncue-observability:replayPrefetch
+          ./gradlew readinessReport
+          cmp verification/readiness/smoke.csv build/readiness/population.csv
+          python3 scripts/readiness.py verification/readiness --verify
+          python3 scripts/test_readiness.py
+          cat build/readiness/report.md >> "$GITHUB_STEP_SUMMARY"
           cmp verification/prefetch.csv build/prefetch.csv
           cmp verification/comparison.csv build/performance/comparison.csv
           python3 scripts/prefetch_report.py >> "$GITHUB_STEP_SUMMARY"

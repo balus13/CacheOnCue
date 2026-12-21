@@ -1,6 +1,13 @@
 # Changelog
 
-## v0.14.0-SNAPSHOT (unreleased)
+## v0.15.0-SNAPSHOT (unreleased)
+
+- Compare four cache policies on identical seeded reads and version changes across seven sources.
+- Measure JVM read latency through a single-source slowdown and recovery.
+- Validate the archived study, repeat a small deterministic workload in CI and document release gates.
+- Keep production APIs unchanged.
+
+## v0.14.0-SNAPSHOT (private development baseline)
 
 - Add opt-in Spring Boot auto-configuration for a tiered UTF-8 snapshot cache.
 - Bind age, refresh, timeout, capacity and Redis settings with validated defaults.
