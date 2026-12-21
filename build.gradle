@@ -128,7 +128,7 @@ project(':cacheoncue-observability') {
         testImplementation 'io.opentelemetry:opentelemetry-sdk-testing:1.48.0'
         testImplementation 'io.micrometer:micrometer-registry-prometheus:1.14.5'
         testImplementation project(':cacheoncue-core')
-        testImplementation project(':cacheoncue-adaptive')
+        api project(':cacheoncue-adaptive')
     }
     tasks.register('benchmark', JavaExec) {
         dependsOn testClasses

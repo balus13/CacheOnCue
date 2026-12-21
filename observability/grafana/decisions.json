@@ -1,0 +1,216 @@
+{
+  "uid": "cacheoncue-decisions",
+  "title": "CacheOnCue · Automatic decisions",
+  "schemaVersion": 39,
+  "timezone": "browser",
+  "refresh": "30s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "prometheus",
+        "type": "datasource",
+        "query": "prometheus",
+        "label": "Prometheus",
+        "refresh": 1
+      }
+    ]
+  },
+  "panels": [
+    {
+      "title": "Committed decisions by reason",
+      "id": 1,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (cache, profile, reason) (cacheoncue_decisions_total)",
+          "legendFormat": "{{cache}} {{profile}} {{reason}}"
+        }
+      ]
+    },
+    {
+      "title": "Profile transitions",
+      "id": 2,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (cache, previous, profile) (cacheoncue_switches_total)",
+          "legendFormat": "{{cache}} {{previous}} → {{profile}}"
+        }
+      ]
+    },
+    {
+      "title": "Fresh first reads",
+      "id": 3,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (cache, profile) (cacheoncue_replay_events_total{kind=\"fresh\"}) / (sum by (cache, profile) (cacheoncue_replay_events_total{kind=\"open\"}) > 0)",
+          "legendFormat": "{{cache}} {{profile}}"
+        }
+      ]
+    },
+    {
+      "title": "Stale first reads",
+      "id": 4,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (cache, profile) (cacheoncue_replay_events_total{kind=\"stale\"}) / (sum by (cache, profile) (cacheoncue_replay_events_total{kind=\"open\"}) > 0)",
+          "legendFormat": "{{cache}} {{profile}}"
+        }
+      ]
+    },
+    {
+      "title": "Stale repeat reads",
+      "id": 5,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (cache, profile) (cacheoncue_replay_events_total{kind=\"repeat_stale\"}) / (sum by (cache, profile) (cacheoncue_replay_events_total{kind=\"repeat\"}) > 0)",
+          "legendFormat": "{{cache}} {{profile}}"
+        }
+      ]
+    },
+    {
+      "title": "Simulated calls per opening",
+      "id": 6,
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "expr": "sum by (cache, profile) (cacheoncue_replay_events_total{kind=\"calls\"}) / (sum by (cache, profile) (cacheoncue_replay_events_total{kind=\"open\"}) > 0)",
+          "legendFormat": "{{cache}} {{profile}}"
+        }
+      ]
+    }
+  ]
+}

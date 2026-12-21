@@ -1,4 +1,4 @@
-# CacheOnCue v0.11.0-SNAPSHOT
+# CacheOnCue v0.12.0-SNAPSHOT
 
 Development only. The private v0.1.0 draft stays on its previous revision. No artifacts have been released to a registry. See the [module guide](docs/framework.md) for the new API. The experiments below cover the retained reference implementation.
 
@@ -21,6 +21,8 @@ See the [v0.9 prefetch guide](docs/prefetch.md) for source policy selection, hol
 See [guarded preparation](docs/guarded.md) for v0.10 profile selection, durable history and compatibility checks.
 
 See the [paired replay guide](docs/replay.md) for the v0.11 closed-month simulation and its assumptions.
+
+See [automatic selection](docs/automatic.md) for the v0.12 journal, monthly rollback rules and deployment limits.
 
 ## What to evaluate
 
@@ -46,7 +48,7 @@ From a clean Git checkout of the reviewed revision, run the following commands w
 
 ```bash
 python3 scripts/package_source.py
-(cd build && sha256sum -c CacheOnCue-0.11.0-SNAPSHOT-source.zip.sha256)
+(cd build && sha256sum -c CacheOnCue-0.12.0-SNAPSHOT-source.zip.sha256)
 ```
 
 The digest identifies this specific ZIP. GitHub's automatic source downloads use different archive metadata. To compare them, compare the extracted files.

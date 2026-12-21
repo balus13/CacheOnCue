@@ -1,4 +1,6 @@
-# Observability and performance · v0.11.0-SNAPSHOT
+# Observability and performance · v0.12.0-SNAPSHOT
+
+See [automatic selection](automatic.md) for the decision counters and repeat-read quality panels.
 
 ## Run the example
 
@@ -16,7 +18,7 @@ starts an ephemeral loopback HTTP server, scrapes it and exits. Use
 traffic for about five minutes. Configure a local Prometheus instance to scrape
 `127.0.0.1:9464/metrics` every five seconds. Use a compatible scrape timeout.
 
-Import [runtime.json](../observability/grafana/runtime.json) and
+Import [decisions.json](../observability/grafana/decisions.json), [runtime.json](../observability/grafana/runtime.json) and
 [forecast.json](../observability/grafana/forecast.json) into Grafana and select
 your Prometheus data source. Scope the data source to the deployment being studied.
 The panels aggregate across instances by cache name. An empty denominator is undefined.
@@ -25,7 +27,7 @@ longer interval or query increases over a whole evaluation cycle.
 
 ## Connect an application
 
-Add `io.github.balus13.cacheoncue:cacheoncue-observability:0.11.0-SNAPSHOT` alongside
+Add `io.github.balus13.cacheoncue:cacheoncue-observability:0.12.0-SNAPSHOT` alongside
 the runtime. The application supplies the registry and OpenTelemetry provider. A
 PrometheusMeterRegistry comes from micrometer-registry-prometheus 1.14.5.
 

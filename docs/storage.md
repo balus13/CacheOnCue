@@ -1,4 +1,4 @@
-# PostgreSQL and Redis · v0.11.0-SNAPSHOT
+# PostgreSQL and Redis · v0.12.0-SNAPSHOT
 
 The optional `cacheoncue-storage` module implements `Cache<String, V>` for synthetic
 workloads. It accepts the same jobs as the [scheduler](scheduler.md). Use an opaque
@@ -8,7 +8,7 @@ codec version. Enforce access before every call. Keep the JDBC search path fixed
 ## Wire a cache
 
 Follow the [local Maven instructions](framework.md). Add
-`io.github.balus13.cacheoncue:cacheoncue-storage:0.11.0-SNAPSHOT` and provide a PostgreSQL
+`io.github.balus13.cacheoncue:cacheoncue-storage:0.12.0-SNAPSHOT` and provide a PostgreSQL
 JDBC driver and a DataSource. The host owns that DataSource and its connection pool.
 Use auto-commit, bounded pool waits, connection and network timeouts. Run
 `PostgresSnapshots(pool, namespace).install()` during setup with DDL privileges.

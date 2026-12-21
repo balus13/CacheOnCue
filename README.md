@@ -4,7 +4,11 @@ Predictive snapshot caching for Kotlin/JVM.
 
 An account screen may open at the same point in each billing cycle. CacheOnCue uses payment history to propose a visit date, schedules preparation within source limits and checks snapshot freshness before display. A durable copy can survive hot-cache eviction.
 
-**[v0.11.0-SNAPSHOT](RELEASE.md) · Source evaluation** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+**[v0.12.0-SNAPSHOT](RELEASE.md) · Source evaluation** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+
+## Automate monthly decisions
+
+The [automatic planner](docs/automatic.md) records foreground demand, checks repeat-read quality and stores the next profile in PostgreSQL. See the [standalone consumer](examples/consumer/src/automatic/kotlin/Automatic.kt) for a full simulated month.
 
 ## Compare preparation policies
 
@@ -57,11 +61,11 @@ visit-hour bands, incremental membership and streaming cohorts. See the
 
 This is an unpublished snapshot. Use a JDK (17 or 21). The wrapper downloads Gradle 8.12.1.
 The first command runs the module tests and writes artifacts to `build/repository` inside this checkout.
-The second builds eight examples covering inventory, forecasts, adaptive planning, scheduled execution, telemetry, timing, source protection and paired replay.
+The second builds nine examples covering inventory, forecasts, adaptive planning, scheduled execution, telemetry, timing, source protection, paired replay and automatic selection.
 
 ```bash
 ./gradlew clean test publish
-./gradlew -p examples/consumer clean run forecast adaptive schedule telemetry timing guarded replay
+./gradlew -p examples/consumer clean run forecast adaptive schedule telemetry timing guarded replay automatic
 ```
 
 ```kotlin

@@ -1,6 +1,13 @@
 # Changelog
 
-## v0.11.0-SNAPSHOT (unreleased)
+## v0.12.0-SNAPSHOT (unreleased)
+
+- Record foreground demand and periodically select a profile from closed source-months.
+- Veto stale repeat reads, pause unsafe preparations and allow later recovery.
+- Persist the latest decision per namespace, source and zone with atomic PostgreSQL updates.
+- Export decision and replay metrics through Micrometer and add a Grafana dashboard.
+
+## v0.11.0-SNAPSHOT (accepted private baseline)
 
 - Evaluate Economy and Coverage against the same closed source-month using isolated runtime caches.
 - Track stale first openings separately from repeat reads and include unused preparations in costs.

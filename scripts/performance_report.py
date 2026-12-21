@@ -74,11 +74,11 @@ for row in latency:
     lines.append("| " + " | ".join([row["workers"], row["source_calls"]] +
                                     [f"{v / 1e6:.4f}" for v in times]) + " |")
 lines += ["", "These measurements describe synthetic workloads on this runner only.", ""]
-for dashboard in ("runtime", "forecast"):
+for dashboard in ("runtime", "forecast", "decisions"):
     doc = json.loads((root / f"observability/grafana/{dashboard}.json").read_text())
     require(len(doc["panels"]) == 6, "Incomplete dashboard")
     for panel in doc["panels"]:
         for target in panel["targets"]:
             require("cacheoncue_" in target["expr"], "Missing query")
 (work / "report.md").write_text("\n".join(lines))
-print("PASS performance report, 10 replays, 2 load profiles and 12 dashboard panels")
+print("PASS performance report, 10 replays, 2 load profiles and 18 dashboard panels")

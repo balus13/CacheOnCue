@@ -63,35 +63,41 @@ data class SourceGuard(
         trial: TrialPair?,
         current: PrefetchProfile = PrefetchProfile.DEMAND,
         online: Boolean = true,
-    ): Selection {
-        if (!online) return Selection(PrefetchProfile.DEMAND, GuardReason.OFFLINE)
-        if (
-            trial == null ||
-                trial.closedAt > cutoff ||
-                Duration.between(trial.closedAt, cutoff) > maxAge ||
-                trial.visits < minVisits
-        )
-            return Selection(PrefetchProfile.DEMAND, GuardReason.INSUFFICIENT)
-        val n = trial.visits.toDouble()
-        val scores =
-            mapOf(
-                    PrefetchProfile.ECONOMY to trial.economy,
-                    PrefetchProfile.COVERAGE to trial.coverage,
-                )
-                .filterValues {
-                    it.fresh / n >= freshFloor &&
-                        it.stale / n <= staleCeiling &&
-                        it.calls / n <= callsPerVisit
-                }
-                .mapValues { (_, v) -> (v.fresh - callCost * v.calls) / n }
-        val best =
-            scores.maxByOrNull { it.value }
-                ?: return Selection(PrefetchProfile.DEMAND, GuardReason.QUALITY)
-        val prior = scores[current]
-        if (prior != null && best.key != current && best.value - prior <= switchMargin)
-            return Selection(current, GuardReason.RETAINED)
-        return Selection(best.key, GuardReason.SELECTED)
-    }
+    ): Selection = selectProfile(cutoff, trial, current, online, emptySet())
+}
+
+internal fun SourceGuard.selectProfile(
+    cutoff: Instant,
+    trial: TrialPair?,
+    current: PrefetchProfile,
+    online: Boolean,
+    excluded: Set<PrefetchProfile>,
+): Selection {
+    if (!online) return Selection(PrefetchProfile.DEMAND, GuardReason.OFFLINE)
+    if (
+        trial == null ||
+            trial.closedAt > cutoff ||
+            Duration.between(trial.closedAt, cutoff) > maxAge ||
+            trial.visits < minVisits
+    )
+        return Selection(PrefetchProfile.DEMAND, GuardReason.INSUFFICIENT)
+    val n = trial.visits.toDouble()
+    val scores =
+        mapOf(PrefetchProfile.ECONOMY to trial.economy, PrefetchProfile.COVERAGE to trial.coverage)
+            .filterKeys { it !in excluded }
+            .filterValues {
+                it.fresh / n >= freshFloor &&
+                    it.stale / n <= staleCeiling &&
+                    it.calls / n <= callsPerVisit
+            }
+            .mapValues { (_, v) -> (v.fresh - callCost * v.calls) / n }
+    val best =
+        scores.maxByOrNull { it.value }
+            ?: return Selection(PrefetchProfile.DEMAND, GuardReason.QUALITY)
+    val prior = scores[current]
+    if (prior != null && best.key != current && best.value - prior <= switchMargin)
+        return Selection(current, GuardReason.RETAINED)
+    return Selection(best.key, GuardReason.SELECTED)
 }
 
 data class Selection(val profile: PrefetchProfile, val reason: GuardReason)

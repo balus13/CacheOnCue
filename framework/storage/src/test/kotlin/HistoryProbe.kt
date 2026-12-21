@@ -29,10 +29,33 @@ internal fun checkHistory(pool: DataSource, stage: String) {
             cutoff,
             TrialPair("east", cutoff, 100, ProfileOutcome(50, 1, 100), ProfileOutcome(90, 0, 180)),
         )
+    val profiles = PostgresProfiles(pool, "trial")
+    val decision =
+        ProfileState(
+            "east",
+            ZoneOffset.UTC,
+            month,
+            PrefetchProfile.COVERAGE,
+            DecisionCause.SELECTED,
+        )
     when (stage) {
         "plan" -> {
             store.initialize()
             store.initialize()
+            profiles.initialize()
+            profiles.initialize()
+            val writes =
+                (1..4).map {
+                    java.util.concurrent.CompletableFuture.supplyAsync {
+                        profiles.advance(decision)
+                    }
+                }
+            check(writes.count { it.join() } == 1)
+            check(!profiles.advance(decision.copy(profile = PrefetchProfile.DEMAND)))
+            check(!profiles.advance(decision.copy(cycle = month.minusMonths(1))))
+            check(PostgresProfiles(pool, "other").latest("east", ZoneOffset.UTC) == null)
+            check(profiles.latest("west", ZoneOffset.UTC) == null)
+            check(profiles.latest("east", ZoneOffset.ofHours(1)) == null)
             store.save(group, month, rows, cutoff)
             store.save(group, month, rows.toList().reversed().toMap(), cutoff)
             check(
@@ -49,6 +72,15 @@ internal fun checkHistory(pool: DataSource, stage: String) {
         }
         "pg-down" -> check(plan().selection.reason == GuardReason.HISTORY_FAILURE)
         "race" -> {
+            check(profiles.latest("east", ZoneOffset.UTC) == decision)
+            val rollback =
+                decision.copy(
+                    cycle = month.plusMonths(1),
+                    profile = PrefetchProfile.DEMAND,
+                    cause = DecisionCause.REPEAT_STALE,
+                )
+            check(profiles.advance(rollback))
+            check(profiles.latest("east", ZoneOffset.UTC) == rollback)
             val restored = plan().plans.single()
             check(restored.observations == 10 && restored.correction == Duration.ofDays(1))
             check(restored.job!!.due == visit.plusSeconds(29 * 86400L - 600))
