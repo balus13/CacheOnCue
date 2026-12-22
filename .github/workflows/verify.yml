@@ -2,7 +2,7 @@ name: Verify
 on:
   pull_request:
   push:
-    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0, feature/v0.14.0, feature/v0.15.0, feature/v0.16.0, feature/v1.0.0-RC1, feature/v1.0.0-RC2, feature/v1.0.0-RC3, feature/v1.0.0-RC4, feature/v1.0.0-RC5, feature/v1.0.0-RC6, feature/v1.1.0, feature/v1.2.0]
+    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0, feature/v0.14.0, feature/v0.15.0, feature/v0.16.0, feature/v1.0.0-RC1, feature/v1.0.0-RC2, feature/v1.0.0-RC3, feature/v1.0.0-RC4, feature/v1.0.0-RC5, feature/v1.0.0-RC6, feature/v1.1.0, feature/v1.2.0, feature/v1.3.0]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +27,14 @@ jobs:
           key=JAVA_HOME_${{ matrix.java }}_X64
           echo "JAVA_HOME=${!key}" >> "$GITHUB_ENV"
           echo "${!key}/bin" >> "$GITHUB_PATH"
+      - name: Check the Go SDK with the race detector
+        if: matrix.java == 21
+        working-directory: go
+        run: |
+          go version
+          gofmt -d .
+          go vet ./...
+          go test -race -count=3 -v ./...
       - name: Check pinned dependencies and run the suite
         run: |
           python3 scripts/check_study.py
@@ -69,6 +77,11 @@ jobs:
           cat build/performance/report.md >> "$GITHUB_STEP_SUMMARY"
           python3 scripts/package_source.py
           (cd build && sha256sum -c "CacheOnCue-$(cat ../VERSION)-source.zip.sha256")
+      - name: Verify Go admission against the JVM engine
+        if: matrix.java == 21
+        run: |
+          (cd go && go test -c -o ../build/go.test)
+          ./gradlew :cacheoncue-engine:verifyGo
       - name: Verify the installed Python SDK, FastAPI, Jupyter and JVM bridge
         if: matrix.java == 21
         run: |
