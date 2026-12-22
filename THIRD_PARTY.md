@@ -21,3 +21,5 @@ The optional Prediction Engine resolves gRPC Java 1.80.0, including the shaded N
 The Python SDK has no third-party runtime dependencies in its base installation. The optional FastAPI and Jupyter dependencies are declared in [pyproject.toml](python/pyproject.toml). The source archive does not bundle those packages.
 
 The Node SDK uses built-in modules at runtime. The [SDK manifest](typescript/package.json) lists TypeScript and Node typings for development. The separate [NestJS demo](examples/nestjs/package.json) uses NestJS, reflect-metadata and RxJS. npm dependencies are not bundled in the source archive.
+
+The .NET SDK and its consumers rely on .NET 10 and the ASP.NET Core shared framework. No third-party NuGet packages are required.

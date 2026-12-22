@@ -2,7 +2,7 @@ name: Verify
 on:
   pull_request:
   push:
-    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0, feature/v0.14.0, feature/v0.15.0, feature/v0.16.0, feature/v1.0.0-RC1, feature/v1.0.0-RC2, feature/v1.0.0-RC3, feature/v1.0.0-RC4, feature/v1.0.0-RC5, feature/v1.0.0-RC6, feature/v1.1.0, feature/v1.2.0, feature/v1.3.0, feature/v1.4.0]
+    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0, feature/v0.14.0, feature/v0.15.0, feature/v0.16.0, feature/v1.0.0-RC1, feature/v1.0.0-RC2, feature/v1.0.0-RC3, feature/v1.0.0-RC4, feature/v1.0.0-RC5, feature/v1.0.0-RC6, feature/v1.1.0, feature/v1.2.0, feature/v1.3.0, feature/v1.4.0, feature/v1.5.0]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +27,9 @@ jobs:
           key=JAVA_HOME_${{ matrix.java }}_X64
           echo "JAVA_HOME=${!key}" >> "$GITHUB_ENV"
           echo "${!key}/bin" >> "$GITHUB_PATH"
+      - name: Verify local NuGet package, cache behavior and ASP.NET Core over HTTP
+        if: matrix.java == 21
+        run: bash scripts/verify_dotnet.sh
       - name: Verify TypeScript declarations, local snapshots and NestJS over HTTP
         if: matrix.java == 21
         run: |
@@ -87,6 +90,9 @@ jobs:
           cat build/performance/report.md >> "$GITHUB_STEP_SUMMARY"
           python3 scripts/package_source.py
           (cd build && sha256sum -c "CacheOnCue-$(cat ../VERSION)-source.zip.sha256")
+      - name: Verify .NET admission against the JVM engine
+        if: matrix.java == 21
+        run: ./gradlew :cacheoncue-engine:verifyDotNet
       - name: Verify TypeScript admission against the JVM engine
         if: matrix.java == 21
         run: ./gradlew :cacheoncue-engine:verifyTypeScript
