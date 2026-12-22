@@ -61,9 +61,9 @@ collectors on logout. Only use immutable complete values.
 | invalidate | Remove both copies and detach the current fetch. A detached response cannot overwrite the new value. |
 | close | Stop accepting calls, cancel owned work and finish observation. Repeated calls are safe. |
 
-The default freshness policy allows a cached response for up to 96 hours and schedules
-a background check on reads after 15 minutes. Set `refreshAfter = null` to disable automatic
-checks. An automatic failure preserves the last copy and invokes `onBackgroundFailure`.
+The default freshness policy allows a cached response for up to 96 hours. Set
+`refreshAfter = Duration.ofMinutes(15)` to enable periodic checks on reads.
+An automatic failure preserves the last copy and invokes `onBackgroundFailure`.
 The handler must be fast and must not throw. Its retry cooldown uses a bounded history,
 so a key evicted from that history may retry earlier. A manual refresh bypasses the cooldown.
 Observation is event driven. No timer fires solely because a value ages or is evicted.

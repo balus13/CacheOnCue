@@ -2,6 +2,14 @@ name: SDK performance
 on:
   push:
     branches: [feature/v1.7.0]
+    paths:
+      - 'study/**'
+      - '.github/workflows/study.yml'
+      - 'framework/*/src/main/**'
+      - 'typescript/src/**'
+      - 'go/*.go'
+      - 'python/src/**'
+      - 'dotnet/CacheOnCue/**'
 permissions:
   contents: read
 jobs:

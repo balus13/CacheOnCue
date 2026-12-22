@@ -26,6 +26,22 @@ class CacheTests(IsolatedAsyncioTestCase):
             self.assertEqual(await cache.get("x"), 17)
             self.assertEqual(calls, 2)
 
+    async def test_automatic_refresh_requires_opt_in(self):
+        now = calls = 0
+
+        async def source(key):
+            nonlocal calls
+            calls += 1
+            return calls
+
+        async with AsyncCache(source, clock=lambda: now) as cache:
+            await cache.get("a")
+            now = 901
+            await cache.get("a")
+            await asyncio.sleep(0)
+            await asyncio.sleep(0)
+            self.assertEqual(calls, 1)
+
     async def test_shared_trace(self):
         calls = 0
         now = 0
