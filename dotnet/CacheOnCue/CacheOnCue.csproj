@@ -13,6 +13,6 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../../docs/dotnet.md" Pack="true" PackagePath="README.md" />
-    <None Include="../../NOTICE" Pack="true" PackagePath="NOTICE" />
+    <None Include="../../NOTICE" Pack="true" PackagePath="NOTICE.txt" />
   </ItemGroup>
 </Project>
