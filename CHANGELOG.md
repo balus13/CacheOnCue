@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.2.0 (private development)
+
+- Compare single-key Java reads with Caffeine, Guava and a separate Redis loopback path.
+
 ## v2.1.0 (private development)
 
 - Add an opt-in JVM cadence predictor and compare it with the monthly estimator on both rolling holdouts.

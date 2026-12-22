@@ -1,4 +1,4 @@
-# CacheOnCue for .NET 2.1.0
+# CacheOnCue for .NET 2.2.0
 
 Use .NET 10. The C# SDK uses the standard library, with an optional HTTP client for a trusted local Prediction Engine. Ordinary reads require no JVM or network service.
 
@@ -16,7 +16,7 @@ The script creates a private NuGet feed in a temporary directory, restores both 
 For an independent .NET 10 application, install from the local directory.
 
 ```sh
-dotnet add package CacheOnCue --version 2.1.0 --source /absolute/path/to/CacheOnCue/dotnet/bin
+dotnet add package CacheOnCue --version 2.2.0 --source /absolute/path/to/CacheOnCue/dotnet/bin
 ```
 
 ## Local snapshots

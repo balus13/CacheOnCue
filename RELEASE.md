@@ -1,4 +1,4 @@
-# CacheOnCue v2.1.0
+# CacheOnCue v2.2.0
 
 Read the [2.0 migration checklist](docs/v2.md) before upgrading. The Go module import changes to `github.com/balus13/CacheOnCue/go/v2`. Registry publication is disabled in these workflows.
 
@@ -6,12 +6,12 @@ Private build for Kotlin, Java, Python, Go, TypeScript and C#. The [.NET 10 SDK]
 
 | Application | Dependency | Entry point |
 | --- | --- | --- |
-| Kotlin | `io.github.balus13.cacheoncue:cacheoncue-core:2.1.0` | `io.github.balus13.cacheoncue.CacheOnCue.create` |
-| Java | `io.github.balus13.cacheoncue:cacheoncue-java:2.1.0` | `io.github.balus13.cacheoncue.jdk.CacheOnCue.builder` |
-| Python | Local cacheoncue 2.1.0 wheel | `cacheoncue.AsyncCache`, `cacheoncue.PredictionClient` |
+| Kotlin | `io.github.balus13.cacheoncue:cacheoncue-core:2.2.0` | `io.github.balus13.cacheoncue.CacheOnCue.create` |
+| Java | `io.github.balus13.cacheoncue:cacheoncue-java:2.2.0` | `io.github.balus13.cacheoncue.jdk.CacheOnCue.builder` |
+| Python | Local cacheoncue 2.2.0 wheel | `cacheoncue.AsyncCache`, `cacheoncue.PredictionClient` |
 | Go | Local module in `go/` | `cacheoncue.New`, `cacheoncue.NewClient` |
 | TypeScript | Local ESM package in `typescript/` | `AsyncCache`, `PredictionClient` |
-| C# | Local NuGet package `CacheOnCue` 2.1.0 | `AsyncCache<T>`, `PredictionClient` |
+| C# | Local NuGet package `CacheOnCue` 2.2.0 | `AsyncCache<T>`, `PredictionClient` |
 
 Build JVM modules with a full JDK 17 or 21. The Gradle publish task writes only to build/repository inside this checkout.
 
@@ -80,7 +80,7 @@ From a clean Git checkout of the reviewed revision, run the following commands w
 
 ```bash
 python3 scripts/package_source.py
-(cd build && sha256sum -c CacheOnCue-2.1.0-source.zip.sha256)
+(cd build && sha256sum -c CacheOnCue-2.2.0-source.zip.sha256)
 ```
 
 The digest identifies this specific ZIP. GitHub's automatic source downloads use different archive metadata. To compare them, compare the extracted files.
