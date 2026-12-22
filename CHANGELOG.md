@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.1.0 (private development)
+
+- Add an opt-in JVM cadence predictor and compare it with the monthly estimator on both rolling holdouts.
+
 ## v2.0.0 (private development)
 
 - Pin the reviewed SDK sources and verify local package inventories.
