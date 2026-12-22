@@ -55,10 +55,10 @@ def verify_packages():
         require(z.testzip() is None and {"cacheoncue/__init__.py", "cacheoncue/py.typed",
                 "cacheoncue/cache.py", "cacheoncue/planner.py"} <= set(z.namelist()), "Incomplete wheel")
     with zipfile.ZipFile(nupkg) as z:
-        expected = {"lib/net10.0/CacheOnCue.dll", "README.md", "NOTICE.txt"}
+        expected = {"lib/net10.0/CacheOnCue.dll", "README.md", "NOTICE"}
         missing = expected.difference(z.namelist())
         require(z.testzip() is None and not missing, f"Invalid NuGet package, missing {sorted(missing)}")
-        require(z.read("NOTICE.txt") == (root / "NOTICE").read_bytes(), "NuGet notice mismatch")
+        require(z.read("NOTICE") == (root / "NOTICE").read_bytes(), "NuGet notice mismatch")
     with tarfile.open(npm) as z:
         names = set(z.getnames())
         require(all("package/dist/" + part + ext in names for part in ("cache", "planner", "index")
