@@ -1,6 +1,6 @@
 # Security policy
 
-CacheOnCue v2.3.0 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
+CacheOnCue v2.4.0 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
 
 ## Report a suspected vulnerability
 
@@ -13,3 +13,9 @@ The maintainer reviews reports privately and coordinates any fix and disclosure 
 The optional Prediction Engine uses plaintext IPv4 loopback listeners with a shared bearer token. Keep it on an isolated host with synthetic data. Do not forward the ports. Treat planning and admission as privileged operations. See the [engine limits](docs/engine.md) before running a worker.
 
 The FastAPI, NestJS and ASP.NET Core inventory examples have no user authentication. Bind them only to loopback and use synthetic inputs. Each Python, Go, TypeScript or C# worker requires a trusted local engine and checks authorization again before loading the approved key. Keep the token outside notebook cells, logs and repository files.
+
+## Private distribution checks
+
+Run `python3 scripts/private_audit.py` from a full checkout. Inspect build/audit.json for npm lock entries, literal Gradle coordinates and Python extras. Checks cover tracked files, selected credential signatures, action references, the wrapper, npm registry and integrity fields, Python and Go runtime dependency policy. They do not resolve all transitive JVM dependencies, query vulnerability feeds or certify the absence of secrets. Run a separate advisory and full-history scan before any public distribution.
+
+Use `python3 scripts/private_audit.py --public-check` to block distribution on incomplete history or author and committer addresses outside GitHub noreply. No addresses appear in the log. Review identities with contributors before any export. Never rewrite shared history automatically.

@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.4.0 (private development)
+
+- Add offline dependency, workflow, attribution privacy and credential-pattern checks.
+
 ## v2.3.0 (private development)
 
 - Exercise ten Redis outages and recoveries under scheduled loopback traffic.
