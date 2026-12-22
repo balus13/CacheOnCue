@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.5.0 (private development)
+
+- Add a .NET 10 SDK with shared asynchronous loads, bounded local storage and background refresh.
+- Use the JVM engine for optional HTTP admission and check the common freshness trace.
+- Build a private NuGet package and exercise two consumers including an ASP.NET Core inventory service.
+
 ## v1.4.0 (private development)
 
 - Add a private Node.js TypeScript SDK with bounded local caching, shared requests and cancellation.

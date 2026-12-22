@@ -48,3 +48,5 @@ The Kotlin tests exercise cohort grouping and the JVM runtime. The standalone Ja
 The [Go tests](../go/cache_test.go) use cache.csv to check local freshness, refresh, invalidation and clock rollback. Run `(cd go && go test -race ./...)` from the repository root.
 
 The [Node.js tests](../typescript/test/cache.test.mjs) also replay cache.csv. Run `bash scripts/verify_typescript.sh` from the repository root.
+
+The [C# checks](../dotnet/Checks/Program.cs) replay cache.csv using the locally packaged SDK. Run `bash scripts/verify_dotnet.sh` from the repository root.

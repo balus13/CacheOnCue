@@ -1,14 +1,15 @@
-# CacheOnCue v1.4.0
+# CacheOnCue v1.5.0
 
-Private build for Kotlin, Java, Python, Go and TypeScript. The [TypeScript SDK](docs/typescript.md) includes a separate NestJS example. The [Go SDK](docs/go.md) adds generic local snapshots and HTTP planning. The [Python SDK](docs/python.md) adds an asyncio cache, HTTP planning and admission, a FastAPI example and an executable Jupyter notebook. Kotlin and Java share the JVM runtime. Python keeps local snapshots in its own process. No packages have been published.
+Private build for Kotlin, Java, Python, Go, TypeScript and C#. The [.NET 10 SDK](docs/dotnet.md) includes an ASP.NET Core example. The [TypeScript SDK](docs/typescript.md) includes a separate NestJS example. The [Go SDK](docs/go.md) adds generic local snapshots and HTTP planning. The [Python SDK](docs/python.md) adds an asyncio cache, HTTP planning and admission, a FastAPI example and an executable Jupyter notebook. Kotlin and Java share the JVM runtime. Python keeps local snapshots in its own process. No packages have been published.
 
 | Application | Dependency | Entry point |
 | --- | --- | --- |
-| Kotlin | `io.github.balus13.cacheoncue:cacheoncue-core:1.4.0` | `io.github.balus13.cacheoncue.CacheOnCue.create` |
-| Java | `io.github.balus13.cacheoncue:cacheoncue-java:1.4.0` | `io.github.balus13.cacheoncue.jdk.CacheOnCue.builder` |
-| Python | Local cacheoncue 1.4.0 wheel | `cacheoncue.AsyncCache`, `cacheoncue.PredictionClient` |
+| Kotlin | `io.github.balus13.cacheoncue:cacheoncue-core:1.5.0` | `io.github.balus13.cacheoncue.CacheOnCue.create` |
+| Java | `io.github.balus13.cacheoncue:cacheoncue-java:1.5.0` | `io.github.balus13.cacheoncue.jdk.CacheOnCue.builder` |
+| Python | Local cacheoncue 1.5.0 wheel | `cacheoncue.AsyncCache`, `cacheoncue.PredictionClient` |
 | Go | Local module in `go/` | `cacheoncue.New`, `cacheoncue.NewClient` |
 | TypeScript | Local ESM package in `typescript/` | `AsyncCache`, `PredictionClient` |
+| C# | Local NuGet package `CacheOnCue` 1.5.0 | `AsyncCache<T>`, `PredictionClient` |
 
 Build JVM modules with a full JDK 17 or 21. The Gradle publish task writes only to build/repository inside this checkout.
 
@@ -77,7 +78,7 @@ From a clean Git checkout of the reviewed revision, run the following commands w
 
 ```bash
 python3 scripts/package_source.py
-(cd build && sha256sum -c CacheOnCue-1.4.0-source.zip.sha256)
+(cd build && sha256sum -c CacheOnCue-1.5.0-source.zip.sha256)
 ```
 
 The digest identifies this specific ZIP. GitHub's automatic source downloads use different archive metadata. To compare them, compare the extracted files.
