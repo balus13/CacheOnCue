@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cacheoncue"
-version = "1.5.0"
+version = "1.5.1"
 description = "Async snapshot caching and a loopback Prediction Engine client"
 requires-python = ">=3.11"
 license = "Apache-2.0"

@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.5.1 (private development)
+
+- Reject late Python results, normalize pending bounds and obsolete claims, and validate job windows.
+- Make background refresh opt-in across clients. See docs/parity.md for migration.
+- Lock SDK and NestJS npm dependencies.
+
 ## v1.5.0 (private development)
 
 - Add a .NET 10 SDK with shared asynchronous loads, bounded local storage and background refresh.

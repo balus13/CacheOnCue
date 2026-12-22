@@ -1,4 +1,4 @@
-# CacheOnCue for Go 1.5.0
+# CacheOnCue for Go 1.5.1
 
 The [Go module](../go/go.mod) requires Go 1.22 or later and uses only the standard library. Read the [inventory example](../go/example_test.go) to see two reads share a snapshot. The module lives in a private checkout. To use it in a separate application, point a local replace directive at the absolute path to the go directory.
 
@@ -15,7 +15,7 @@ Create one Cache per authorization scope. Check access before every read. Includ
 
 - Read accepts ages from zero through MaxAge inclusive. Future timestamps trigger a reload. Refresh bypasses freshness checks. Both join a pending load for the same key.
 - Set RefreshAfter to zero to disable background refresh. Otherwise a hit can return the current snapshot while one refresh runs. A failed attempt retains the last usable value, increments BackgroundFailures and throttles retries until the next interval.
-- Capacity bounds LRU entries. Pending bounds all loads including queued and detached work. Set it at least as high as Concurrency. A saturated miss returns ErrBusy. Timeout includes the queue wait. Cancelling one caller stops its wait while shared work continues.
+- Capacity bounds LRU entries. Pending bounds all loads including queued and detached work. A smaller Pending value caps effective concurrency. A saturated miss returns ErrBusy. Timeout includes the queue wait. Cancelling one caller stops its wait while shared work continues.
 - Invalidate detaches pending work. A late completion returns ErrInvalidated and cannot overwrite a newer snapshot. Close cancels loads and waits for sources to exit. Never call Close from a loader.
 
 ## Optional prediction

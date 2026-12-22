@@ -34,6 +34,17 @@ class RemotePlanner(
         val reply = attempt { it.plan(request) } ?: return null
         val allowed = request.candidatesList.map { it.key }.toSet()
         if (reply.scope != request.scope || reply.jobsList.any { it.key !in allowed }) return null
+        if (reply.profile !in setOf("DEMAND", "ECONOMY", "COVERAGE")) return null
+        if (reply.profile == "DEMAND" && reply.jobsCount != 0) return null
+        val seen = mutableSetOf<String>()
+        for (job in reply.jobsList) {
+            if (job.tier != "HOT" || !seen.add(job.key)) return null
+            if (job.due.length > 24 || job.deadline.length > 24) return null
+            if (!job.due.endsWith("Z") || !job.deadline.endsWith("Z")) return null
+            val due = runCatching { Instant.parse(job.due) }.getOrNull() ?: return null
+            val end = runCatching { Instant.parse(job.deadline) }.getOrNull() ?: return null
+            if (due >= end || due.nano % 1000000 != 0 || end.nano % 1000000 != 0) return null
+        }
         return reply
     }
 

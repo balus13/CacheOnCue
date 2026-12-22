@@ -25,6 +25,7 @@ internal class RuntimeCache<K : Any, V : Any>(
     private val lock = Any()
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
     private val permits = Semaphore(parallelism)
+    private var detached = 0
     private var closed = false
 
     private class Load<V : Any>(var tier: Tier) {
@@ -69,7 +70,7 @@ internal class RuntimeCache<K : Any, V : Any>(
                         Duration.between(hit.verifiedAt, now) >= interval &&
                         (last == null || last > now || Duration.between(last, now) >= interval) &&
                         key !in loads &&
-                        loads.size < limit
+                        loads.size + detached < limit
                 ) {
                     work = load(key, Tier.HOT, true, observation)
                     attempts.remove(key)
@@ -124,7 +125,7 @@ internal class RuntimeCache<K : Any, V : Any>(
             }
             return it.result
         }
-        if (loads.size >= limit) {
+        if (loads.size + detached >= limit) {
             throw CacheBusyException()
         }
         val flight = Load<V>(tier)
@@ -178,6 +179,10 @@ internal class RuntimeCache<K : Any, V : Any>(
                 storage.remove(key)
                 attempts.remove(key)
                 val old = loads.remove(key)
+                if (old != null) {
+                    detached++
+                    old.result.invokeOnCompletion { synchronized(lock) { detached-- } }
+                }
                 watches[key]?.changes?.value = Any()
                 old
             }

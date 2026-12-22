@@ -56,7 +56,7 @@ public sealed class PredictionClient : IDisposable
     private static DateTimeOffset Instant(string text)
     {
         if (string.IsNullOrEmpty(text) || !text.EndsWith('Z') ||
-            !DateTimeOffset.TryParseExact(text, ["yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd'T'HH:mm:ss.FFFFFFF'Z'"],
+            !DateTimeOffset.TryParseExact(text, ["yyyy-MM-dd'T'HH:mm:ss'Z'", "yyyy-MM-dd'T'HH:mm:ss.FFF'Z'"],
                 CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var instant))
             throw new InvalidDataException("Invalid UTC instant");
         return instant;
@@ -106,7 +106,9 @@ public sealed class PredictionClient : IDisposable
 
         if (!Eligible()) return false;
         var data = JsonSerializer.SerializeToUtf8Bytes(new { plan.Scope, job.Key }, Json);
-        var claim = await PostAsync<ClaimReply>("claim", data, cancellation).ConfigureAwait(false);
+        ClaimReply claim;
+        try { claim = await PostAsync<ClaimReply>("claim", data, cancellation).ConfigureAwait(false); }
+        catch (HttpRequestException error) when (error.StatusCode == HttpStatusCode.Conflict) { return false; }
         if (claim.Admission != "ACCEPTED" || claim.Job != job || !Eligible()) return false;
         await cache.RefreshAsync(job.Key, cancellation).ConfigureAwait(false);
         return true;

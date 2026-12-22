@@ -131,7 +131,7 @@ func TestJVM(t *testing.T) {
 	if err != nil || replacement.Profile != "DEMAND" || len(replacement.Jobs) != 0 {
 		t.Fatal("revision replacement failed", err)
 	}
-	if ok, _ := c.Prepare(ctx, client, p, p.Jobs[0], allow); ok || calls.Load() != 1 {
+	if ok, err := c.Prepare(ctx, client, p, p.Jobs[0], allow); ok || err != nil || calls.Load() != 1 {
 		t.Fatal("obsolete revision executed")
 	}
 }

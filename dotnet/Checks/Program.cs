@@ -188,8 +188,7 @@ async Task Engine(int port)
     input["scope"]!["revision"] = "2";
     var next = await client.PlanAsync(JsonSerializer.SerializeToElement(input));
     Check(next.Profile == "DEMAND" && next.Jobs.Count == 0, "Replacement mismatch");
-    try { await Prepare(); throw new InvalidOperationException("Old revision accepted"); }
-    catch (HttpRequestException ex) when (ex.StatusCode == HttpStatusCode.Conflict) { }
+    Check(!await Prepare(), "Old revision accepted");
     Check(calls == 1, "Duplicate load");
     Console.WriteLine("PASS .NET JVM admission, deadline, local hit and obsolete revision");
 }

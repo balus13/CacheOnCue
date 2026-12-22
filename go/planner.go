@@ -18,6 +18,8 @@ const maxBody = 1 << 20
 
 var tokenPattern = regexp.MustCompile("^[A-Za-z0-9._~-]{32,256}$")
 
+var errConflict = errors.New("cacheoncue: obsolete revision")
+
 var ErrProtocol = errors.New("cacheoncue: invalid planning message")
 
 type Scope struct {
@@ -82,6 +84,9 @@ func (c *Client) post(ctx context.Context, path string, body []byte, out any) er
 		return err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusConflict && path == "claim" {
+		return errConflict
+	}
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("cacheoncue: %s returned HTTP %d", path, resp.StatusCode)
 	}
@@ -98,7 +103,7 @@ func (c *Client) post(ctx context.Context, path string, body []byte, out any) er
 func (j Job) window() (time.Time, time.Time, bool) {
 	a, e1 := time.Parse(time.RFC3339Nano, j.Due)
 	b, e2 := time.Parse(time.RFC3339Nano, j.Deadline)
-	return a, b, e1 == nil && e2 == nil && a.Before(b) && j.Tier == "HOT" &&
+	return a, b, e1 == nil && e2 == nil && len(j.Due) <= 24 && len(j.Deadline) <= 24 && a.Before(b) && j.Tier == "HOT" &&
 		strings.HasSuffix(j.Due, "Z") && strings.HasSuffix(j.Deadline, "Z")
 }
 
@@ -164,7 +169,9 @@ func (c *Cache[V]) Prepare(ctx context.Context, client *Client, p Plan, j Job, a
 		Admission string
 		Job       Job
 	}
-	if err := client.post(ctx, "claim", data, &reply); err != nil {
+	if err := client.post(ctx, "claim", data, &reply); err == errConflict {
+		return false, nil
+	} else if err != nil {
 		return false, err
 	}
 	if reply.Admission != "ACCEPTED" || reply.Job != j || !eligible() {

@@ -40,7 +40,7 @@ public sealed class AsyncCache<T> : IAsyncDisposable where T : notnull
     {
         ArgumentNullException.ThrowIfNull(options);
         ArgumentNullException.ThrowIfNull(source);
-        if (options.Capacity < 1 || options.Concurrency < 1 || options.Pending < options.Concurrency ||
+        if (options.Capacity < 1 || options.Concurrency < 1 || options.Pending < 1 ||
             options.MaxAge < TimeSpan.Zero || options.RefreshAfter < TimeSpan.Zero ||
             options.Timeout < TimeSpan.FromMilliseconds(1) || options.Timeout.TotalMilliseconds > int.MaxValue)
             throw new ArgumentOutOfRangeException(nameof(options));

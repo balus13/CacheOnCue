@@ -7,6 +7,25 @@ from cacheoncue import AsyncCache, CacheBusy, Invalidated
 
 
 class CacheTests(IsolatedAsyncioTestCase):
+    async def test_suppressed_cancellation_cannot_commit(self):
+        calls = 0
+
+        async def load(key):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                try:
+                    await asyncio.sleep(5)
+                except asyncio.CancelledError:
+                    return 99
+            return 17
+
+        async with AsyncCache(load, timeout=0.03) as cache:
+            with self.assertRaises(TimeoutError):
+                await cache.get("x")
+            self.assertEqual(await cache.get("x"), 17)
+            self.assertEqual(calls, 2)
+
     async def test_shared_trace(self):
         calls = 0
         now = 0
