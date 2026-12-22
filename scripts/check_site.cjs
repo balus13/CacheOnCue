@@ -17,3 +17,5 @@ for(const line of lines){
  assert(nodes.note.textContent.startsWith(r.seeds_above_2pct+' of 30'));
 }
 console.log('PASS 15 site scenarios against CSV in a simulated DOM');
+
+assert.deepEqual([...html.matchAll(/<summary>([^<]+)<\/summary>/g)].map(m=>m[1]),['Kotlin','Java','Python','Go','TypeScript','C#']);

@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.6.0 (private development)
+
+- Add local SDK launch instructions to the site and assemble an offline private kit with SHA-256 verification.
+
 ## v2.5.0 (private development)
 
 - Add six local quickstarts, a Python smoke example and JVM model selection guidance.
