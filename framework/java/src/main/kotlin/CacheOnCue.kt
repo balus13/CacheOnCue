@@ -30,7 +30,7 @@ class CacheBuilder<K : Any, V : Any> {
 
     fun source(fetch: Function<in K, out V>) = apply {
         loader = CacheDataSource { key ->
-            runInterruptible { requireNotNull(fetch.apply(key)) }
+            runInterruptible(Dispatchers.IO) { requireNotNull(fetch.apply(key)) }
         }
     }
 
