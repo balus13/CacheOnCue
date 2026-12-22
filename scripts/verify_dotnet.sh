@@ -9,9 +9,9 @@ export NUGET_PACKAGES="$tmp/packages"
 mkdir -p "$tmp/feed"
 dotnet restore dotnet/CacheOnCue --source "$tmp/feed"
 dotnet pack dotnet/CacheOnCue -c Release --no-restore -o "$tmp/feed"
-test -f "$tmp/feed/CacheOnCue-$(cat VERSION).nupkg"
+test -f "$tmp/feed/CacheOnCue.$(cat VERSION).nupkg"
 for project in dotnet/Checks examples/aspnet; do
-  dotnet restore "$project" --source "$tmp/feed" --no-cache
+  dotnet restore "$project" --source "$tmp/feed"
   dotnet build "$project" --configuration Release --no-restore
 done
 dotnet dotnet/Checks/bin/Release/net10.0/Checks.dll
