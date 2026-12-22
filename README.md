@@ -4,11 +4,15 @@ Predictive snapshot caching for Kotlin, Java, Python, Go, TypeScript and C#.
 
 An account screen may open at the same point in each billing cycle. CacheOnCue uses payment history to propose a visit date, schedules preparation within source limits and checks snapshot freshness before display. A durable copy can survive hot-cache eviction.
 
-**[v1.6.0](RELEASE.md) · Private build** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+**[v1.7.0](RELEASE.md) · Private build** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
 
-## Upgrading from 1.6.0
+## Upgrading from 1.7.0
 
 Background refresh now requires an explicit interval on all six clients. Set 15 minutes on JVM or 900 seconds in Python to retain the old implicit behavior. Read the [shared policy](docs/parity.md) before upgrading.
+
+## Evaluation
+
+See the [load test and Java comparison](study/README.md) for reproducible synthetic workloads.
 
 ## Start here
 

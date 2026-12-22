@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.7.0 (private development)
+
+- Compare Java demand reads and controlled prefetch against Caffeine and Guava using an admitted fixture key.
+
 ## v1.6.0 (private development)
 
 - Add matched JVM baselines and six-language load experiments with latency distributions and process memory.
