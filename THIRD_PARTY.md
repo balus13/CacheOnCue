@@ -25,3 +25,7 @@ The Node SDK uses built-in modules at runtime. The [SDK manifest](typescript/pac
 The .NET SDK and its consumers rely on .NET 10 and the ASP.NET Core shared framework. No third-party NuGet packages are required.
 
 The isolated comparison uses Caffeine 3.2.0 and Guava 33.4.8-jre (Apache-2.0). These dependencies are not part of any SDK.
+
+JMH 1.37 and its annotation processor are isolated profiling dependencies. No JMH classes are included in the SDK packages.
+
+External validation uses openpyxl 3.1.5 and et-xmlfile 2.0.0 in a temporary environment. UCI and CDNOW records are downloaded separately for research and are not included in packages. See [data sources and attribution](validation/README.md).

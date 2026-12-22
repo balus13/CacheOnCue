@@ -10,6 +10,8 @@ mkdir -p "$tmp/feed"
 dotnet restore dotnet/CacheOnCue --source "$tmp/feed"
 dotnet pack dotnet/CacheOnCue -c Release --no-restore -o "$tmp/feed"
 test -f "$tmp/feed/CacheOnCue.$(cat VERSION).nupkg"
+unzip -Z1 "$tmp/feed/CacheOnCue.$(cat VERSION).nupkg"
+unzip -p "$tmp/feed/CacheOnCue.$(cat VERSION).nupkg" NOTICE | cmp NOTICE -
 for project in dotnet/Checks examples/aspnet; do
   dotnet restore "$project" --source "$tmp/feed"
   dotnet build "$project" --configuration Release --no-restore

@@ -2,7 +2,7 @@ name: Verify
 on:
   pull_request:
   push:
-    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0, feature/v0.14.0, feature/v0.15.0, feature/v0.16.0, feature/v1.0.0-RC1, feature/v1.0.0-RC2, feature/v1.0.0-RC3, feature/v1.0.0-RC4, feature/v1.0.0-RC5, feature/v1.0.0-RC6, feature/v1.1.0, feature/v1.2.0, feature/v1.3.0, feature/v1.4.0, feature/v1.5.0, feature/v1.5.1, feature/v1.5.2, feature/v1.6.0, feature/v1.7.0]
+    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0, feature/v0.14.0, feature/v0.15.0, feature/v0.16.0, feature/v1.0.0-RC1, feature/v1.0.0-RC2, feature/v1.0.0-RC3, feature/v1.0.0-RC4, feature/v1.0.0-RC5, feature/v1.0.0-RC6, feature/v1.1.0, feature/v1.2.0, feature/v1.3.0, feature/v1.4.0, feature/v1.5.0, feature/v1.5.1, feature/v1.5.2, feature/v1.6.0, feature/v1.7.0, feature/v1.8.0, feature/v1.9.0, feature/v2.0.0]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +27,8 @@ jobs:
           key=JAVA_HOME_${{ matrix.java }}_X64
           echo "JAVA_HOME=${!key}" >> "$GITHUB_ENV"
           echo "${!key}/bin" >> "$GITHUB_PATH"
+      - name: Check v2 compatibility and package versions
+        run: python3 scripts/check_v2.py
       - name: Verify local NuGet package, cache behavior and ASP.NET Core over HTTP
         if: matrix.java == 21
         run: bash scripts/verify_dotnet.sh
@@ -48,6 +50,9 @@ jobs:
           gofmt -d .
           go vet ./...
           go test -race -count=3 -v ./...
+      - name: Test an external Go v2 consumer offline
+        if: matrix.java == 21
+        run: bash scripts/go_consumer.sh
       - name: Check pinned dependencies and run the suite
         run: |
           python3 scripts/check_study.py
@@ -109,6 +114,11 @@ jobs:
           source build/venv/bin/activate
           python3 -m pip install "build>=1.2,<2"
           bash scripts/verify_python.sh
+      - name: Inspect private packages
+        if: matrix.java == 21
+        run: |
+          python3 scripts/check_v2.py --packages
+          sha256sum -c build/private-packages.sha256
       - name: Check formatting and Kotlin diagnostics
         if: matrix.java == 21
         run: ./gradlew -p quality spotlessCheck detekt
