@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.6.0 (private development)
+
+- Add matched JVM baselines and six-language load experiments with latency distributions and process memory.
+
 ## v1.5.2 (private development)
 
 - Avoid the redundant explicit foreground start and skip unused retry bookkeeping on JVM.
