@@ -1,4 +1,4 @@
-# CacheOnCue for Go 1.7.0
+# CacheOnCue for Go 1.8.0
 
 The [Go module](../go/go.mod) requires Go 1.22 or later and uses only the standard library. Read the [inventory example](../go/example_test.go) to see two reads share a snapshot. The module lives in a private checkout. To use it in a separate application, point a local replace directive at the absolute path to the go directory.
 

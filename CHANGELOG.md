@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.8.0 (private development)
+
+- Profile JVM hit, refresh and invalidate-read paths with isolated JMH and JFR runs.
+
 ## v1.7.0 (private development)
 
 - Compare Java demand reads and controlled prefetch against Caffeine and Guava using an admitted fixture key.
