@@ -32,6 +32,23 @@ class RuntimeTest {
     }
 
     @Test
+    fun automaticRefreshRequiresOptIn() = runTest {
+        val time = ManualClock()
+        var calls = 0
+        createCache {
+                clock = time
+                source { ++calls }
+            }
+            .use { cache ->
+                assertEquals(1, cache.get("a"))
+                time.advance(901)
+                assertEquals(1, cache.get("a"))
+                runCurrent()
+                assertEquals(1, calls)
+            }
+    }
+
+    @Test
     fun requiredSourceAndBounds() {
         assertThrows(IllegalArgumentException::class.java) { CacheOnCue.create<String, Int> {} }
         assertThrows(IllegalArgumentException::class.java) {
@@ -92,6 +109,7 @@ class RuntimeTest {
         var balance = 100
         val cache = createCache {
             clock = time
+            refreshAfter = Duration.ofMinutes(15)
             source { balance }
         }
         assertEquals(100, cache.get("a"))
@@ -123,6 +141,7 @@ class RuntimeTest {
                     }
                     calls
                 }
+                refreshAfter = Duration.ofMinutes(15)
                 onBackgroundFailure = { _, _ -> errors++ }
             }
             .use { cache ->

@@ -59,7 +59,7 @@ type Cache[V any] struct {
 
 // New creates an empty cache. The source must honor cancellation and return immutable values.
 func New[V any](cfg Config, source func(context.Context, string) (V, error)) (*Cache[V], error) {
-	if source == nil || cfg.Capacity < 1 || cfg.Concurrency < 1 || cfg.Pending < cfg.Concurrency ||
+	if source == nil || cfg.Capacity < 1 || cfg.Concurrency < 1 || cfg.Pending < 1 ||
 		cfg.MaxAge < 0 || cfg.RefreshAfter < 0 || cfg.Timeout <= 0 {
 		return nil, errors.New("cacheoncue: invalid configuration")
 	}

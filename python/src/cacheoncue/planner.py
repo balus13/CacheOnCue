@@ -38,7 +38,8 @@ class Job:
     deadline: str
 
     def window(self) -> tuple[float, float]:
-        if not (self.due.endswith("Z") and self.deadline.endswith("Z")):
+        pattern = r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z"
+        if not all(re.fullmatch(pattern, ts) for ts in (self.due, self.deadline)):
             raise ValueError("Expected UTC instants")
         return (datetime.fromisoformat(self.due).timestamp(),
                 datetime.fromisoformat(self.deadline).timestamp())

@@ -41,7 +41,7 @@ function sameJob(a: unknown, b: Job): boolean {
 }
 
 function instant(value: unknown): number {
-  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?Z$/.test(value)) {
+  if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z$/.test(value)) {
     throw new EngineError('Expected a UTC instant')
   }
   const ms = Date.parse(value)
@@ -79,6 +79,11 @@ export class PredictionClient {
           'Content-Length': body.length },
       }, res => {
         res.on('error', reject)
+        if (res.statusCode === 409 && operation === 'claim') {
+          res.resume()
+          resolve({ admission: 'CONFLICT' })
+          return
+        }
         if (res.statusCode !== 200) {
           reject(new EngineError('Engine returned HTTP ' + res.statusCode))
           res.destroy()

@@ -20,7 +20,7 @@ try {
   const replacement = await client.plan({ ...input, scope: { ...input.scope, revision: '2' }, offline: true })
   assert.equal(replacement.profile, 'DEMAND')
   assert.equal(replacement.jobs.length, 0)
-  await assert.rejects(prepare(), /HTTP 409/)
+  assert.equal(await prepare(), false)
   assert.equal(calls, 1)
   console.log('PASS TypeScript JVM admission, duplicate suppression, local hit and revision replacement')
 } finally {

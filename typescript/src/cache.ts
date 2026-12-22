@@ -43,7 +43,7 @@ export class AsyncCache<V> {
   constructor(source: Source<V>, options: Options) {
     const { capacity, concurrency, pending, maxAgeMs, timeoutMs, refreshAfterMs = 0 } = options
     if (![capacity, concurrency, pending, maxAgeMs, timeoutMs, refreshAfterMs].every(Number.isSafeInteger)
-      || capacity < 1 || concurrency < 1 || pending < concurrency || maxAgeMs < 0
+      || capacity < 1 || concurrency < 1 || pending < 1 || maxAgeMs < 0
       || timeoutMs < 1 || timeoutMs > 2147483647 || refreshAfterMs < 0) {
       throw new RangeError('Invalid cache configuration')
     }

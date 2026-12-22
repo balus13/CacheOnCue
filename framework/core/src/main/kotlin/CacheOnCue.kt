@@ -16,7 +16,7 @@ class CacheConfig<K : Any, V : Any> internal constructor() {
     var clock: Clock = Clock.systemUTC()
     var dispatcher: CoroutineDispatcher = Dispatchers.IO
     var maxAge: Duration = Duration.ofHours(96)
-    var refreshAfter: Duration? = Duration.ofMinutes(15)
+    var refreshAfter: Duration? = null
     var timeout: Duration = Duration.ofSeconds(30)
     var maxConcurrentLoads: Int = 16
     var maxPendingKeys: Int = 1024

@@ -25,6 +25,7 @@ internal class RuntimeCache<K : Any, V : Any>(
     private val lock = Any()
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
     private val permits = Semaphore(parallelism)
+    private var detached = 0
     private var closed = false
 
     private class Load<V : Any>(var tier: Tier) {
@@ -52,8 +53,9 @@ internal class RuntimeCache<K : Any, V : Any>(
         }
 
     override suspend fun read(key: K): Snapshot<V> {
-        currentCoroutineContext().ensureActive()
-        val observation = currentCoroutineContext()[CacheObservation]
+        val context = currentCoroutineContext()
+        context.ensureActive()
+        val observation = context[CacheObservation]
         var work: Deferred<Snapshot<V>>? = null
         val cached =
             synchronized(lock) {
@@ -61,7 +63,7 @@ internal class RuntimeCache<K : Any, V : Any>(
                 val now = clock.instant()
                 val hit = eligible(key, now)
                 val interval = refreshAfter
-                val last = attempts[key]
+                val last = if (interval == null) null else attempts[key]
                 if (hit == null) {
                     work = load(key, Tier.HOT, false, observation)
                 } else if (
@@ -69,7 +71,7 @@ internal class RuntimeCache<K : Any, V : Any>(
                         Duration.between(hit.verifiedAt, now) >= interval &&
                         (last == null || last > now || Duration.between(last, now) >= interval) &&
                         key !in loads &&
-                        loads.size < limit
+                        loads.size + detached < limit
                 ) {
                     work = load(key, Tier.HOT, true, observation)
                     attempts.remove(key)
@@ -81,8 +83,9 @@ internal class RuntimeCache<K : Any, V : Any>(
                 hit
             }
         observation?.lookup(cached != null)
+        if (cached == null) return checkNotNull(work).await()
         work?.start()
-        return cached ?: checkNotNull(work).await()
+        return cached
     }
 
     override suspend fun refresh(key: K): Snapshot<V> {
@@ -124,7 +127,7 @@ internal class RuntimeCache<K : Any, V : Any>(
             }
             return it.result
         }
-        if (loads.size >= limit) {
+        if (loads.size + detached >= limit) {
             throw CacheBusyException()
         }
         val flight = Load<V>(tier)
@@ -178,6 +181,10 @@ internal class RuntimeCache<K : Any, V : Any>(
                 storage.remove(key)
                 attempts.remove(key)
                 val old = loads.remove(key)
+                if (old != null) {
+                    detached++
+                    old.result.invokeOnCompletion { synchronized(lock) { detached-- } }
+                }
                 watches[key]?.changes?.value = Any()
                 old
             }

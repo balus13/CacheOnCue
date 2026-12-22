@@ -32,7 +32,7 @@ class AsyncCache(Generic[V]):
         *,
         capacity: int = 1024,
         max_age: float = 345600,
-        refresh_after: float | None = 900,
+        refresh_after: float | None = None,
         timeout: float = 30,
         concurrency: int = 16,
         pending: int = 1024,
@@ -70,12 +70,19 @@ class AsyncCache(Generic[V]):
         if len(self._tasks) >= self._pending:
             raise CacheBusy("Pending key limit reached")
 
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + self._timeout
+
         async def load() -> Snapshot[V]:
             # Register the task before calling user code, even under eager task factories.
             await asyncio.sleep(0)
-            async with asyncio.timeout(self._timeout):
+            async with asyncio.timeout_at(deadline) as timer:
                 async with self._slots:
+                    if loop.time() >= deadline:
+                        raise TimeoutError("Queue deadline exceeded")
                     value = await self._source(key)
+            if timer.expired() or loop.time() >= deadline:
+                raise TimeoutError("Source deadline exceeded")
             if value is None:
                 raise ValueError("Source returned None")
             if self._closed or self._loads.get(key) is not asyncio.current_task():

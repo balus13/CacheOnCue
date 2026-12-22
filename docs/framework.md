@@ -1,4 +1,4 @@
-# CacheOnCue v1.5.0 · Runtime design
+# CacheOnCue v1.7.0 · Runtime design
 
 Status — private build. Kotlin 2.1.21, JVM 17 bytecode. The [verification guide](candidates.md) defines the API baseline and evaluation limits. The project has no public Maven release.
 
@@ -36,12 +36,12 @@ destination is the local directory `build/repository`. For an independent Gradle
 point a Maven repository at that directory and include the following dependency.
 
 ```kotlin
-implementation("io.github.balus13.cacheoncue:cacheoncue-core:1.5.0")
+implementation("io.github.balus13.cacheoncue:cacheoncue-core:1.7.0")
 ```
 
-For Java, use `io.github.balus13.cacheoncue:cacheoncue-java:1.5.0` and import `io.github.balus13.cacheoncue.jdk.CacheOnCue`. The [Java build](../examples/java/build.gradle) uses the application plugin and no Kotlin compiler.
+For Java, use `io.github.balus13.cacheoncue:cacheoncue-java:1.7.0` and import `io.github.balus13.cacheoncue.jdk.CacheOnCue`. The [Java build](../examples/java/build.gradle) uses the application plugin and no Kotlin compiler.
 
-Add `io.github.balus13.cacheoncue:cacheoncue-billing:1.5.0` for the monthly
+Add `io.github.balus13.cacheoncue:cacheoncue-billing:1.7.0` for the monthly
 payment strategy. The [inventory app](../examples/consumer/build.gradle) restricts the
 CacheOnCue group to the local repository so a missing artifact fails the build.
 
@@ -61,9 +61,9 @@ collectors on logout. Only use immutable complete values.
 | invalidate | Remove both copies and detach the current fetch. A detached response cannot overwrite the new value. |
 | close | Stop accepting calls, cancel owned work and finish observation. Repeated calls are safe. |
 
-The default freshness policy allows a cached response for up to 96 hours and schedules
-a background check on reads after 15 minutes. Set `refreshAfter = null` to disable automatic
-checks. An automatic failure preserves the last copy and invokes `onBackgroundFailure`.
+The default freshness policy allows a cached response for up to 96 hours. Set
+`refreshAfter = Duration.ofMinutes(15)` to enable periodic checks on reads.
+An automatic failure preserves the last copy and invokes `onBackgroundFailure`.
 The handler must be fast and must not throw. Its retry cooldown uses a bounded history,
 so a key evicted from that history may retry earlier. A manual refresh bypasses the cooldown.
 Observation is event driven. No timer fires solely because a value ages or is evicted.

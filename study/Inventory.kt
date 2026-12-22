@@ -1,0 +1,73 @@
+import io.github.balus13.cacheoncue.CacheOnCue
+import kotlinx.coroutines.*
+import java.time.*
+import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
+
+fun main() = runBlocking {
+    if (System.getenv("LOAD_TEST") == "yes") {
+        for (n in listOf(1,8,32,64)) {
+            val calls = AtomicInteger()
+            val times = LongArray(500*n)
+            CacheOnCue.create<String,String> {
+                maxAge = Duration.ofSeconds(60)
+                refreshAfter = null
+                source { key -> calls.incrementAndGet(); delay(2); key }
+            }.use { cache ->
+                val start = System.nanoTime()
+                coroutineScope {
+                    repeat(n) { id ->
+                        launch(Dispatchers.Default) {
+                            val key = id.toString()
+                            repeat(500) { i ->
+                                val t = System.nanoTime()
+                                if (i%10 == 0) cache.invalidate(key)
+                                check(cache.get(key) == key)
+                                times[id*500+i] = System.nanoTime()-t
+                            }
+                        }
+                    }
+                }
+                val elapsed = System.nanoTime()-start
+                times.sort()
+                check(calls.get() == n*50)
+                println("LOAD Kotlin $n $calls $elapsed ${times[n*250-1]} ${times[n*475-1]} ${times[n*495-1]}")
+            }
+        }
+        return@runBlocking
+    }
+    val timer = object : Clock() {
+        var now = Instant.EPOCH
+        override fun getZone(): ZoneId = ZoneOffset.UTC
+        override fun withZone(zone: ZoneId): Clock = Clock.fixed(now, zone)
+        override fun instant(): Instant = now
+    }
+    val calls = AtomicInteger()
+    CacheOnCue.create<String, Int> {
+        clock = timer
+        maxAge = Duration.ofSeconds(60)
+        refreshAfter = null
+        source { calls.incrementAndGet() }
+    }.use { cache ->
+        for (row in File(System.getenv("TRACE")).readLines().drop(1)) {
+            val (_, sec, op, expected) = row.split(',')
+            timer.now = Instant.ofEpochSecond(sec.toLong())
+            if (op == "INVALIDATE_READ") cache.invalidate("x")
+            val value = if (op == "REFRESH") cache.refresh("x").value else cache.get("x")
+            check(value == calls.get() && value == expected.toInt())
+        }
+        println("TRACE Kotlin $calls")
+        for ((mode,n) in listOf(100000,1000,1000,10000).withIndex()) repeat(9) { r ->
+            val before = calls.get()
+            val start = System.nanoTime()
+            repeat(n) { i ->
+                if (mode == 2 || (mode == 3 && i % 100 == 0)) cache.invalidate("x")
+                val value = if (mode == 1) cache.refresh("x").value else cache.get("x")
+                check(value == calls.get())
+            }
+            val ns = System.nanoTime() - start
+            check(calls.get() - before == listOf(0,n,n,100)[mode])
+            if (r >= 2) println("BENCH Kotlin $mode $n $ns")
+        }
+    }
+}

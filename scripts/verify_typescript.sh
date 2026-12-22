@@ -7,19 +7,19 @@ node -v
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp"/{typescript,examples/nestjs,examples/engine,conformance}
-cp -R typescript/{src,test,tsconfig.json,package.json} "$tmp/typescript/"
-cp examples/nestjs/{inventory.ts,tsconfig.json,package.json} "$tmp/examples/nestjs/"
+cp -R typescript/{src,test,tsconfig.json,package.json,package-lock.json} "$tmp/typescript/"
+cp examples/nestjs/{inventory.ts,tsconfig.json,package.json,package-lock.json} "$tmp/examples/nestjs/"
 cp conformance/cache.csv "$tmp/conformance/"
 cp examples/engine/plan.json "$tmp/examples/engine/"
 (
   cd "$tmp/typescript"
-  npm install --ignore-scripts --no-fund --no-audit
+  npm ci --ignore-scripts --no-fund --no-audit
   npm test
   npm pack --ignore-scripts
 )
 (
   cd "$tmp/examples/nestjs"
-  npm install --ignore-scripts --no-audit --no-fund --install-links
+  npm ci --ignore-scripts --no-audit --no-fund --install-links
   npm test
 )
 mkdir -p typescript/dist

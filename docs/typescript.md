@@ -1,4 +1,4 @@
-# CacheOnCue for TypeScript 1.5.0
+# CacheOnCue for TypeScript 1.7.0
 
 The private [Node.js SDK](../typescript/package.json) targets Node 22 or later. It provides ESM and declarations with no third-party runtime dependencies. The [NestJS example](../examples/nestjs/inventory.ts) is a separate application. No registry install of CacheOnCue is required.
 
@@ -61,6 +61,6 @@ try {
 
 Create PredictionClient with the local engine port and a private token. Submit a [v1 request](../examples/engine/plan.json) with a decimal string revision. Schedule returned jobs within their UTC windows. The fixture uses historical dates and requires a fixed clock. See the [integration test](../typescript/test/engine.mjs).
 
-Call client.prepare(cache, plan, job, authorized) with a synchronous authorization callback. The SDK checks access and the half-open window before and after one claim. Only an ACCEPTED response for the same job can initiate a refresh. A skipped job returns false. Transport failures, obsolete revisions and invalid plans reject the promise. Stop speculative work on errors. Never automatically retry a claim because it can consume quota even when the reply is lost.
+Call client.prepare(cache, plan, job, authorized) with a synchronous authorization callback. The SDK checks access and the half-open window before and after one claim. Only an ACCEPTED response for the same job can initiate a refresh. A skipped job returns false. An obsolete claim returns false. Transport failures and invalid plans reject the promise. Stop speculative work on errors. Never automatically retry a claim because it can consume quota even when the reply is lost.
 
 Demand reads do not contact the [Prediction Engine](engine.md). Forecasting and cross-worker admission remain on the JVM. The SDK does not provide durable dispatch, distributed invalidation or a browser runtime.

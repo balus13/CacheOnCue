@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.7.0 (private development)
+
+- Compare Java demand reads and controlled prefetch against Caffeine and Guava using an admitted fixture key.
+
+## v1.6.0 (private development)
+
+- Add matched JVM baselines and six-language load experiments with latency distributions and process memory.
+
+## v1.5.2 (private development)
+
+- Avoid the redundant explicit foreground start and skip unused retry bookkeeping on JVM.
+- Keep explicit Java IO dispatch after the paired performance review.
+
+## v1.5.1 (private development)
+
+- Reject late Python results, normalize pending bounds and obsolete claims, and validate job windows.
+- Make background refresh opt-in across clients. See docs/parity.md for migration.
+- Lock SDK and NestJS npm dependencies.
+
 ## v1.5.0 (private development)
 
 - Add a .NET 10 SDK with shared asynchronous loads, bounded local storage and background refresh.
