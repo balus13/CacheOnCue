@@ -50,7 +50,7 @@ def verify_sources():
 def verify_packages():
     wheel = root / f"build/python/cacheoncue-{version}-py3-none-any.whl"
     nupkg = root / f"dotnet/bin/CacheOnCue.{version}.nupkg"
-    npm = root / f"build/node/cacheoncue-{version}.tgz"
+    npm = root / f"typescript/build/cacheoncue-{version}.tgz"
     with zipfile.ZipFile(wheel) as z:
         require(z.testzip() is None and {"cacheoncue/__init__.py", "cacheoncue/py.typed",
                 "cacheoncue/cache.py", "cacheoncue/planner.py"} <= set(z.namelist()), "Incomplete wheel")

@@ -23,6 +23,6 @@ cp examples/engine/plan.json "$tmp/examples/engine/"
   npm ci --ignore-scripts --no-audit --no-fund --install-links
   npm test
 )
-mkdir -p typescript/dist build/node
-cp "$tmp"/typescript/cacheoncue-*.tgz build/node/
+mkdir -p typescript/dist typescript/build
+cp "$tmp"/typescript/cacheoncue-*.tgz typescript/build/
 cp "$tmp"/typescript/dist/* typescript/dist/
