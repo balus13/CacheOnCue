@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/balus13/CacheOnCue/go"
+	"github.com/balus13/CacheOnCue/go/v2"
 )
 
 func ExampleNew() {

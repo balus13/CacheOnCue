@@ -7,8 +7,8 @@ The source archive omits these downloaded dependencies. The wrappers and the ser
 The development build includes the Gradle 8.12.1 wrapper under the Apache License 2.0.
 Its [published wrapper hash](https://downloads.gradle.org/distributions/gradle-8.12.1-wrapper.jar.sha256) is checked before CI execution.
 The separate Gradle distribution is verified using the checksum in gradle-wrapper.properties.
-Gradle resolves Kotlin 2.1.21 and kotlinx-coroutines 1.9.0 from Maven Central.
-JUnit 4.13.2 and kotlinx-coroutines-test 1.9.0 are used for testing.
+Gradle resolves Kotlin 2.1.21 and kotlinx-coroutines 1.8.0 from Maven Central.
+JUnit 4.13.2 and kotlinx-coroutines-test 1.8.0 are used for testing.
 The reference dependency inventory above covers the shell build only.
 
 The optional observability module uses Micrometer Core 1.14.5 and OpenTelemetry API
@@ -27,3 +27,5 @@ The .NET SDK and its consumers rely on .NET 10 and the ASP.NET Core shared frame
 The isolated comparison uses Caffeine 3.2.0 and Guava 33.4.8-jre (Apache-2.0). These dependencies are not part of any SDK.
 
 JMH 1.37 and its annotation processor are isolated profiling dependencies. No JMH classes are included in the SDK packages.
+
+External validation uses openpyxl 3.1.5 and et-xmlfile 2.0.0 in a temporary environment. UCI and CDNOW records are downloaded separately for research and are not included in packages. See [data sources and attribution](validation/README.md).

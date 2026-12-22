@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.0.0 (private development)
+
+- Pin the reviewed SDK sources and verify local package inventories.
+- Migrate Go consumers to the v2 module path. Preserve the v1 wire contract and JVM signatures.
+- Document migration, rollback and private evaluation.
+
 ## v1.9.0 (private development)
 
 - Evaluate the monthly predictor against two independent chronological transaction histories.
