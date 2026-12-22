@@ -1,14 +1,18 @@
 # CacheOnCue
 
-Predictive snapshot caching for Kotlin, Java, Python and Go.
+Predictive snapshot caching for Kotlin, Java, Python, Go and TypeScript.
 
 An account screen may open at the same point in each billing cycle. CacheOnCue uses payment history to propose a visit date, schedules preparation within source limits and checks snapshot freshness before display. A durable copy can survive hot-cache eviction.
 
-**[v1.3.0](RELEASE.md) · Private build** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+**[v1.4.0](RELEASE.md) · Private build** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
 
 ## Start here
 
 Choose the [Kotlin example](examples/consumer/src/main/kotlin/Inventory.kt) or the [Java example](examples/java/src/main/java/Inventory.java). Both use the same cache runtime. See the [upgrade and verification guide](docs/candidates.md) for the changes since RC1 and instructions for rebuilding the private artifacts.
+
+## TypeScript SDK
+
+Use the [Node.js 22+ SDK](docs/typescript.md) for local reads and optional HTTP admission. The [NestJS inventory example](examples/nestjs/inventory.ts) demonstrates shared requests, manual refresh and invalidation. Run `bash scripts/verify_typescript.sh` to build and test both.
 
 ## Go SDK
 

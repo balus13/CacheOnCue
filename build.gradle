@@ -286,4 +286,12 @@ project(':cacheoncue-engine') {
         mainClass = 'io.github.balus13.cacheoncue.engine.PythonBridgeKt'
         args 'go'
     }
+
+    tasks.register('verifyTypeScript', JavaExec) {
+        dependsOn testClasses
+        workingDir rootProject.projectDir
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'io.github.balus13.cacheoncue.engine.PythonBridgeKt'
+        args 'typescript'
+    }
 }

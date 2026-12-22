@@ -2,7 +2,7 @@ name: Verify
 on:
   pull_request:
   push:
-    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0, feature/v0.14.0, feature/v0.15.0, feature/v0.16.0, feature/v1.0.0-RC1, feature/v1.0.0-RC2, feature/v1.0.0-RC3, feature/v1.0.0-RC4, feature/v1.0.0-RC5, feature/v1.0.0-RC6, feature/v1.1.0, feature/v1.2.0, feature/v1.3.0]
+    branches: [main, feature/v0.2.0, feature/v0.3.0, feature/v0.4.0, feature/v0.5.0, feature/v0.6.0, feature/v0.7.0, feature/v0.8.0, feature/v0.9.0, feature/v0.10.0, feature/v0.11.0, feature/v0.12.0, feature/v0.13.0, feature/v0.14.0, feature/v0.15.0, feature/v0.16.0, feature/v1.0.0-RC1, feature/v1.0.0-RC2, feature/v1.0.0-RC3, feature/v1.0.0-RC4, feature/v1.0.0-RC5, feature/v1.0.0-RC6, feature/v1.1.0, feature/v1.2.0, feature/v1.3.0, feature/v1.4.0]
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +27,16 @@ jobs:
           key=JAVA_HOME_${{ matrix.java }}_X64
           echo "JAVA_HOME=${!key}" >> "$GITHUB_ENV"
           echo "${!key}/bin" >> "$GITHUB_PATH"
+      - name: Verify TypeScript declarations, local snapshots and NestJS over HTTP
+        if: matrix.java == 21
+        run: |
+          set -eu
+          node_bin=$(find "$RUNNER_TOOL_CACHE/node" -path '*/22.*/x64/bin/node' | sort -V | tail -1)
+          if [ -n "$node_bin" ]; then
+            export PATH="$(dirname "$node_bin"):$PATH"
+            dirname "$node_bin" >> "$GITHUB_PATH"
+          fi
+          bash scripts/verify_typescript.sh
       - name: Check the Go SDK with the race detector
         if: matrix.java == 21
         working-directory: go
@@ -77,6 +87,9 @@ jobs:
           cat build/performance/report.md >> "$GITHUB_STEP_SUMMARY"
           python3 scripts/package_source.py
           (cd build && sha256sum -c "CacheOnCue-$(cat ../VERSION)-source.zip.sha256")
+      - name: Verify TypeScript admission against the JVM engine
+        if: matrix.java == 21
+        run: ./gradlew :cacheoncue-engine:verifyTypeScript
       - name: Verify Go admission against the JVM engine
         if: matrix.java == 21
         run: |

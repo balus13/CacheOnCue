@@ -19,3 +19,5 @@ No Grafana or Prometheus server binaries are included in the source distribution
 The optional Prediction Engine resolves gRPC Java 1.80.0, including the shaded Netty transport, and Protobuf Java and JSON utilities 4.34.1. The build uses protobuf-gradle-plugin 0.9.5, protoc 4.34.1, protoc-gen-grpc-java 1.80.0 and the compile-only javax.annotation API 1.3.2. Generated classes are built from the included service schema.
 
 The Python SDK has no third-party runtime dependencies in its base installation. The optional FastAPI and Jupyter dependencies are declared in [pyproject.toml](python/pyproject.toml). The source archive does not bundle those packages.
+
+The Node SDK uses built-in modules at runtime. The [SDK manifest](typescript/package.json) lists TypeScript and Node typings for development. The separate [NestJS demo](examples/nestjs/package.json) uses NestJS, reflect-metadata and RxJS. npm dependencies are not bundled in the source archive.

@@ -46,3 +46,5 @@ python3 conformance/reference.py
 The Kotlin tests exercise cohort grouping and the JVM runtime. The standalone Java application consumes the local Maven artifacts and resolves the same windows. They share production code. Python 3.9+ with IANA timezone data independently evaluates the fixture subset. The suite does not establish parity for adaptive learning, distributed coordination, event revisions, arbitrary time zones or network failure handling.
 
 The [Go tests](../go/cache_test.go) use cache.csv to check local freshness, refresh, invalidation and clock rollback. Run `(cd go && go test -race ./...)` from the repository root.
+
+The [Node.js tests](../typescript/test/cache.test.mjs) also replay cache.csv. Run `bash scripts/verify_typescript.sh` from the repository root.
