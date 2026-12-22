@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.9.0 (private development)
+
+- Evaluate the monthly predictor against two independent chronological transaction histories.
+
 ## v1.8.0 (private development)
 
 - Profile JVM hit, refresh and invalidate-read paths with isolated JMH and JFR runs.

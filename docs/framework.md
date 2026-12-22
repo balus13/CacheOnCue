@@ -1,4 +1,4 @@
-# CacheOnCue v1.8.0 · Runtime design
+# CacheOnCue v1.9.0 · Runtime design
 
 Status — private build. Kotlin 2.1.21, JVM 17 bytecode. The [verification guide](candidates.md) defines the API baseline and evaluation limits. The project has no public Maven release.
 
@@ -36,12 +36,12 @@ destination is the local directory `build/repository`. For an independent Gradle
 point a Maven repository at that directory and include the following dependency.
 
 ```kotlin
-implementation("io.github.balus13.cacheoncue:cacheoncue-core:1.8.0")
+implementation("io.github.balus13.cacheoncue:cacheoncue-core:1.9.0")
 ```
 
-For Java, use `io.github.balus13.cacheoncue:cacheoncue-java:1.8.0` and import `io.github.balus13.cacheoncue.jdk.CacheOnCue`. The [Java build](../examples/java/build.gradle) uses the application plugin and no Kotlin compiler.
+For Java, use `io.github.balus13.cacheoncue:cacheoncue-java:1.9.0` and import `io.github.balus13.cacheoncue.jdk.CacheOnCue`. The [Java build](../examples/java/build.gradle) uses the application plugin and no Kotlin compiler.
 
-Add `io.github.balus13.cacheoncue:cacheoncue-billing:1.8.0` for the monthly
+Add `io.github.balus13.cacheoncue:cacheoncue-billing:1.9.0` for the monthly
 payment strategy. The [inventory app](../examples/consumer/build.gradle) restricts the
 CacheOnCue group to the local repository so a missing artifact fails the build.
 
