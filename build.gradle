@@ -278,4 +278,12 @@ project(':cacheoncue-engine') {
         classpath = sourceSets.test.runtimeClasspath
         mainClass = 'io.github.balus13.cacheoncue.engine.PythonBridgeKt'
     }
+
+    tasks.register('verifyGo', JavaExec) {
+        dependsOn testClasses
+        workingDir rootProject.projectDir
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'io.github.balus13.cacheoncue.engine.PythonBridgeKt'
+        args 'go'
+    }
 }

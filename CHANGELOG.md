@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.3.0 (private development)
+
+- Add a standard-library Go SDK with bounded local snapshots, shared loads and background refresh.
+- Support optional HTTP planning and admission with the JVM Prediction Engine.
+- Exercise the common cache trace, concurrent operations and a fixed-clock JVM integration.
+
 ## v1.2.0 (private development)
 
 - Add a Python 3.11+ asyncio SDK with bounded local storage, coalesced loads, background refresh and invalidation.

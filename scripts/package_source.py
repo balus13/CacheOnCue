@@ -41,11 +41,11 @@ def main():
                 raise SystemExit("Unverified Gradle wrapper")
             files[name] = (int(mode, 8), wrapper)
             continue
-        if path.suffix not in {".md", ".kt", ".java", ".proto", ".ipynb", ".typed", ".py", ".csv", ".json", ".sh", ".txt",
+        if path.suffix not in {".go", ".md", ".kt", ".java", ".proto", ".ipynb", ".typed", ".py", ".csv", ".json", ".sh", ".txt",
                                ".html", ".cjs", ".cff", ".sha256", ".yml"} and name not in {
                 ".gitignore", ".gitattributes", "LICENSE", "NOTICE", "VERSION", "checksums",
                 "deps", "integration/pins", "gradlew", "gradlew.bat", "gradle.properties",
-                "python/pyproject.toml",
+                "python/pyproject.toml", "go/go.mod",
                 "gradle/wrapper/gradle-wrapper.properties", "build.gradle", "settings.gradle",
                 "examples/spring/build.gradle", "examples/spring/settings.gradle",
                 "quality/build.gradle", "quality/settings.gradle",
