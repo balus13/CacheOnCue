@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.5.0 (private development)
+
+- Add six local quickstarts, a Python smoke example and JVM model selection guidance.
+
 ## v2.4.0 (private development)
 
 - Add offline dependency, workflow, attribution privacy and credential-pattern checks.
