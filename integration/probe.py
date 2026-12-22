@@ -64,7 +64,7 @@ if __name__=="__main__":
         (tmp/"password").write_text(env["DC_PASS"]+"\n")
         command(pg/"initdb","-D",data,"--locale=C","-E","UTF8","-U","dc","--auth=scram-sha-256","--pwfile",tmp/"password")
         (tmp/"password").unlink()
-        stack = sys.argv[1:] in (["--stack"], ["--stack-full"])
+        stack = sys.argv[1:] in (["--stack"], ["--stack-full"], ["--soak"])
         with (data/"postgresql.conf").open("a") as f:
             if stack: f.write("\nlog_connections=on\n")
             f.write(f"\nlisten_addresses='127.0.0.1'\nport={pp}\nunix_socket_directories=''\n")
@@ -112,7 +112,7 @@ if __name__=="__main__":
                     r = redis()
 
                 stack_load.run(env, tmp/"postgres.log", process, lambda: halt(r), restart,
-                               check, sys.argv[1] == "--stack-full")
+                               check, sys.argv[1] in ("--stack-full", "--soak"), sys.argv[1] == "--soak")
                 sys.exit(0)
 
             for enabled in ("false", "true"):

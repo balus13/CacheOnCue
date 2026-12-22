@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.3.0 (private development)
+
+- Exercise ten Redis outages and recoveries under scheduled loopback traffic.
+
 ## v2.2.0 (private development)
 
 - Compare single-key Java reads with Caffeine, Guava and a separate Redis loopback path.

@@ -95,7 +95,7 @@ def measure(env, phase, rate, seconds, log):
         raise RuntimeError("Unexpected reuse")
 
 
-def run(env, log, process, stop, restart, check, full):
+def run(env, log, process, stop, restart, check, full, soak=False):
     Path("build").mkdir(exist_ok=True)
     Path("build/stack.csv").unlink(missing_ok=True)
     for reuse in ("0s", "250ms"):
@@ -103,7 +103,7 @@ def run(env, log, process, stop, restart, check, full):
         with process() as app:
             try:
                 check("live")
-                for phase in ("healthy", "outage", "recovered"):
+                for phase in ("healthy", "outage", "recovered") * (5 if soak else 1):
                     if phase == "outage":
                         stop()
                         check("degraded")
@@ -111,6 +111,6 @@ def run(env, log, process, stop, restart, check, full):
                         restart()
                         check("ready")
                     for rate in ((30, 120) if full else (30,)):
-                        measure(env, phase, rate, 5 if full else 1, log)
+                        measure(env, phase, rate, 10 if soak else 5 if full else 1, log)
             finally:
                 app.terminate()
