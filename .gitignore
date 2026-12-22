@@ -7,3 +7,7 @@ __pycache__/
 
 .gradle/
 .kotlin/
+
+*.egg-info/
+.venv/
+.ipynb_checkpoints/

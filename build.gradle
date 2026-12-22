@@ -270,3 +270,12 @@ project(':cacheoncue-engine') {
     }
     tasks.named('sourcesJar') { dependsOn 'generateProto' }
 }
+
+project(':cacheoncue-engine') {
+    tasks.register('verifyPython', JavaExec) {
+        dependsOn testClasses
+        workingDir rootProject.projectDir
+        classpath = sourceSets.test.runtimeClasspath
+        mainClass = 'io.github.balus13.cacheoncue.engine.PythonBridgeKt'
+    }
+}

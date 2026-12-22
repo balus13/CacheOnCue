@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.2.0 (private development)
+
+- Add a Python 3.11+ asyncio SDK with bounded local storage, coalesced loads, background refresh and invalidation.
+- Verify HTTP planning and dispatch against the JVM engine with a controlled clock.
+- Include a FastAPI inventory service and an executable Jupyter tutorial.
+- Keep the existing Kotlin and Java runtime API unchanged.
+
 ## v1.1.0 (private development)
 
 - Add an optional JVM Prediction Engine with a typed gRPC service and HTTP ProtoJSON endpoints.
