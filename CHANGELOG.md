@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.4.0 (private development)
+
+- Add a private Node.js TypeScript SDK with bounded local caching, shared requests and cancellation.
+- Support HTTP admission against the JVM engine and share the cache conformance trace.
+- Exercise a NestJS inventory controller over loopback with lifecycle and invalidation checks.
+
 ## v1.3.0 (private development)
 
 - Add a standard-library Go SDK with bounded local snapshots, shared loads and background refresh.

@@ -19,6 +19,8 @@ fun main(args: Array<String>) {
                     directory(java.io.File("go"))
                     environment()["CACHEONCUE_TEST_PORT"] = server.httpPort.toString()
                 }
+            } else if (args.singleOrNull() == "typescript") {
+                ProcessBuilder("node", "typescript/test/engine.mjs", server.httpPort.toString())
             } else {
                 ProcessBuilder("python3", "integration/python_engine.py", server.httpPort.toString())
             }
