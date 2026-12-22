@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.5.2 (private development)
+
+- Avoid the redundant explicit foreground start and skip unused retry bookkeeping on JVM.
+- Run interruptible Java sources on the existing cache IO dispatcher.
+
 ## v1.5.1 (private development)
 
 - Reject late Python results, normalize pending bounds and obsolete claims, and validate job windows.

@@ -53,8 +53,9 @@ internal class RuntimeCache<K : Any, V : Any>(
         }
 
     override suspend fun read(key: K): Snapshot<V> {
-        currentCoroutineContext().ensureActive()
-        val observation = currentCoroutineContext()[CacheObservation]
+        val context = currentCoroutineContext()
+        context.ensureActive()
+        val observation = context[CacheObservation]
         var work: Deferred<Snapshot<V>>? = null
         val cached =
             synchronized(lock) {
@@ -62,7 +63,7 @@ internal class RuntimeCache<K : Any, V : Any>(
                 val now = clock.instant()
                 val hit = eligible(key, now)
                 val interval = refreshAfter
-                val last = attempts[key]
+                val last = if (interval == null) null else attempts[key]
                 if (hit == null) {
                     work = load(key, Tier.HOT, false, observation)
                 } else if (
@@ -82,8 +83,9 @@ internal class RuntimeCache<K : Any, V : Any>(
                 hit
             }
         observation?.lookup(cached != null)
+        if (cached == null) return checkNotNull(work).await()
         work?.start()
-        return cached ?: checkNotNull(work).await()
+        return cached
     }
 
     override suspend fun refresh(key: K): Snapshot<V> {
