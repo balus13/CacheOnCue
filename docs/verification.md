@@ -284,3 +284,21 @@ the private development branch so a hosted checkout can scan full history
 and run Compose and TCP Jupyter. Local notebook execution covered five cells
 in process. A hosted pass, Kubernetes deployment and a validated 24-hour
 trial require separate evidence. Keep the Boot 3 review open.
+
+## RC23 through RC28
+
+The [trial analyzer](../study/README.md#rc23-trial-analysis) verified two
+Linux smoke trials with 9,000 reads each. It classified an interrupted
+55,500-read trial as incomplete. These were RC22 fixtures. No Mac or full
+day result is inferred.
+
+RC28 passed 261 JVM tests on each of JDK 17 and JDK 21 without skips.
+The API snapshots match across 15 modules. The member comparison retained
+all 3,558 RC22 entries. Kotlin formatting and static diagnostics passed.
+The local checks included the Go race test, the .NET and TypeScript
+examples, 15 Python tests and five in-process notebook cells.
+
+See [the evaluation](../validation/README.md#rc28-independent-results)
+for 102 months of comparisons across 17 slices and 20 orderings, including
+the separate exploratory period. The timing and cost changes are opt-in.
+Previous open infrastructure and Boot 3 reviews remain separate.

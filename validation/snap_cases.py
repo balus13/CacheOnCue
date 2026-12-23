@@ -1,0 +1,50 @@
+"""Prepare local anonymous monthly cases from pinned SNAP interaction streams."""
+from collections import defaultdict
+from datetime import datetime, timezone
+from hashlib import sha256
+from pathlib import Path
+import gzip
+import sys
+
+sources = {
+    "ubuntu": ("sx-askubuntu", 2015, 0,
+               "54af4be03bf77030e8894e445679c4e20614f0b82d68fc8cb49431f70e07a0f6"),
+    "email": ("email-Eu-core-temporal", 2001, 978307200,
+              "f6cc93249978e59d1aba111b55ea10ec553917419a3be1210012b5db3580efa6"),
+    "math": ("sx-mathoverflow", 2015, 0,
+             "cdc635fda76dab06ab02ca242563fa333bb83d096571342ef0326d85ff0c04da"),
+}
+
+
+def prepare(dataset, archive, out):
+    name, year, offset, digest = sources[dataset]
+    if sha256(archive.read_bytes()).hexdigest() != digest:
+        raise ValueError("Unexpected SNAP archive: " + name)
+    start = year * 12 + (11 if dataset == "email" else 8)
+    events = defaultdict(dict)
+    with gzip.open(archive, "rt") as stream:
+        for line in stream:
+            key, _, timestamp = line.split()
+            date = datetime.fromtimestamp(int(timestamp) + offset, timezone.utc)
+            month = date.year * 12 + date.month - 1
+            if start - 27 <= month < start + 6:
+                history = events[key]
+                history[month] = min(date.day, history.get(month, 32))
+    observed = {m for history in events.values() for m in history}
+    if not set(range(start - 6, start + 6)) <= observed:
+        raise ValueError("Missing source months in warmup or evaluation")
+    out.mkdir(parents=True, exist_ok=True)
+    for count, begin in ((3, start - 3), (6, start)):
+        with (out / f"{dataset}-{count}").open("w") as target:
+            for m in range(begin, begin + count):
+                for history in events.values():
+                    recent = [history.get(i, 0) for i in range(m - 3, m)]
+                    if not any(recent):
+                        continue
+                    days = [history.get(i, 0) for i in range(max(m - 24, min(history)), m)]
+                    print(f"{m // 12}-{m % 12 + 1:02}", *recent, *days, history.get(m, 0), file=target)
+
+
+if __name__ == "__main__":
+    dataset, archive, out = sys.argv[1:]
+    prepare(dataset, Path(archive), Path(out))

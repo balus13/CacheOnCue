@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC28 (private development)
+
+- Evaluate frozen policies on two independent temporal activity streams.
+
 ## v3.0.0-RC27 (private development)
 
 - Veto uneconomic loads under explicit benefit and waste assumptions.

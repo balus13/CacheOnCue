@@ -10,6 +10,9 @@ fetch() {
   curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 90 --max-filesize 70000000 "$1" -o data.zip
 }
 case "$source_name" in
+  email) fetch https://snap.stanford.edu/data/email-Eu-core-temporal.txt.gz ;;
+  math) fetch https://snap.stanford.edu/data/sx-mathoverflow.txt.gz ;;
+  ubuntu) fetch https://snap.stanford.edu/data/sx-askubuntu.txt.gz ;;
   cdnow) fetch https://www.brucehardie.com/datasets/CDNOW_master.zip || fetch https://brucehardie.com/datasets/CDNOW_master.zip ;;
   retail) fetch https://archive.ics.uci.edu/static/public/352/online+retail.zip || fetch https://archive.ics.uci.edu/static/public/352/online%2Bretail.zip ;;
   retail2010) fetch https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip ;;
@@ -20,11 +23,16 @@ python3 -m venv env
 if [[ "$source_name" == retail* ]]; then
   env/bin/pip install --quiet openpyxl==3.1.5 et-xmlfile==2.0.0
 fi
-export CASES="$tmp/cases.txt"
-env/bin/python validation/prepare.py "$source_name" data.zip "$CASES"
-if [[ "${PERIODS:-6}" == 6 ]]; then
-  export PRIOR_CASES="$tmp/prior.txt"
-  PERIODS=3 env/bin/python validation/prepare.py "$source_name" data.zip "$PRIOR_CASES"
+if [[ "$source_name" =~ ^(email|math|ubuntu)$ ]]; then
+  env/bin/python validation/snap_cases.py "$source_name" data.zip "$tmp"
+  export PERIODS=6 CASES="$tmp/$source_name-6" PRIOR_CASES="$tmp/$source_name-3"
+else
+  export CASES="$tmp/cases.txt"
+  env/bin/python validation/prepare.py "$source_name" data.zip "$CASES"
+  if [[ "${PERIODS:-6}" == 6 ]]; then
+    export PRIOR_CASES="$tmp/prior.txt"
+    PERIODS=3 env/bin/python validation/prepare.py "$source_name" data.zip "$PRIOR_CASES"
+  fi
 fi
 cp validation/Replay.kt examples/consumer/src/forecast/kotlin/Forecast.kt
 bash gradlew :cacheoncue-api:publish :cacheoncue-prediction:publish :cacheoncue-cohorts:publish :cacheoncue-billing:publish

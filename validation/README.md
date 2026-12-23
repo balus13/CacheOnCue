@@ -260,3 +260,72 @@ order perturbations. Separately apply a cost veto at benefit 2 and waste 1
 (net utility = 3 * hits - loads). Audit cold starts separately against the
 last observed day on identical issued cases with exactly two months of history.
 Do not change defaults based on pooled totals alone.
+
+RC28 protocol deviation, determined from input availability before scoring:
+the intended email interval has no events. July 2002 through February 2003
+are empty in the synthetic calendar and the original replay rejected the
+interval. Do not treat the gap as individual non-returns. Report December
+2001 through May 2002 separately as exploratory, using the last six months
+before the partial June and the gap. Keep MathOverflow unchanged. Include
+a second prospective source (SNAP sx-askubuntu, September 2015 to February
+2016, same UTC preparation and rules) before drawing conclusions.
+
+## RC28 independent results
+
+The extra inputs are [MathOverflow](https://snap.stanford.edu/data/sx-mathoverflow.html),
+[Ask Ubuntu](https://snap.stanford.edu/data/sx-askubuntu.html) and the exploratory
+[European email network](https://snap.stanford.edu/data/email-Eu-core-temporal.html).
+Source credit goes to Stanford SNAP and the dataset authors listed on each page.
+These are proxies for recurring events. They contain no observed cache hits or
+production request latencies. Use only the source node and event time. No raw
+events or node identifiers are stored in this repository.
+
+| Seed 212 | Months | Loads | RC22 hits | RC24 hits | RC25 hits | RC26 hits | RC27 loads / hits |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Existing panel including MovieLens 1999 | 84 | 8140 | 6101 | 6107 | 6107 | 6107 | 8140 / 6107 |
+| MathOverflow | 6 | 419 | 328 | 328 | 328 | 328 | 419 / 328 |
+| Ask Ubuntu | 6 | 411 | 347 | 347 | 347 | 347 | 411 / 347 |
+| Exploratory email | 6 | 540 | 418 | 418 | 418 | 418 | 540 / 418 |
+
+The existing panel gained eight matches and lost two. Its net gain was six
+in all 20 orderings. Wider pooling moved 56 centers, drift moved none,
+and the sparse override moved one. None of the three timing changes moved
+a center on the external streams at seed 212. Ties here do not establish
+equivalence or generalization. For two-month cold starts, the rule issued
+210 of 4441 possible dates on the existing panel (57 hits versus 55 using
+the previous day-of-month on the same keys). On the two external forums
+it issued 24 of 1488 and both methods hit twice. No additional loads were
+scheduled for cold starts.
+
+At the prespecified 2:1 benefit-to-waste ratio the veto never fired. In an
+exploratory sensitivity check on seed 212, equal costs removed 76 loads and
+33 hits on the existing panel, improving net utility by 10 units. At 1:2 it
+removed 3277 loads and 2179 hits there (+17 units), but removed 71 loads
+and 54 hits on the external forums (-20 units). These ratios apply only to
+the veto after the original 2:1 shortlist. They do not reoptimize admission.
+Leave every new rule opt-in.
+
+### Reproduction
+
+From a clean commit with the prerequisites above, run the following in Bash.
+Each replay fits on prior closed months only. The wider timing model initially
+has no finalized forecast outcomes. The separate personal estimator uses its
+three-month calibration input. The 20 orderings are sensitivity checks on the
+same events. Aggregates are in [windows.csv](windows.csv) and
+[window-orders.csv](window-orders.csv).
+
+```bash
+set -eu
+logs=$(mktemp -d)
+for dataset in cdnow retail retail2010 movielens movielens{1999..2006} movielens2008 email math ubuntu; do
+  MONTHLY_PAIRS=yes PERIODS=6 bash validation/run.sh "$dataset" > "$logs/$dataset.out"
+done
+bash validation/journey.sh
+cp build/journey.out "$logs/journey.out"
+python3 validation/check_windows.py "$logs"
+git diff --exit-code -- validation/windows.csv validation/window-orders.csv
+```
+
+Without arguments, `python3 validation/check_windows.py` checks the stored
+tables against RC22, including cold-start coverage, cost nesting, paired
+gains and losses, and ordering totals.

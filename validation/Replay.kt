@@ -149,6 +149,13 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                 var retained = 0
                 var retainedHits = 0
                 var wins = 0
+                var equalLoads = 0
+                var equalHits = 0
+                var expensiveLoads = 0
+                var expensiveHits = 0
+                var movedPool = 0
+                var movedDrift = 0
+                var movedActivity = 0
                 var losses = 0
                 var moved = 0
                 var gained = 0
@@ -169,6 +176,17 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                         retained++
                         if (useful(segmented)) retainedHits++
                     }
+                    if (pooled != advised) movedPool++
+                    if (drift != pooled) movedDrift++
+                    if (segmented != drift) movedActivity++
+                    if (windows.retainLoad(original, segmented, rows[key].frequency, 1.0, 1.0)) {
+                        equalLoads++
+                        if (useful(segmented)) equalHits++
+                    }
+                    if (windows.retainLoad(original, segmented, rows[key].frequency, 1.0, 2.0)) {
+                        expensiveLoads++
+                        if (useful(segmented)) expensiveHits++
+                    }
                     if (useful(segmented) && !useful(advised)) wins++
                     if (!useful(segmented) && useful(advised)) losses++
                     if (useful(segmented)) activityHits++
@@ -180,6 +198,9 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     if (useful(original) && !useful(advised)) lost++
                 }
                 if (System.getenv("MONTHLY_PAIRS") == "yes") {
+                    if (seed == 212) {
+                        println("AUDIT $month $movedPool $movedDrift $movedActivity $equalLoads $equalHits $expensiveLoads $expensiveHits")
+                    }
                     println("WINDOWS $seed $month ${byHistory.size} $hits $pooledHits $driftHits $activityHits $retained $retainedHits $wins $losses")
                     println("CENTER $seed $month ${byHistory.size} ${hits - gained + lost} $hits $moved $gained $lost")
                 }
