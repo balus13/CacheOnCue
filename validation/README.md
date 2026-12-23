@@ -212,3 +212,35 @@ The delayed policy scored 5,697 versus 5,708 history hits at 7,529 loads
 on the original panel and 315 versus 311 at 576 loads on the extra periods.
 This reuses the RC16 observations. The aggregate loss of seven hits does
 not support enabling the switch. This is an offline experiment only.
+
+## RC22 timing replay
+
+Compare each selected key against its own original forecast. The first event
+must fall within three days of the center. Both windows have identical length
+after calendar clipping. Fit only on closed months available at the cutoff.
+Keep selection, budget and radius fixed.
+
+On the 13 previously examined slices (78 months, seed 212), 564 of 8,105
+windows moved. Useful preparations rose from 6,019 to 6,080 (87 gained,
+26 lost). Of 78 months, 35 improved, four regressed and 39 tied. Online Retail
+2011 and Journey were flat in aggregate. Across 20 input permutations the
+net gain was 59 to 61. These permutations measure sensitivity to ordering,
+not independent samples. The additional June to November 1999 MovieLens
+slice scored 21 versus 20 at 35 loads. It is small and shares a corpus with
+earlier evaluations. Neither production latency nor daily peak load was measured.
+
+Run `python3 validation/check_center.py` to check [monthly pairs](center.csv)
+and [ordering totals](center-orders.csv) against prior controls. To reproduce
+from source, use a clean commit and a directory outside the checkout:
+
+```bash
+set -eu
+logs=$(mktemp -d)
+for dataset in cdnow retail retail2010 movielens movielens{1999..2006} movielens2008; do
+  MONTHLY_PAIRS=yes PERIODS=6 bash validation/run.sh "$dataset" > "$logs/test22-$dataset.out"
+done
+bash validation/journey.sh
+cp build/journey.out "$logs/test22-journey.out"
+python3 validation/check_center.py "$logs"
+git diff --exit-code -- validation/center.csv validation/center-orders.csv
+```

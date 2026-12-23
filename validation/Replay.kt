@@ -129,6 +129,26 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                 check(byHistory.size == selected.size)
                 check(byHistory.all { plans[it].reason in setOf(PrefetchReason.SELECTED, PrefetchReason.BUDGET) })
                 record("by-history", byHistory)
+                var moved = 0
+                var gained = 0
+                var lost = 0
+                var hits = 0
+                for (key in byHistory) {
+                    val original = checkNotNull(rows[key].estimate.date)
+                    val advised = model.suggestedCenter(original)
+                    fun width(day: Int) = minOf(month.lengthOfMonth(), day + 3) - maxOf(1, day - 3) + 1
+                    check(width(original.dayOfMonth) == width(advised.dayOfMonth))
+                    check(YearMonth.from(advised) == month && kotlin.math.abs(original.dayOfMonth - advised.dayOfMonth) <= 3)
+                    val actual = rows[key].actual
+                    fun useful(date: LocalDate) = actual > 0 && kotlin.math.abs(date.dayOfMonth - actual) <= 3
+                    if (original != advised) moved++
+                    if (useful(advised)) hits++
+                    if (!useful(original) && useful(advised)) gained++
+                    if (useful(original) && !useful(advised)) lost++
+                }
+                if (System.getenv("MONTHLY_PAIRS") == "yes") {
+                    println("CENTER $seed $month ${byHistory.size} ${hits - gained + lost} $hits $moved $gained $lost")
+                }
                 val responsive = model.planByRecentHistory(candidates, budget, keys.associateWith { rows[it].days })
                 check(responsive.map { it.usefulProbability } == plans.map { it.usefulProbability })
                 val recentKeys = responsive.filter { it.reason == PrefetchReason.SELECTED }.map { it.key }

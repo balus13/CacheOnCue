@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC22 (private development)
+
+- Add opt-in window timing after selection and paired checks for 84 months across 20 input orderings.
+
 ## v3.0.0-RC21 (private development)
 
 - Recommend Boot 4, retain the Boot 3 compatibility starter and verify the Spring consumer boundary.

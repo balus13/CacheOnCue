@@ -46,6 +46,8 @@ private constructor(
     private val radius: Int,
     private val dayWeights: DoubleArray,
 ) {
+    private val timing = LongArray(32 * 32)
+
     companion object {
         private fun band(date: LocalDate) = if (date.dayOfMonth <= 7) 0 else 1
 
@@ -103,6 +105,7 @@ private constructor(
             val hits = LongArray(2)
             val dayReturns = LongArray(32)
             val dayHits = LongArray(32)
+            val timing = LongArray(32 * 32)
             for (row in outcomes) {
                 val period = YearMonth.from(row.forecast)
                 if (period < first || period >= month || row.knownAt > cutoff) continue
@@ -114,6 +117,7 @@ private constructor(
                 val index = band(row.forecast)
                 returns[index]++
                 dayReturns[row.forecast.dayOfMonth]++
+                timing[row.forecast.dayOfMonth * 32 + actual.dayOfMonth]++
                 val group = index * 13 + count
                 byActivity[group]++
                 if (abs(actual.dayOfMonth - row.forecast.dayOfMonth) <= radiusDays) {
@@ -143,14 +147,15 @@ private constructor(
                     (dayHits[day] + 20 * base) / ((dayReturns[day] + 20) * base)
                 }
             return ProbabilityPrefetch(
-                month,
-                conditional,
-                issued,
-                observed,
-                wastedLoadCost / (hitBenefit + wastedLoadCost),
-                radiusDays,
-                dayWeights,
-            )
+                    month,
+                    conditional,
+                    issued,
+                    observed,
+                    wastedLoadCost / (hitBenefit + wastedLoadCost),
+                    radiusDays,
+                    dayWeights,
+                )
+                .also { timing.copyInto(it.timing) }
         }
     }
 
@@ -212,6 +217,39 @@ private constructor(
         val last = recentDays(days).takeLast(6)
         if (last.size < 6 || 0 in last) return radius
         return minOf(radius, last.maxOf { abs(it - date.dayOfMonth) } + 1)
+    }
+
+    /**
+     * Optional timing advice for a previously selected key. Preserve window length and stay within
+     * the original radius. This never changes admission or recalibrates probabilities.
+     */
+    fun suggestedCenter(date: LocalDate): LocalDate {
+        require(YearMonth.from(date) == month)
+        val day = date.dayOfMonth
+        val last = month.lengthOfMonth()
+        if (radius == 0 || day - radius < 1 || day + radius > last) return date
+        val counts = LongArray(last + 1)
+        for (forecast in maxOf(1, day - 1)..minOf(31, day + 1)) {
+            for (actual in 1..last) counts[actual] += timing[forecast * 32 + actual]
+        }
+        val support = counts.sum()
+        if (support < 20) return date
+        fun hits(center: Int) = (center - radius..center + radius).sumOf { counts[it] }
+        val original = hits(day)
+        var best = day
+        var score = original
+        for (distance in 1..radius) {
+            for (candidate in listOf(day - distance, day + distance)) {
+                if (candidate - radius < 1 || candidate + radius > last) continue
+                val observed = hits(candidate)
+                if (observed > score) {
+                    best = candidate
+                    score = observed
+                }
+            }
+        }
+        val gain = score - original
+        return if (gain >= 2 && gain * 20L >= support) month.atDay(best) else date
     }
 
     private fun <K : Any> historyPlan(

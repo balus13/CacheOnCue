@@ -281,4 +281,39 @@ class ProbabilityPrefetchTest {
         assertEquals(0,model(radius=0).suggestedRadius(date,List(6) { 12 }))
         assertThrows(IllegalArgumentException::class.java) { model().suggestedRadius(date,listOf(32)) }
     }
+
+    @Test
+    fun timingUsesOnlyClosedNearbyForecastsAndPreservesClippedEdges() {
+        val rows = List(20) { row(10, 15) }
+        assertEquals(month.atDay(12), model(rows).suggestedCenter(month.atDay(10)))
+        assertEquals(month.atDay(10), model(rows.drop(1)).suggestedCenter(month.atDay(10)))
+        assertEquals(month.atDay(8), model(rows).suggestedCenter(month.atDay(8)))
+        assertEquals(month.atDay(2), model(List(20) { row(2, 7) }).suggestedCenter(month.atDay(2)))
+        assertEquals(month.atDay(28), model(List(20) { row(28, 24) }).suggestedCenter(month.atDay(28)))
+        assertEquals(month.atDay(10), model(rows, radius = 0).suggestedCenter(month.atDay(10)))
+        assertThrows(IllegalArgumentException::class.java) {
+            model(rows).suggestedCenter(month.plusMonths(1).atDay(10))
+        }
+    }
+
+    @Test
+    fun timingIgnoresLateExpiredFutureAndNullOutcomes() {
+        val day = month.atDay(10)
+        val valid = List(19) { row(10, 15) }
+        val excluded = listOf(
+            row(10, 15, 4), row(10, 15, 0), row(10, null),
+            row(10, 15).copy(knownAt = cutoff.plusSeconds(1)),
+        )
+        assertEquals(day, model(valid + excluded).suggestedCenter(day))
+        assertEquals(month.atDay(12), model(valid + row(11, 15)).suggestedCenter(day))
+    }
+
+    @Test
+    fun timingRequiresAbsoluteAndRelativeGain() {
+        val day = month.atDay(10)
+        val neutral = row(10, 10)
+        assertEquals(day, model(List(19) { neutral } + row(10, 15)).suggestedCenter(day))
+        assertEquals(day, model(List(39) { neutral } + List(2) { row(10, 15) }).suggestedCenter(day))
+        assertEquals(month.atDay(12), model(List(38) { neutral } + List(2) { row(10, 15) }).suggestedCenter(day))
+    }
 }

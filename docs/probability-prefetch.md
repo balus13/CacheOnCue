@@ -136,3 +136,22 @@ interrupted history keep the configured radius. The decision's useful
 probability still applies to the original window. Refit at the proposed
 radius before using it for admission. Multiple groups must share the
 original total budget. Neither experimental option is enabled by default.
+
+## Optional window timing in RC22
+
+After selecting keys with `planByHistory`, call
+`policy.suggestedCenter(originalForecast)` for a selected key. Keep the fitted
+radius. Use the original date for ranking, probability reporting and subsequent
+training. The return value only suggests when to schedule the window. Admission,
+capacity limits, TTL and invalidation still apply. Evaluate a separate capacity
+plan before moving work between days.
+
+The model pools first returns from the preceding three closed months whose
+forecast day differs by at most one from the requested day. Only outcomes known
+by local month start count. Days absent from the target calendar are excluded.
+At least 20 returns must qualify. The search moves by at most the fitted radius,
+keeps full windows inside the month and leaves clipped windows alone. It
+prefers the nearest maximum, then the earlier day, requiring at least two extra
+historical matches and a gain of at least 5% of qualifying returns.
+Do not interpret the original probability as calibrated for the shifted window.
+See the [paired replay](../validation/README.md) before opting in.

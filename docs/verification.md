@@ -264,3 +264,23 @@ JVM declarations matched the baseline. Kotlin and Java consumers, Go v2
 with the race detector, ASP.NET Core, NestJS, eleven TypeScript tests,
 fifteen Python tests and five in-process notebook cells passed locally.
 These checks do not replace the hosted matrix or deployment tests.
+
+## RC22
+
+JDK 17 (Asia/Tokyo) and JDK 21 (UTC) passed 255 tests each, with no skips.
+Both snapshots agree on 245 top-level JVM declarations. The comparison with
+RC21 retained all 3,556 declarations and members. The additions are
+`suggestedCenter` and a Kotlin compiler-generated accessor. Spotless and
+Detekt passed. The installed prediction engine and its Python, Go v2, .NET
+and TypeScript bridges passed, as did the Go race test.
+
+The [paired replay](../validation/README.md) covers 84 months at 20 input
+orderings. A repeat with the compatibility-preserving implementation produced
+byte-identical aggregate tables. Timing remains opt-in. No candidate selection
+or budget changed.
+
+The local history scan covers only reconstructed objects. Verify now includes
+the private development branch so a hosted checkout can scan full history
+and run Compose and TCP Jupyter. Local notebook execution covered five cells
+in process. A hosted pass, Kubernetes deployment and a validated 24-hour
+trial require separate evidence. Keep the Boot 3 review open.
