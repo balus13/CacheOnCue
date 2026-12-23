@@ -75,3 +75,38 @@ The sensitivity check flips the sign of the pooled difference within each of
 CDNOW, UCI Retail and MovieLens, keeping related windows together. It assumes
 independent, sign-symmetric family differences under the null. With three families
 the smallest possible two-sided p is 0.25. Neither result establishes superiority.
+
+### Independent household panel
+
+Run `bash validation/journey.sh` on Linux with JDK 21, Python 3.12 and curl.
+[Complete Journey](https://bradleyboehmke.github.io/completejourney/reference/transactions.html)
+originates from 84.51°. The pinned RDS contains 1,469,307 transaction lines
+across 2,469 households. Keep the original data outside the repository. Use the
+first positive-quantity, positive-sales event per household in each UTC calendar
+month of 2017. The first quarter supplies history, the second training examples,
+and July through December the six evaluation windows. Use only data available
+at each cutoff. Revenue and purchase dates are proxies for service demand.
+
+The RC6 policy and seed were fixed before evaluation. Review
+[aggregate observations](journey.txt) with `python3 validation/paired.py validation/journey.txt`.
+The output columns are loads, hits, wasted loads and total calls. The remaining
+lines show monthly paired hit differences, their sum and the two-sided sign-flip
+fraction across 64 assignments. Repeated households and related months limit
+independence. Treat these fractions as descriptive sensitivity checks.
+
+```text
+auto-2 3079 2378 701 12719
+matched-frequent 3079 2489 590 12608
+matched-logistic 3079 2594 485 12503
+cautious 3079 2378 701 12719
+matched-auto 3079 2378 701 12719
+auto-2 matched-frequent [0, -8, -20, -29, -38, -16] -111 0.0625
+auto-2 matched-logistic [18, -32, -39, -47, -64, -52] -216 0.0625
+cautious matched-auto [0, 0, 0, 0, 0, 0] 0 1.0
+```
+
+Logistic ranking led this panel, followed by frequency. At 3,079 loads the default
+and cautious policies each yielded 2,378 hits. Compared with demand alone both
+added 701 calls. This result argues against enabling either policy globally.
+Choose on historical data from the intended workload and evaluate again on
+another untouched period. Do not reuse this panel as a fresh holdout after tuning.

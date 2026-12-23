@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC7 (private development)
+
+- Validate on an independent transaction panel with monthly paired comparisons.
+
 ## v3.0.0-RC6 (private development)
 
 - Offer opt-in uncertainty discounts for sparse prefetch histories.

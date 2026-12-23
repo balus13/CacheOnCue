@@ -86,10 +86,14 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
             check(selected.size <= cap && selected.distinct().size == selected.size)
             val score = totals.getOrPut(name) { Loads() }
             score.loads += selected.size
-            score.hits += selected.count { i ->
+            val monthlyHits = selected.count { i ->
                 val row = rows[i]
                 val center = if (firstWeek) 4 else checkNotNull(row.estimate.date).dayOfMonth
                 row.actual > 0 && kotlin.math.abs(row.actual - center) <= 3
+            }
+            score.hits += monthlyHits
+            if (seed == 212 && System.getenv("MONTHLY_PAIRS") == "yes") {
+                println("PAIR $month $name ${selected.size} $monthlyHits")
             }
         }
         val recent = keys.sortedByDescending { rows[it].last }
