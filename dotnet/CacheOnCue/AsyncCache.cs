@@ -18,6 +18,7 @@ public sealed class AsyncCache<T> : IAsyncDisposable where T : notnull
 {
     private sealed record Entry(string Key, Snapshot<T> Snapshot)
     {
+        public Task<Snapshot<T>> Hit { get; } = Task.FromResult(Snapshot);
         public DateTimeOffset Attempted { get; set; } = Snapshot.VerifiedAt;
     }
 
@@ -58,35 +59,55 @@ public sealed class AsyncCache<T> : IAsyncDisposable where T : notnull
     public Task<Snapshot<T>> RefreshAsync(string key, CancellationToken cancellation = default) =>
         GetAsync(key, true, cancellation);
 
-    private async Task<Snapshot<T>> GetAsync(string key, bool force, CancellationToken cancellation)
+    private Task<Snapshot<T>> GetAsync(string key, bool force, CancellationToken cancellation)
     {
-        cancellation.ThrowIfCancellationRequested();
-        Task<Snapshot<T>> shared;
-        lock (gate)
+        // Preserve task-based error reporting even when validation fails synchronously.
+        try
         {
-            ObjectDisposedException.ThrowIf(closed, this);
-            if (!force && entries.TryGetValue(key, out var node))
+            cancellation.ThrowIfCancellationRequested();
+            Task<Snapshot<T>> shared;
+            lock (gate)
             {
-                var entry = node.Value;
-                var now = clock.GetUtcNow();
-                var age = now - entry.Snapshot.VerifiedAt;
-                if (age >= TimeSpan.Zero && age <= options.MaxAge)
+                ObjectDisposedException.ThrowIf(closed, this);
+                if (!force && entries.TryGetValue(key, out var node))
                 {
-                    lru.Remove(node);
-                    lru.AddFirst(node);
-                    var interval = options.RefreshAfter;
-                    if (interval > TimeSpan.Zero && age >= interval &&
-                        (now < entry.Attempted || now - entry.Attempted >= interval) &&
-                        !loads.ContainsKey(key) && pending.Count < options.Pending)
+                    var entry = node.Value;
+                    var now = clock.GetUtcNow();
+                    var age = now - entry.Snapshot.VerifiedAt;
+                    if (age >= TimeSpan.Zero && age <= options.MaxAge)
                     {
-                        entry.Attempted = now;
-                        _ = Start(key, true);
+                        if (lru.First != node)
+                        {
+                            lru.Remove(node);
+                            lru.AddFirst(node);
+                        }
+                        var interval = options.RefreshAfter;
+                        if (interval > TimeSpan.Zero && age >= interval &&
+                            (now < entry.Attempted || now - entry.Attempted >= interval) &&
+                            !loads.ContainsKey(key) && pending.Count < options.Pending)
+                        {
+                            entry.Attempted = now;
+                            _ = Start(key, true);
+                        }
+                        return entry.Hit;
                     }
-                    return entry.Snapshot;
                 }
+                shared = loads.TryGetValue(key, out var existing) ? existing : Start(key, false);
             }
-            shared = loads.TryGetValue(key, out var existing) ? existing : Start(key, false);
+            return WaitForLoad(shared, cancellation);
         }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            return Task.FromCanceled<Snapshot<T>>(cancellation);
+        }
+        catch (Exception error)
+        {
+            return Task.FromException<Snapshot<T>>(error);
+        }
+    }
+
+    private static async Task<Snapshot<T>> WaitForLoad(Task<Snapshot<T>> shared, CancellationToken cancellation)
+    {
         return await shared.WaitAsync(cancellation).ConfigureAwait(false);
     }
 

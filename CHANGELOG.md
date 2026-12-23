@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.23.0 (private development)
+
+- Reuse completed .NET hit tasks and skip redundant LRU moves.
+
 ## v2.22.0 (private development)
 
 - Verify single-key recovery after a loader error across six SDKs.

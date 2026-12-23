@@ -1,4 +1,4 @@
-# CacheOnCue for .NET 2.22.0
+# CacheOnCue for .NET 2.23.0
 
 Use .NET 10. The C# SDK uses the standard library, with an optional HTTP client for a trusted local Prediction Engine. Ordinary reads require no JVM or network service.
 
@@ -16,7 +16,7 @@ The script creates a private NuGet feed in a temporary directory, restores both 
 For an independent .NET 10 application, install from the local directory.
 
 ```sh
-dotnet add package CacheOnCue --version 2.22.0 --source /absolute/path/to/CacheOnCue/dotnet/bin
+dotnet add package CacheOnCue --version 2.23.0 --source /absolute/path/to/CacheOnCue/dotnet/bin
 ```
 
 ## Local snapshots
@@ -66,3 +66,10 @@ The example uses synthetic inventory, no authentication and a singleton managed 
 Construct a PredictionClient with a loopback port, private token and timeout. Pass a v1 ProtoJSON JsonElement to PlanAsync. Supply the revision as a decimal string. Schedule each returned job in its UTC window. The example at examples/engine/plan.json uses historical dates and needs the test clock.
 
 PrepareAsync checks the window and host authorization before and after one claim. Only an exact ACCEPTED job triggers RefreshAsync. False means skipped, including an obsolete claim (HTTP 409). Stop speculative work on exceptions. Do not retry a lost claim because it may already have consumed quota. Keep tokens out of logs. The engine owns forecasting and admission. The SDK is not a durable scheduler.
+
+Run `bash study/hot-dotnet.sh` with .NET 10 on Linux. A warm single-key loop
+checks the hit result, synchronous completion and source-call count. Local Release
+runs measured 72 bytes per hit before completed-task reuse and 0 after, using the
+current thread allocation counter over six batches of 500,000 reads. Each resident
+entry now retains one completed task. This trades retained memory for fewer short-lived
+allocations. The result does not cover misses, scheduler latency or full-process RSS.
