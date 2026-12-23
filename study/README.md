@@ -40,6 +40,8 @@ as in Verify and run `export CACHEONCUE_SOAK_CYCLES=720`, then
 `python3 integration/probe.py --soak && python3 integration/verify_soak.py`.
 Each mode uses 720 cycles of six ten-second windows. This yields 24 hours of
 offered traffic plus setup and recovery overhead. The default remains ten minutes.
+The isolated probe sets refresh and maximum age to 96 hours. Verify real
+background replacement separately with `python3 integration/probe.py --refresh`.
 Keep build/stack.csv on the test host. An interrupted run is incomplete.
 
 ### Retention smoke test

@@ -60,6 +60,26 @@ if mode == "disabled":
     finally:
         conn.close()
     call(entry, "DELETE", 404)
+elif mode == "refresh":
+    assert token
+    before = call(base + "/stats", auth=token)["counts"]
+    first = call("/demo/inventory")
+    assert first == {"snapshot": "synthetic-stock-1"}
+    time.sleep(3.1)
+    # A stale-while-revalidate read returns the verified snapshot first.
+    assert call("/demo/inventory") == first
+    deadline = time.monotonic() + 8
+    while True:
+        current = call("/demo/inventory")
+        if current != first:
+            break
+        if time.monotonic() >= deadline:
+            raise RuntimeError("Background refresh did not become visible")
+        time.sleep(0.05)
+    assert current == {"snapshot": "synthetic-stock-2"}
+    after = call(base + "/stats", auth=token)["counts"]
+    assert after["SOURCE_CALL"] - before["SOURCE_CALL"] == 2
+    assert after["BACKGROUND_FAILURE"] == before["BACKGROUND_FAILURE"]
 elif mode == "live":
     assert token
     call(base + "/stats", expected=401)

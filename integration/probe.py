@@ -91,7 +91,7 @@ if __name__=="__main__":
                 raise RuntimeError("Lettuce shutdown")
             print("PASS Lettuce shared connection, binary compatibility and recovery")
             sys.exit(0)
-        if stack or sys.argv[1:] == ["--spring"]:
+        if stack or sys.argv[1:] in (["--spring"], ["--refresh"]):
             env.update(PG_PORT=str(pp), PG_USER="dc", PG_PASSWORD=env["DC_PASS"],
                        REDIS_PORT=str(rp), REDIS_PASSWORD=env["DC_RPASS"],
                        PG_HOST="127.0.0.1", REDIS_HOST="127.0.0.1", DEMO_ADDRESS="127.0.0.1",
@@ -101,6 +101,9 @@ if __name__=="__main__":
                 sp.run([sys.executable, "examples/spring/check.py", mode], check=True, env=env, timeout=100)
 
             if stack:
+                # The stable-snapshot test forbids origin calls. The default 15-minute
+                # background refresh is exercised separately with an accelerated clock interval.
+                env.update(CACHEONCUE_REFRESHAFTER="96h", CACHEONCUE_MAXAGE="96h")
                 import stack_load
 
                 def process():
@@ -115,12 +118,17 @@ if __name__=="__main__":
                                check, sys.argv[1] in ("--stack-full", "--soak"), sys.argv[1] == "--soak")
                 sys.exit(0)
 
-            for enabled in ("false", "true"):
+            refresh = sys.argv[1:] == ["--refresh"]
+            if refresh:
+                env.update(CACHEONCUE_REFRESHAFTER="3s")
+            for enabled in (("true",) if refresh else ("false", "true")):
                 env.update(ADMIN_ENABLED=enabled)
                 proc = sp.Popen(["java", "-cp", "examples/spring/build/install/cacheoncue-demo/lib/*",
                                  "demo.InventoryKt"], env=env, stdout=sp.DEVNULL)
                 try:
-                    if enabled == "false":
+                    if refresh:
+                        check("refresh")
+                    elif enabled == "false":
                         check("disabled")
                     else:
                         check("live")

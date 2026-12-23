@@ -1,6 +1,6 @@
 # Security policy
 
-CacheOnCue v3.0.0-RC10 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
+CacheOnCue v3.0.0-RC11 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
 
 ## Report a suspected vulnerability
 
@@ -42,7 +42,7 @@ production roll-out. Keep downloaded advisory databases outside the source tree.
 
 Run these steps from the repository root with a populated Gradle cache.
 The init script enumerates resolved compile, runtime and test runtime artifacts
-of the fourteen JVM modules, including transitive dependencies. Run with
+of the fifteen JVM modules, including transitive dependencies. Run with
 `-p examples/spring` separately after the local Maven build to check that consumer.
 Use examples/spring/build/resolved.json as its inventory.
 
@@ -67,3 +67,21 @@ version overrides require separate review.
 
 Keep the public release blocked pending remediation or review. The scanner
 continues to fail on matching entries. No advisory is suppressed.
+
+### RC11 consumer comparison
+
+Check each consumer separately. The combined development graph includes the
+legacy starter. Resolve a single runtime with the local repository populated.
+
+```sh
+bash gradlew --offline -p examples/spring -PbootLine=4 clean installDist -I "$PWD/scripts/resolved.gradle" inventoryResolved
+python3 scripts/check_spring.py 4
+python3 scripts/offline_advisories.py /path/to/all.zip --inventory examples/spring/build/resolved.json
+```
+
+Use 3 in both commands to check the older line. The Boot 4.0.10 fixture
+resolved 75 external coordinates with zero explicit matches against the
+same snapshot used for RC10. Tomcat 11.0.27 matched GHSA-hjgg-fgrg-v37h
+before pinning 11.0.30. The Boot 3 findings remain open for users of that
+artifact. The dependency graph of a host application can differ from the
+fixture. Verify it separately before use.

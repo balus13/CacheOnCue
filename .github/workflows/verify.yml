@@ -82,8 +82,12 @@ jobs:
           ./gradlew -p examples/consumer clean run forecast adaptive schedule telemetry timing guarded replay automatic distributed budget
           ./gradlew -p examples/java clean run conformance
           python3 conformance/reference.py
-          ./gradlew -p examples/spring clean installDist
-          python3 integration/probe.py --spring
+          for line in 4 3; do
+            ./gradlew -p examples/spring -PbootLine="$line" clean installDist
+            python3 scripts/check_spring.py "$line"
+            python3 integration/probe.py --spring
+            python3 integration/probe.py --refresh
+          done
           ./gradlew :cacheoncue-observability:benchmark
           ./gradlew :cacheoncue-observability:replayPrefetch
           ./gradlew readinessReport :cacheoncue-observability:boundedStudy

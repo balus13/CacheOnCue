@@ -70,3 +70,28 @@ Spring findings. Hosted verification needs a full upstream checkout.
 [Calendar ranking](../validation/README.md) was compared with the default on
 60 paired months. The eight earlier control runs reproduced their prior outputs
 after removing the new rows and optional monthly diagnostics.
+
+## RC11
+
+Boot 4 uses a separate artifact. The Boot 3 artifact retains its original
+public declarations. Both compile the same management and configuration
+sources with adapters for the two health and JDBC packages. An initial
+Boot 4 run returned HTTP 500 on an unauthorized DELETE because Reactor
+3.4.1 lacked a context propagation hook. Pinning Reactor Core 3.8.9 restored
+the expected HTTP 401. Keep this check alongside the positive refresh and
+invalidation cases. See the [consumer comparison](../SECURITY.md).
+
+The RC9 soak stopped in interval 90, after 67,500 offered requests. The last
+interval recorded 769 mismatches or request errors and one source call.
+The original harness grouped response failures and changed values together.
+An accelerated test on the original fixture confirmed that a read after
+the refresh boundary can initiate a new snapshot. The original refresh
+interval of 15 minutes conflicts with the invariant of a constant value
+for 24 hours. The recorded counters alone cannot classify each failed read.
+
+RC11 separates the two contracts. Run `python3 integration/probe.py --refresh`
+to check the initial value, the triggering read, the next revision and the
+exact source count at a three-second interval. The [recovery test](../study/README.md)
+sets both ages to 96 hours in its child process only, retaining strict checks
+on response contents, tier and source count. Its result describes a warm
+snapshot. A full day with regular background refresh remains unverified.

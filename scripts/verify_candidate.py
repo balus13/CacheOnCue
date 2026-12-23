@@ -12,7 +12,7 @@ GROUP = "io.github.balus13.cacheoncue"
 VERSION = (ROOT / "VERSION").read_text().strip()
 PREFIX = f"CacheOnCue-{VERSION}"
 MODULES = ("api", "core", "prediction", "cohorts", "adaptive", "scheduler", "storage",
-           "cluster", "observability", "billing", "spring-boot-starter", "redis-lettuce", "java", "engine")
+           "cluster", "observability", "billing", "spring-boot-starter", "spring-boot4-starter", "redis-lettuce", "java", "engine")
 
 
 def run(cwd, *args):

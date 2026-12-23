@@ -36,8 +36,8 @@ for line in (build / "candidate.sha256").read_text().splitlines():
     if len(matches) != 1 or matches[0].parent.name != version:
         raise ValueError(name)
     add(matches[0], matches[0].relative_to(build).as_posix(), digest)
-if sum(k.startswith("repository/") for k in entries) != 56:
-    raise ValueError("Expected fourteen Maven module sets")
+if sum(k.startswith("repository/") for k in entries) != 60:
+    raise ValueError("Expected fifteen Maven module sets")
 for name in ("LICENSE", "NOTICE", "SECURITY.md", "site/index.html", "build/audit.json"):
     add(root / name, name)
 manifest = {"version": version, "private": True, "sha256": {k: v[1] for k, v in entries.items()}}

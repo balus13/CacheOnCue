@@ -8,7 +8,7 @@ configurations { analyzer }
 dependencies { analyzer 'io.gitlab.arturbosch.detekt:detekt-cli:1.23.8' }
 
 def runtime = fileTree('..') {
-    include 'framework/*/src/main/kotlin/**/*.kt', 'core/src/**/*.kt'
+    include 'framework/*/src/main/kotlin/**/*.kt', 'framework/*/src/boot3/kotlin/**/*.kt', 'core/src/**/*.kt'
 }
 spotless {
     kotlin {

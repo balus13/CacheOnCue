@@ -1,6 +1,24 @@
 # Spring Boot integration
 
-The private `cacheoncue-spring-boot-starter` targets Spring Boot 3.5.16 and Java 17 or 21. It brings in MVC, JDBC, Actuator, Kotlin reflection and the storage module. The starter binds a single cache of UTF-8 snapshots to a host-supplied SnapshotLoader and DataSource. The embedded web server is a dependency even if management is disabled. The library does not automatically enroll a service in distributed replay.
+Choose one starter per application. Both use the same package, properties, loader
+and HTTP contract. Installing both places duplicate classes on the classpath.
+The demo defaults to Boot 3 for existing integrations.
+
+| Application | Artifact in io.github.balus13.cacheoncue | Demo flag |
+| --- | --- | --- |
+| Spring Boot 3.5.16 | cacheoncue-spring-boot-starter | -PbootLine=3 |
+| Spring Boot 4.0.10 | cacheoncue-spring-boot4-starter | -PbootLine=4 |
+
+For an application already using Boot 4, replace the old dependency with
+`implementation("io.github.balus13.cacheoncue:cacheoncue-spring-boot4-starter:3.0.0-RC11")`.
+Remove Boot 3 dependency management before resolving the new graph. Verify
+the host uses the Boot 4 health contributor and JDBC auto-configuration packages.
+Check both the running application and its dependency graph if the host overrides
+Reactor, Kotlin or embedded Tomcat versions. Keep Reactor Core compatible with
+Spring MVC 7 for suspending management methods. Revert the host and starter
+together if a migration fails. No snapshot schema change is required.
+
+Each starter targets Java 17 or 21. It brings in MVC, JDBC, Actuator, Kotlin reflection and the storage module. The starter binds a single cache of UTF-8 snapshots to a host-supplied SnapshotLoader and DataSource. The embedded web server is a dependency even if management is disabled. The library does not automatically enroll a service in distributed replay.
 
 ## Run the local example
 
@@ -8,7 +26,8 @@ From the repository root, build the artifacts into the local Maven directory and
 
 ```bash
 ./gradlew publish
-./gradlew -p examples/spring clean installDist
+./gradlew -p examples/spring -PbootLine=4 clean installDist
+python3 scripts/check_spring.py 4
 cd examples/spring
 export PG_PASSWORD="$(openssl rand -hex 24)"
 export REDIS_PASSWORD="$(openssl rand -hex 24)"
