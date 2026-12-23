@@ -61,3 +61,22 @@ Kotlin 7051960 6294168 6251472 6225464 6330288 6198272 drift -8540.0
 Python 536923 542781 544320 545781 547508 548732 drift 4569.5
 TypeScript 7878043 7920483 7921027 7921187 7940387 7951363 drift 25120.0
 ```
+
+### Working set comparison
+
+Use `bash study/working-set.sh` with JDK 21, Gradle dependencies and redis-server
+on Linux. [Recorded samples](working-set.csv) rotate four readers, preload each
+key, discard 2,048 operations and time 4,096 per cell. Keys cycle in a fixed
+permutation. No source call is allowed after preload. These are single-client
+warm hits under a ten-minute TTL. Redis includes a blocking loopback TCP round
+trip and ASCII protocol parsing. It offers shared process access and is not
+an in-process replacement. The other three use local memory. No prediction
+or cache fill cost is included. The recorded run used local RC1 JVM libraries,
+Caffeine 3.2.0 and Guava 33.4.8-jre. Median per-round p50 in nanoseconds follows.
+
+| Reader | 1 key | 64 keys | 512 keys | 1,024 keys |
+|---|---:|---:|---:|---:|
+| CacheOnCue | 255.5 | 90.0 | 85.5 | 95.5 |
+| Caffeine | 105.0 | 65.0 | 75.0 | 80.0 |
+| Guava | 150.5 | 120.0 | 75.5 | 100.0 |
+| RedisTCP | 19619.5 | 25292.0 | 23580.0 | 26089.0 |

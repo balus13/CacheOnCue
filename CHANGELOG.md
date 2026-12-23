@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC5 (private development)
+
+- Benchmark warm reads across four implementations at matched working set sizes.
+
 ## v3.0.0-RC4 (private development)
 
 - Check all SDK measurement cells for behavioral and performance regressions.
