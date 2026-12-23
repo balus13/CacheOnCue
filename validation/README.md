@@ -32,3 +32,15 @@ SCORE personal uses the same eligibility and return counts as SCORE selected. BR
 Use the six personal runs plus `bash validation/run.sh movielens2005` for the additional June–November 2005 research period under the same MovieLens terms. The replay evaluates every eligible forecast, including non-returns and unselected keys. It sorts months and fits from the previous three closed evaluation months. There are no previously issued personal forecasts at the first cutoff.
 
 PREFETCH fields are policy, demand events, speculative loads, simulated first-event hits, wasted loads, demand misses and total source calls. TIES fields are shuffle seed, matched load count, automatic policy hits and matched frequency hits. Seed 212 supplies the main table. Seeds 212 through 231 check sensitivity to input order. See [assumptions and results](../docs/probability-prefetch.md).
+
+### Additional temporal check
+
+Use `PERIODS=6 bash validation/run.sh movielens2004` to evaluate June through
+November 2004. The eligibility rules, score window and seed were fixed before this
+replay. This is a separate time period from the same MovieLens 10M archive.
+It is not an independent population. The attribution and dataset terms above apply.
+
+At seed 212, automatic admission with benefit 2 recorded 392 simulated hits
+for 587 loads compared with 389 for frequency, 342 for probability and 258
+for recency. Demand alone made 5,303 calls. Automatic preparation made 5,498
+including 195 unused loads. This is a latency versus traffic tradeoff.

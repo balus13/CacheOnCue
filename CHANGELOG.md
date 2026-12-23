@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.27.0 (private development)
+
+- Extend chronological evaluation to a held-out MovieLens 2004 period.
+
 ## v2.26.0 (private development)
 
 - Add wide workloads up to 1024 concurrent readers with per-process checkpoints.
