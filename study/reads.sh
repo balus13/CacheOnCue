@@ -17,6 +17,12 @@ cd "$tmp"
 bash gradlew publish
 mkdir -p examples/java/src/main/java/profile
 cp "$root/study/$fixture.java" examples/java/src/main/java/profile/
+if [[ "$fixture" == SharedReads && -n "${STRIPES:-}" ]]; then
+    [[ "$STRIPES" =~ ^[1-9][0-9]*$ ]] || exit 2
+    sed "s/\.capacity(1024, 128)/.stripedCapacity(1024, 128, $STRIPES)/" \
+        "$root/study/SharedReads.java" >examples/java/src/main/java/profile/SharedReads.java
+    grep -q stripedCapacity examples/java/src/main/java/profile/SharedReads.java
+fi
 cat >>examples/java/build.gradle <<'GRADLE'
 
 dependencies {

@@ -19,7 +19,8 @@ enum class Tier {
 }
 
 /**
- * One cache owns one store. Operations are short, synchronous and serialized by the cache.
+ * One cache owns one store. Operations are short and synchronous. The cache serializes custom
+ * stores. Built-in striped memory can also serve independent reads under per-stripe locks.
  * Implementations must replace or remove both copies atomically and never call back into the cache.
  */
 interface CacheStorage<K : Any, V : Any> {

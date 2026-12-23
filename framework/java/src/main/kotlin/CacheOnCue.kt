@@ -25,7 +25,7 @@ object CacheOnCue {
 /** Configure on one thread. Each build creates an independent store and runtime. */
 class CacheBuilder<K : Any, V : Any> {
     private var loader: CacheDataSource<K, V>? = null
-    private var store = { MemoryStorage<K, V>() }
+    private var store: () -> CacheStorage<K, V> = { MemoryStorage<K, V>() }
     private val options = mutableMapOf<String, CacheConfig<K, V>.() -> Unit>()
 
     fun source(fetch: Function<in K, out V>) = apply {
@@ -39,6 +39,10 @@ class CacheBuilder<K : Any, V : Any> {
     }
 
     fun capacity(total: Int, hot: Int) = apply { store = { MemoryStorage(total, hot) } }
+
+    fun stripedCapacity(total: Int, hot: Int, stripes: Int) = apply {
+        store = { StripedMemoryStorage(total, hot, stripes) }
+    }
 
     fun clock(clock: Clock) = apply { options["clock"] = { this.clock = clock } }
 

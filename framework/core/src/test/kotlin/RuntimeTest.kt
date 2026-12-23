@@ -104,10 +104,16 @@ class RuntimeTest {
     }
 
     @Test
-    fun backgroundChangeReachesExistingCollectorAndCloseCompletesIt() = runTest {
+    fun backgroundChangeReachesExistingCollectorAndCloseCompletesIt() = checkBackground(false)
+
+    @Test
+    fun stripedBackgroundRefreshStillReachesObserver() = checkBackground(true)
+
+    private fun checkBackground(striped: Boolean) = runTest {
         val time = ManualClock()
         var balance = 100
         val cache = createCache {
+            if (striped) storage = StripedMemoryStorage(8, 2, 2)
             clock = time
             refreshAfter = Duration.ofMinutes(15)
             source { balance }
