@@ -1,0 +1,166 @@
+package io.github.balus13.cacheoncue.prediction
+
+import java.time.*
+import org.junit.Assert.*
+import org.junit.Test
+
+class ProbabilityPrefetchTest {
+    private val month = YearMonth.of(2024, 2)
+    private val zone = ZoneId.of("America/New_York")
+    private val cutoff = month.atDay(1).atStartOfDay(zone).toInstant()
+
+    private fun row(day: Int, actual: Int?, age: Long = 1): PrefetchOutcome {
+        val period = month.minusMonths(age)
+        return PrefetchOutcome(period.atDay(day), actual?.let(period::atDay), cutoff)
+    }
+
+    private fun model(
+        rows: List<PrefetchOutcome> = emptyList(),
+        benefit: Double = 2.0,
+        cost: Double = 1.0,
+        radius: Int = 3,
+    ) = ProbabilityPrefetch.fit(month, zone, rows, benefit, cost, radius)
+
+    private fun estimate(day: Int?, p: Double?) = PersonalEstimate(day?.let(month::atDay), p, null)
+
+    @Test
+    fun respectsBreakEvenAndSkipsMissingInputs() {
+        val result =
+            model()
+                .plan(
+                    listOf(
+                        1 to estimate(null, 1.0),
+                        2 to estimate(1, null),
+                        3 to estimate(8, 2.0 / 3.0),
+                        4 to estimate(11, 1.0),
+                    ),
+                    4,
+                )
+        assertEquals(
+            listOf(
+                PrefetchReason.NO_DATE,
+                PrefetchReason.NO_PROBABILITY,
+                PrefetchReason.LOW_VALUE,
+                PrefetchReason.SELECTED,
+            ),
+            result.map { it.reason },
+        )
+        assertTrue(result.take(3).all { it.start == null && it.endInclusive == null })
+        assertEquals(2.0 / 3.0, checkNotNull(result.last().returnThreshold), 1e-10)
+        assertEquals(
+            PrefetchReason.LOW_VALUE,
+            model(benefit = 1.0).plan(listOf(1 to estimate(5, 1.0)), 1).single().reason,
+        )
+    }
+
+    @Test
+    fun ranksByUsefulProbabilityAndPreservesOrder() {
+        val rows = List(50) { row(4, 7) } + List(50) { row(20, 10) }
+        val result =
+            model(rows)
+                .plan(
+                    listOf(
+                        "late" to estimate(20, 1.0),
+                        "early" to estimate(4, 0.7),
+                        "tie" to estimate(5, 0.7),
+                    ),
+                    1,
+                )
+        assertEquals(listOf("late", "early", "tie"), result.map { it.key })
+        assertEquals(
+            listOf(PrefetchReason.LOW_VALUE, PrefetchReason.SELECTED, PrefetchReason.BUDGET),
+            result.map { it.reason },
+        )
+        assertTrue(checkNotNull(result.first().returnThreshold) > 1.0)
+        assertEquals(
+            PrefetchReason.BUDGET,
+            model().plan(listOf(0 to estimate(5, 1.0)), 0).single().reason,
+        )
+    }
+
+    @Test
+    fun usesOnlyClosedHistoryWithoutCountingNonReturnsTwice() {
+        val excluded =
+            listOf(
+                row(4, 4, 4),
+                row(4, 4, 0),
+                row(4, 4).copy(knownAt = cutoff.plusNanos(1)),
+                row(4, null),
+            )
+        val input = listOf(1 to estimate(3, 0.9))
+        assertEquals(
+            model().plan(input, 1).single().usefulProbability,
+            model(excluded).plan(input, 1).single().usefulProbability,
+        )
+        assertTrue(
+            checkNotNull(model(listOf(row(4, 4, 3))).plan(input, 1).single().usefulProbability) >
+                0.45
+        )
+        assertThrows(IllegalArgumentException::class.java) {
+            model(listOf(row(6, 4).copy(knownAt = cutoff.minusNanos(1))))
+        }
+    }
+
+    @Test
+    fun clipsWindowsToLocalMonth() {
+        val result = model().plan(listOf(1 to estimate(1, 1.0), 2 to estimate(29, 1.0)), 2)
+        assertEquals(month.atDay(1), result.first().start)
+        assertEquals(month.atDay(4), result.first().endInclusive)
+        assertEquals(month.atDay(26), result.last().start)
+        assertEquals(month.atDay(29), result.last().endInclusive)
+    }
+
+    @Test
+    fun calibratesWithBothReturnsAndNonReturns() {
+        val rows =
+            List(40) { row(4, 4).copy(activeMonths = 12) } +
+                List(40) { row(4, null).copy(activeMonths = 3) }
+        val input = listOf("active" to estimate(4, 0.6), "other" to estimate(4, 0.9))
+        val result = model(rows).plan(input, 2, mapOf("active" to 12, "other" to 3))
+        assertEquals(52.0 / 60, checkNotNull(result[0].calibratedReturn), 1e-10)
+        assertEquals(0.3, checkNotNull(result[1].calibratedReturn), 1e-10)
+        assertEquals(PrefetchReason.SELECTED, result[0].reason)
+        assertEquals(PrefetchReason.LOW_VALUE, result[1].reason)
+        assertThrows(IllegalArgumentException::class.java) {
+            model().plan(input, 1, mapOf("active" to 13))
+        }
+        assertThrows(IllegalArgumentException::class.java) { row(1, 1).copy(activeMonths = 0) }
+    }
+
+    @Test
+    fun limitsEveryRoundAndNeverSchedulesAbstentions() {
+        val fit = model()
+        val input = (0..100).map { it to estimate(if (it % 7 == 0) null else 10, it / 100.0) }
+        for (cap in listOf(0, 1, 5, 10, 100)) {
+            val result = fit.plan(input, cap)
+            val selected = result.filter { it.reason == PrefetchReason.SELECTED }
+            assertEquals(
+                (100 downTo 67).filter { it % 7 != 0 }.take(cap).toSet(),
+                selected.map { it.key }.toSet(),
+            )
+            assertTrue(result.all { (it.start != null) == (it.reason == PrefetchReason.SELECTED) })
+        }
+    }
+
+    @Test
+    fun rejectsBadInputs() {
+        for (p in listOf(Double.NaN, Double.POSITIVE_INFINITY, -0.1, 1.1)) {
+            assertThrows(IllegalArgumentException::class.java) {
+                model().plan(listOf(1 to estimate(3, p)), 1)
+            }
+        }
+        assertThrows(IllegalArgumentException::class.java) { model(benefit = 0.0) }
+        assertThrows(IllegalArgumentException::class.java) { model(cost = Double.NaN) }
+        assertThrows(IllegalArgumentException::class.java) { model(radius = 31) }
+        assertThrows(IllegalArgumentException::class.java) {
+            model().plan(List(2) { 1 to estimate(1, 1.0) }, 2)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            model()
+                .plan(listOf(1 to estimate(1, 1.0).copy(date = month.minusMonths(1).atDay(1))), 1)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            model().plan(emptyList<Pair<Int, PersonalEstimate>>(), -1)
+        }
+    }
+}

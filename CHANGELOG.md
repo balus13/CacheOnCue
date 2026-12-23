@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.12.0 (private development)
+
+- Add optional probability-based monthly prefetch selection, automatic break-even thresholds and paired source-load evaluation.
+
 ## v2.11.0 (private development)
 
 - Add optional personal date adjustments and monthly return probability estimates with chronological evaluation.

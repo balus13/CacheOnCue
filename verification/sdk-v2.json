@@ -10,5 +10,5 @@
   "python/src/cacheoncue/planner.py": "4bb88c6aa02008759c6cd6f29d94851621a75e3f",
   "python/src/cacheoncue/__init__.py": "0c374919ce26a77522f3b03b0043c91b4ad1c0b3",
   "framework/engine/src/main/proto/prediction.proto": "f2d1eb2bb5664570d46328023161b6b7d9c3e59a",
-  "verification/jvm-api.txt": "140a9da45eb9d839d6af9e1a88917c7550b4b25b"
+  "verification/jvm-api.txt": "7d2d1a22ce0aaac1d9dbfc4b2395f24c78bb67ab"
 }
