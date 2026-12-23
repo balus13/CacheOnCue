@@ -52,6 +52,12 @@ fun main() {
     val calibrated = Scores()
     val prior = mutableListOf<LocalDate>()
     var model: MonthlyCalibration? = null
+    val adaptive = Scores()
+    val feedback = mutableListOf<MonthlyReturn>()
+    var selector: MonthlySelection? = null
+    var ranges = 0
+    var inside = 0
+    var width = 0
     var improved = 0
     var worse = 0
     fun process(line: String, training: Boolean) {
@@ -68,25 +74,48 @@ fun main() {
         val prediction = predictor.predict("anonymous", events, ForecastWindow(start, month, zone))
         val day = (prediction as? Prediction.Expected)?.date?.dayOfMonth
         check((day != null) == (0 !in history && history.max() - history.min() <= 7))
+        val center = MonthlyWindow.center(prediction, start, 3)?.dayOfMonth
+        val closed = month.plusMonths(1).atDay(1).atStartOfDay().toInstant(zone)
         if (training) {
             val observed = row.last().toInt()
-            if (day != null && observed > 0) prior.add(month.atDay(observed))
+            if (center != null && observed > 0) {
+                prior.add(month.atDay(observed))
+                feedback.add(MonthlyReturn(month.atDay(center), month.atDay(observed), closed))
+            }
             return
         }
         if (prior.isNotEmpty() && model == null) {
             model = MonthlyCalibration.fit(month, prior)
         }
         val estimate = model?.estimate(prediction, start)?.dayOfMonth
+        if (model != null && selector?.month != month) {
+            check(selector == null || month > checkNotNull(selector).month)
+            feedback.removeAll { it.actual < month.minusMonths(3).atDay(1) }
+            val fitted = MonthlySelection.fit(month, zone, checkNotNull(model), feedback)
+            selector = fitted
+            println("RULE $month ${fitted.rule} ${fitted.sampleSize} ${fitted.errorCount}")
+        }
+        val chosen = selector?.estimate(prediction, start)
         val dates = history.mapIndexedNotNull { i, d ->
             if (d == 0) null else month.minusMonths(3L - i).atDay(d)
         }
         val candidate = Cadence.predict(month.atDay(1), dates).orElse(null)?.date
         val proposed = candidate?.takeIf { YearMonth.from(it) == month }?.dayOfMonth
-        val center = MonthlyWindow.center(prediction, start, 3)?.dayOfMonth
         check((day == null) == (center == null))
         val actual = row.last().toInt()
         if (model != null) {
             check((estimate == null) == (center == null))
+            check((chosen == null) == (center == null))
+            adaptive.record(history, chosen?.date?.dayOfMonth, actual, month.lengthOfMonth())
+            if (chosen != null && center != null && actual > 0) {
+                val observed = month.atDay(actual)
+                feedback.add(MonthlyReturn(month.atDay(center), observed, closed, chosen.date))
+                chosen.range?.let { interval ->
+                    ranges++
+                    if (observed in interval) inside++
+                    width += interval.endInclusive.dayOfMonth - interval.start.dayOfMonth + 1
+                }
+            }
             calibrated.record(history, estimate, actual, month.lengthOfMonth())
             if (estimate != null && center != null && actual > 0) {
                 val change = kotlin.math.abs(estimate - actual) - kotlin.math.abs(center - actual)
@@ -119,6 +148,9 @@ fun main() {
     model?.let {
         check(calibrated.issued == centered.issued && calibrated.realized == centered.realized)
         calibrated.report("calibrated")
+        check(adaptive.issued == centered.issued && adaptive.realized == centered.realized)
+        adaptive.report("selected")
+        println("INTERVAL eligible=$ranges covered=$inside totalDays=$width")
         println("CALIBRATION n=${prior.size} median=${it.medianDay} improved=$improved worse=$worse")
     }
     check(lost == 0 && centered.near == all.near + gained)

@@ -12,3 +12,11 @@ SCORE fields after period are active, returned, three-month history complete, is
 ## Window evaluation
 
 SCORE all is the original monthly mean. SCORE window uses the same issued forecasts with a three-day radius. PAIRED counts changed centers, new hits and lost hits. SCORE cadence is a separate model with different coverage. Use PERIODS=3 for the preceding three months per dataset. See [paired results and limitations](../docs/monthly-window.md).
+
+## Rolling selection
+
+Run `bash validation/run.sh` with one dataset argument. The six-month path also prepares the preceding three targets. Use `retail2010` for the first sheet of [D. Chen, Online Retail II, UCI](https://archive.ics.uci.edu/dataset/502/online+retail+ii), June through November 2010, with the same filters as retail. The second sheet overlaps the original evaluation and is excluded.
+
+For research under the [MovieLens 10M terms](https://grouplens.org/datasets/movielens/10m/), use `movielens` or `movielens2008`. Read the archive terms first. No redistribution or commercial use without permission. Each rating counts as an event regardless of its value. Use the first rating per user per UTC month. The targets are June through November of 2007 or 2008. F. Maxwell Harper and Joseph A. Konstan, The MovieLens Datasets: History and Context, ACM TiiS 5(4), 2015, [DOI 10.1145/2827872](https://doi.org/10.1145/2827872).
+
+RULE reports the target month, selected rule, training returns and prior logged errors. SCORE calibrated and SCORE selected use identical eligible rows. INTERVAL reports the number of scored returns with ranges, the number inside those ranges and the sum of inclusive widths. See [evaluation and interpretation](../docs/monthly-selection.md).

@@ -1,6 +1,6 @@
 """Create anonymous month histories in a temporary directory, never in the repository."""
 from collections import defaultdict
-from datetime import datetime
+from datetime import datetime, timezone
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -9,8 +9,11 @@ import os
 from zipfile import ZipFile
 
 source, archive, output = sys.argv[1:]
+movie_year = 2008 if source == "movielens2008" else 2007
+if source == "movielens2008":
+    source = "movielens"
 data = Path(archive).read_bytes()
-print("INPUT", source, len(data), sha256(data).hexdigest())
+print("INPUT", sys.argv[1], len(data), sha256(data).hexdigest())
 events = defaultdict(dict)
 
 def add(key, date):
@@ -19,16 +22,35 @@ def add(key, date):
     history[month] = min(date.day, history.get(month, 32))
 
 with ZipFile(BytesIO(data)) as z:
-    assert sum(f.file_size for f in z.infolist()) < 200_000_000
-    if source == "retail":
+    limits = 300_000_000 if source == "movielens" else 200_000_000
+    if sum(f.file_size for f in z.infolist()) >= limits:
+        raise ValueError("Dataset too large")
+    pins = {
+        "retail2010": "572e36277c2390fbfde10664750731e0a86f55e33470d91919085f0408e67bfb",
+        "movielens": "813c411ccb6122564edfe752e7f80c4dcc5aa25fa94c93622f6877a7ba252862",
+    }
+    if source in pins and sha256(data).hexdigest() != pins[source]:
+        raise ValueError("Unexpected dataset digest")
+    if source in ("retail", "retail2010"):
         import openpyxl
-        start = 2011 * 12 + 5
+        start = (2011 if source == "retail" else 2010) * 12 + 5
         book = openpyxl.load_workbook(BytesIO(z.read(next(p for p in z.namelist() if p.lower().endswith(".xlsx")))),
                                       read_only=True, data_only=True)
-        for invoice, _, _, qty, date, price, customer, *_ in book.active.iter_rows(min_row=2, values_only=True):
+        sheet = book.active if source == "retail" else book["Year 2009-2010"]
+        for invoice, _, _, qty, date, price, customer, *_ in sheet.iter_rows(min_row=2, values_only=True):
             if customer and date and qty and qty > 0 and price and price > 0 and not str(invoice).upper().startswith("C"):
                 add(int(customer), date)
         book.close()
+    elif source == "movielens":
+        start = movie_year * 12 + 5
+        begin = datetime(movie_year - 1, 12, 1, tzinfo=timezone.utc).timestamp()
+        end = datetime(movie_year, 12, 1, tzinfo=timezone.utc).timestamp()
+        with z.open("ml-10M100K/ratings.dat") as stream:
+            for line in stream:
+                key, _, _, timestamp = line.split(b"::")
+                stamp = int(timestamp)
+                if begin <= stamp < end:
+                    add(key, datetime.fromtimestamp(stamp, timezone.utc))
     elif source == "cdnow":
         start = 1998 * 12
         with z.open(max(z.infolist(), key=lambda f: f.file_size)) as stream:
@@ -52,4 +74,4 @@ with open(output, "w") as out:
             past = [history.get(m, 0) for m in range(month-3, month)]
             if any(past):
                 print(f"{month//12}-{month%12+1:02d}", *past, history.get(month, 0), file=out)
-print("COHORT", source, len(events))
+print("COHORT", sys.argv[1], len(events))
