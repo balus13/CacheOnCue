@@ -154,3 +154,16 @@ an interrupted run whose marker still says started. It does not imply liveness.
 Exit 1 indicates a failure or inconsistent evidence. Exit 0 requires a complete
 snapshot accepted by the recovery validator. For the Mac launcher the checksum and
 mode must also agree. Only 720 cycles per mode count as the day trial.
+
+## RC29 latency attribution
+
+Each interval records the slowest 1% of requests by elapsed time from
+scheduled dispatch to HTTP completion, rounded up to a whole request.
+For these same requests, sum dispatch lateness, worker queue time and
+HTTP duration in nanoseconds. The analyzer reports each component as
+a share of total elapsed time for the sampled requests across intervals.
+This is neither a global percentile nor server-only time. Never add
+independently calculated p99 values. Old CSVs lack the paired evidence,
+so their attribution is null. A partial or inconsistent schema fails.
+The scheduler skips a zero-duration sleep when already behind schedule.
+No scheduled read is dropped and all original timeouts remain in force.

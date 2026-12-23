@@ -1,5 +1,6 @@
 """Read-only JSON report for RC22+ trial directories. Exit 0 verified, 2 partial, 1 invalid."""
 import csv
+import latency
 import hashlib
 import io
 import json
@@ -40,10 +41,12 @@ def analyze(root):
     for key in ("reads", "offered", "errors", "timeouts", "source"):
         require(all(int(r[key]) >= 0 for r in rows), key)
         report[key] = sum(int(r[key]) for r in rows)
+    report["slowest_percent"] = latency.summarize(rows)
     report["phases"] = {}
     for phase in ("healthy", "outage", "recovered"):
         group = [r for r in rows if r["phase"] == phase]
         report["phases"][phase] = dict(reads=sum(int(r["reads"]) for r in group),
+            slowest_percent=latency.summarize(group),
             worst_interval_p99_ms=max((float(r["scheduled_p99_ms"]) for r in group), default=None))
     marker = root / "status"
     outer = marker.read_text().strip() if marker.is_file() else ""

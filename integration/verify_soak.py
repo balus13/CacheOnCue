@@ -1,5 +1,6 @@
 """Validate a complete stack run, including every recovery."""
 import csv
+import latency
 import os
 import itertools
 import math
@@ -34,6 +35,7 @@ for index, (row, (reuse, cycle, phase, rate)) in enumerate(zip(rows, expected), 
     detailed = ("changed", "invalid_json", "http_status", "transport")
     if any(k in row for k in detailed):
         assert all(int(row[k]) == 0 for k in detailed)
+latency.summarize(rows)
 for phase in ("healthy", "outage", "recovered"):
     group = [r for r in rows if r["phase"] == phase]
     print("SOAK", phase, sum(int(r["offered"]) for r in group),

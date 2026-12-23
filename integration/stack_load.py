@@ -8,6 +8,7 @@ from math import ceil
 from pathlib import Path
 import socket
 import time
+import latency
 
 
 def request(env, path):
@@ -66,7 +67,9 @@ def measure(env, phase, rate, seconds, log, expected, origin):
         start = time.monotonic_ns()
         for i in range(rate * seconds):
             due = start + i * 10**9 // rate
-            time.sleep(max(0, due - time.monotonic_ns()) / 1e9)
+            remaining = due - time.monotonic_ns()
+            if remaining > 0:
+                time.sleep(remaining / 1e9)
             futures.append(workers.submit(fetch, due, time.monotonic_ns()))
     samples = [f.result() for f in futures]
     elapsed = (time.monotonic_ns() - start) / 1e9
@@ -87,14 +90,14 @@ def measure(env, phase, rate, seconds, log, expected, origin):
     row = [env["REVISION_REUSE"], phase, rate, len(samples), round(elapsed, 3),
            p99(0), p99(1), timeouts, errors, delta("HOT_HIT"), delta("BACKING_HIT"),
            reused, delta("SOURCE_CALL"), sockets, log.read_text().count("connection authorized:"), *breakdown,
-           p99(3), p99(4), p99(5), delta("READ")]
+           p99(3), p99(4), p99(5), delta("READ"), *latency.tail(samples)]
     target = Path("build/stack.csv")
     first = not target.exists()
     with target.open("a", newline="") as output:
         writer = csv.writer(output, lineterminator="\n")
         if first:
             writer.writerow("reuse phase rps offered seconds queue_p99_ms scheduled_p99_ms timeouts errors hot backing reused source redis_connections pg_sessions_cumulative".split() + list(categories) +
-                            ["dispatch_p99_ms", "worker_p99_ms", "http_p99_ms", "reads"])
+                            ["dispatch_p99_ms", "worker_p99_ms", "http_p99_ms", "reads", *latency.FIELDS])
         writer.writerow(row)
     print("STACK", *row, flush=True)
     if timeouts or errors or delta("SOURCE_CALL") or delta("READ") != len(samples):

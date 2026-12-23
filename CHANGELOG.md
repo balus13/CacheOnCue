@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC29 (private development)
+
+- Attribute latency on the slowest individual requests and audit scheduler lag.
+
 ## v3.0.0-RC28 (private development)
 
 - Evaluate frozen policies on two independent temporal activity streams.
