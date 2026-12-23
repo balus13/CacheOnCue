@@ -49,7 +49,12 @@ fun main() {
     var gained = 0
     var lost = 0
     val byMonth = sortedMapOf<String, Scores>()
-    File(System.getenv("CASES")).forEachLine { line ->
+    val calibrated = Scores()
+    val prior = mutableListOf<LocalDate>()
+    var model: MonthlyCalibration? = null
+    var improved = 0
+    var worse = 0
+    fun process(line: String, training: Boolean) {
         val row = line.split(' ')
         val month = YearMonth.parse(row.first())
         val start = month.atDay(1).atStartOfDay().toInstant(zone)
@@ -63,6 +68,15 @@ fun main() {
         val prediction = predictor.predict("anonymous", events, ForecastWindow(start, month, zone))
         val day = (prediction as? Prediction.Expected)?.date?.dayOfMonth
         check((day != null) == (0 !in history && history.max() - history.min() <= 7))
+        if (training) {
+            val observed = row.last().toInt()
+            if (day != null && observed > 0) prior.add(month.atDay(observed))
+            return
+        }
+        if (prior.isNotEmpty() && model == null) {
+            model = MonthlyCalibration.fit(month, prior)
+        }
+        val estimate = model?.estimate(prediction, start)?.dayOfMonth
         val dates = history.mapIndexedNotNull { i, d ->
             if (d == 0) null else month.minusMonths(3L - i).atDay(d)
         }
@@ -71,6 +85,15 @@ fun main() {
         val center = MonthlyWindow.center(prediction, start, 3)?.dayOfMonth
         check((day == null) == (center == null))
         val actual = row.last().toInt()
+        if (model != null) {
+            check((estimate == null) == (center == null))
+            calibrated.record(history, estimate, actual, month.lengthOfMonth())
+            if (estimate != null && center != null && actual > 0) {
+                val change = kotlin.math.abs(estimate - actual) - kotlin.math.abs(center - actual)
+                if (change < 0) improved++
+                if (change > 0) worse++
+            }
+        }
         if (center != day) shifted++
         if (actual > 0 && center != null && day != null) {
             val before = kotlin.math.abs(day - actual) <= 3
@@ -83,11 +106,21 @@ fun main() {
         alternative.record(history, proposed, actual, month.lengthOfMonth())
         all.record(history, day, actual, month.lengthOfMonth())
     }
+    System.getenv("PRIOR_CASES")?.let { path ->
+        File(path).forEachLine { process(it, true) }
+        check(prior.isNotEmpty())
+    }
+    File(System.getenv("CASES")).forEachLine { process(it, false) }
     check(byMonth.size == (System.getenv("PERIODS")?.toInt() ?: 6) && all.realized > 0)
     byMonth.forEach { (key, score) -> score.report(key) }
     all.report("all")
     alternative.report("cadence")
     centered.report("window")
+    model?.let {
+        check(calibrated.issued == centered.issued && calibrated.realized == centered.realized)
+        calibrated.report("calibrated")
+        println("CALIBRATION n=${prior.size} median=${it.medianDay} improved=$improved worse=$worse")
+    }
     check(lost == 0 && centered.near == all.near + gained)
     check(centered.issued == all.issued && centered.realized == all.realized)
     println("PAIRED shifted=$shifted gained=$gained lost=$lost")

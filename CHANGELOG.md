@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.9.0 (private development)
+
+- Add optional cohort calibration for first-event dates, with a chronological evaluation against 2.8.0. Existing defaults are unchanged.
+
 ## v2.8.0 (private development)
 
 - Add opt-in monthly window centering, paired validation and boundary tests. Keep the original point forecast unchanged.

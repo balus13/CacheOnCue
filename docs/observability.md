@@ -1,4 +1,4 @@
-# Observability and performance · v2.8.0
+# Observability and performance · v2.9.0
 
 See [automatic selection](automatic.md) for the decision counters and repeat-read quality panels.
 
@@ -27,7 +27,7 @@ longer interval or query increases over a whole evaluation cycle.
 
 ## Connect an application
 
-Add `io.github.balus13.cacheoncue:cacheoncue-observability:2.8.0` alongside
+Add `io.github.balus13.cacheoncue:cacheoncue-observability:2.9.0` alongside
 the runtime. The application supplies the registry and OpenTelemetry provider. A
 PrometheusMeterRegistry comes from micrometer-registry-prometheus 1.14.5.
 
