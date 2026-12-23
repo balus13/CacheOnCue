@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC20 (private development)
+
+- Combine local regression evidence and preserve explicit release blockers.
+
 ## v3.0.0-RC19 (private development)
 
 - Check public JVM members across releases and document the deployment boundaries.

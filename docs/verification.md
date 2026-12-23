@@ -213,3 +213,25 @@ suggestedRadius on ProbabilityPrefetch. This comparison does not establish
 Kotlin metadata compatibility, semantic equivalence or host compatibility.
 The SDK inventory, relative documentation links, repository study hashes
 and version checks passed. The Go module retains its v2 import path.
+
+## RC20 private candidate
+
+| Check | Local result |
+| --- | --- |
+| JVM tests | 252 passed on JDK 17 in Asia/Tokyo and 252 on JDK 21 in UTC, no errors or skips. Used separate Gradle user homes after initial lock contention. |
+| Public API | 245 top-level declarations match the baseline. All 3,554 RC12 public declarations and members were retained, with two additions. |
+| Regression and replay | Seven reference JARs, five CSVs, forecast and adaptive controls, 450 simulation observations and 78 paired months passed. |
+| SDKs | Kotlin and Java consumers, installed engine, four engine bridges, Python wheel, TypeScript package, .NET package, offline Go v2 consumer, vet and three race-enabled Go runs passed. |
+| Integration | Storage, Lettuce, cluster reassignment, PostgreSQL restart and multi-JVM admission checks passed. The synthetic scheduling check assigned four million items across seven sources and eleven zones. |
+| Tooling | Spotless and Detekt passed. The kit verifier rejected incorrect digest, inventory, content, visibility and version controls. |
+
+The RC13 continuous trial is a different build. It is not evidence of a
+completed RC20 day. A full trial needs a stable host that outlives the
+entire run and a complete validated log. A pass for a short replay or
+a simulated day cannot substitute for this.
+
+Remaining external checks include a full upstream history scan, hosted
+JDK matrix, container execution, Kubernetes scheduling and a separate TCP
+Jupyter kernel. The five cells passed in-process. The host denied network
+interface enumeration in ZeroMQ. Keep the Boot 3 findings open and use
+the [dependency review](../SECURITY.md). No release approval is implied.

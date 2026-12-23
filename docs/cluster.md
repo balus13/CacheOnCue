@@ -1,7 +1,7 @@
-# Distributed execution · v3.0.0-RC19
+# Distributed execution · v3.0.0-RC20
 
 Use the [local Maven setup](framework.md) with
-`io.github.balus13.cacheoncue:cacheoncue-cluster:3.0.0-RC19`.
+`io.github.balus13.cacheoncue:cacheoncue-cluster:3.0.0-RC20`.
 The module accepts the [scheduler](scheduler.md) Work and Executor contracts.
 For persistent snapshots add the [storage module](storage.md) separately.
 
