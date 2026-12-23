@@ -8,6 +8,6 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="CacheOnCue" Version="[2.7.0]" />
+    <PackageReference Include="CacheOnCue" Version="[2.8.0]" />
   </ItemGroup>
 </Project>

@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.8.0 (private development)
+
+- Add opt-in monthly window centering, paired validation and boundary tests. Keep the original point forecast unchanged.
+
 ## v2.7.0 (private development)
 
 - Avoid coroutine setup on fresh blocking reads in the JVM runtime. Keep the custom cache fallback and add regression coverage.

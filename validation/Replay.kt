@@ -44,6 +44,10 @@ fun main() {
     val zone = ZoneOffset.UTC
     val all = Scores()
     val alternative = Scores()
+    val centered = Scores()
+    var shifted = 0
+    var gained = 0
+    var lost = 0
     val byMonth = sortedMapOf<String, Scores>()
     File(System.getenv("CASES")).forEachLine { line ->
         val row = line.split(' ')
@@ -64,13 +68,27 @@ fun main() {
         }
         val candidate = Cadence.predict(month.atDay(1), dates).orElse(null)?.date
         val proposed = candidate?.takeIf { YearMonth.from(it) == month }?.dayOfMonth
+        val center = MonthlyWindow.center(prediction, start, 3)?.dayOfMonth
+        check((day == null) == (center == null))
         val actual = row.last().toInt()
+        if (center != day) shifted++
+        if (actual > 0 && center != null && day != null) {
+            val before = kotlin.math.abs(day - actual) <= 3
+            val after = kotlin.math.abs(center - actual) <= 3
+            if (!before && after) gained++
+            if (before && !after) lost++
+        }
+        centered.record(history, center, actual, month.lengthOfMonth())
         byMonth.getOrPut(row.first()) { Scores() }.record(history, day, actual, month.lengthOfMonth())
         alternative.record(history, proposed, actual, month.lengthOfMonth())
         all.record(history, day, actual, month.lengthOfMonth())
     }
-    check(byMonth.size == 6 && all.realized > 0)
+    check(byMonth.size == (System.getenv("PERIODS")?.toInt() ?: 6) && all.realized > 0)
     byMonth.forEach { (key, score) -> score.report(key) }
     all.report("all")
     alternative.report("cadence")
+    centered.report("window")
+    check(lost == 0 && centered.near == all.near + gained)
+    check(centered.issued == all.issued && centered.realized == all.realized)
+    println("PAIRED shifted=$shifted gained=$gained lost=$lost")
 }

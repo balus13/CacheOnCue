@@ -5,6 +5,7 @@ from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
 import sys
+import os
 from zipfile import ZipFile
 
 source, archive, output = sys.argv[1:]
@@ -41,8 +42,12 @@ with ZipFile(BytesIO(data)) as z:
         raise ValueError(source)
 
 assert len(events) > 1000
+periods = int(os.environ.get("PERIODS", "6"))
+assert periods in (3, 6)
+if periods == 3:
+    start -= 3
 with open(output, "w") as out:
-    for month in range(start, start+6):
+    for month in range(start, start+periods):
         for history in events.values():
             past = [history.get(m, 0) for m in range(month-3, month)]
             if any(past):
