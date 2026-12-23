@@ -12,6 +12,7 @@ class AdaptiveWindows(
     zone: ZoneId,
     outcomes: Iterable<PrefetchOutcome>,
 ) {
+    private val verifyScoring = AdaptiveWindows::class.java.desiredAssertionStatus()
     private val last = month.lengthOfMonth()
     private val pooled = Array(32) { LongArray(32) }
 
@@ -53,24 +54,23 @@ class AdaptiveWindows(
         val support = (1..last).sumOf { counts[it] }
         if (support < 20) return baseline
         val current = hits(counts, baseline.dayOfMonth)
-        // Keep the original comparator for clipped ranges and its generated JVM classes.
-        if (day < 7 || day > last - 6) {
-            val best =
-                (maxOf(4, day - 3)..minOf(last - 3, day + 3)).maxWith(
-                    compareBy<Int> { hits(counts, it) }.thenBy { -abs(it - day) }
-                )
-            val gain = hits(counts, best) - current
-            return if (gain >= 2 && gain * 20 >= support) month.atDay(best) else baseline
-        }
-        var best = day - 3
+        var best = maxOf(4, day - 3)
         var total = hits(counts, best)
         var peak = total
-        for (center in day - 2..day + 3) {
+        for (center in best + 1..minOf(last - 3, day + 3)) {
             total += counts[center + 3] - counts[center - 4]
             if (total > peak || (total == peak && abs(center - day) < abs(best - day))) {
                 best = center
                 peak = total
             }
+        }
+        // Cross-check every range against the previous scorer in assertion-enabled builds.
+        if (verifyScoring) {
+            val reference =
+                (maxOf(4, day - 3)..minOf(last - 3, day + 3)).maxWith(
+                    compareBy<Int> { hits(counts, it) }.thenBy { -abs(it - day) }
+                )
+            check(best == reference && peak == hits(counts, reference))
         }
         val gain = peak - current
         return if (gain >= 2 && gain * 20 >= support) month.atDay(best) else baseline
