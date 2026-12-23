@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.16.0 (private development)
+
+- Use direct tier inspection and maintain backing recency independently of diagnostic reads.
+
 ## v2.15.0 (private development)
 
 - Reuse resident entries for striped hits and maintain both LRU orders with a single key lookup.
