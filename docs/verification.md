@@ -315,3 +315,26 @@ Attribution cannot be reconstructed for the older RC28 outlier.
 RC30 checked both Spring lines, rejected mixed starter classpaths and
 exercised outage, refresh and recovery. Lettuce passed on Reactor 3.8.9.
 See the [resolved inventory review](../SECURITY.md) for the six open advisories.
+
+## RC31 readiness
+
+**Hold for private evaluation.** RC31 passed 261 tests without skips on each
+of JDK 17 and 21. Comparison with RC28 preserved 3,572 public JVM declarations
+and members. Both Spring examples ran, and the storage, cluster and Lettuce
+recovery checks passed. The validation scripts replay the existing forecasting
+policies. No prediction defaults or training data changed in RC29 through RC31.
+
+The [Apple Silicon launcher](macos.md) archives the checked-out RC31 commit.
+For a day run, use the analyzer with `--require-day`. It checks 720 cycles,
+at least 86,400 seconds elapsed, the validated CSV digest, paired measurements
+and matching installed JAR and harness hashes. It rejects a short smoke run
+or an older log without this evidence. These checks assume a trusted host.
+
+Still required before reconsidering distribution:
+
+- Record a full matching day run. Do not combine interrupted trials.
+- Complete hosted verification on both JDKs and scan the full intended Git history.
+- Exercise a live Compose deployment and a live Kubernetes cluster. Local
+  Compose validation and Helm rendering only check configuration.
+- Run the tutorial with a separate Jupyter kernel over TCP.
+- Resolve the six open Spring advisories or decide the Boot 3 distribution scope.

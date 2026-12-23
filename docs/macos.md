@@ -1,0 +1,61 @@
+# RC31 on Apple Silicon
+
+Use a regular account in a native arm64 Terminal with Git, Xcode command
+line tools and Homebrew. Check out the reviewed RC31 revision in a separate clone. The launcher
+extracts the exact RC31 commit into a new private directory under your home
+folder. It ignores local changes and never starts a GitHub runner.
+
+```bash
+brew install openjdk@21 python@3.12 postgresql@16 redis
+bash scripts/verify-macos.sh --check
+bash scripts/verify-macos.sh --smoke
+```
+
+Homebrew installation is a separate one-time step. You do not need to start
+any Homebrew services. The smoke test exercises the pinned JVM prediction
+tests, checks the stored forecast tables, builds the Boot 4 example and runs
+one cycle per reuse mode (12 intervals, 9,000 reads). Allow at least two
+minutes plus build and download time. The harness starts temporary databases
+on loopback. It does not use existing database credentials. Gradle tasks named
+publish write to the local build/repository directory.
+
+After a successful smoke test run the long trial separately:
+
+```bash
+bash scripts/verify-macos.sh --day
+```
+
+Keep the laptop plugged in with the lid open and Terminal running. Avoid
+reboots, sleep, concurrent benchmarks and heavy workloads. Caffeinate inhibits
+idle sleep during execution. The trial runs 720 cycles per reuse mode with
+8,640 measured intervals and 6,480,000 requests. Allow more than 24 hours.
+An interrupted run is incomplete. Restart in a fresh directory by running
+the same command. Never merge partial measurements.
+
+Each run prints its own path. Keep report.log, status, build/soak.status,
+build/stack.csv, build/trial.json and stack.sha256. The day passes only if status says
+`verified --day`. From that directory you can repeat the checks:
+
+```bash
+shasum -a 256 -c stack.sha256
+CACHEONCUE_SOAK_CYCLES=720 "$(brew --prefix python@3.12)/bin/python3.12" integration/verify_soak.py
+"$(brew --prefix python@3.12)/bin/python3.12" integration/analyze_trial.py . --require-day
+```
+
+Optional separate checks:
+
+- `bash scripts/verify-macos.sh --notebook` uses a fresh Python environment,
+  the installed SDK tests and the Jupyter tutorial with a separate kernel.
+- `bash scripts/verify-macos.sh --compose` requires Docker Compose v2 and
+  an active local Docker engine. Reserve port 18080. The fixture creates a
+  unique Compose project and removes its own containers and volumes on exit.
+
+Record the OS and database versions alongside results. Local measurements
+use Homebrew executables and are distinct from the Linux x64 baseline. This
+launcher does not run Kubernetes, the full multi-SDK matrix or hosted CI.
+
+Keep any RC22 run intact. Finish it before starting another load test on the
+same machine. Its log is historical evidence only. For independent comparison
+run the RC31 analyzer from a trusted RC31 checkout with the matching demo
+installed and supply the trial directory instead of a dot. Keep the installation
+for comparison. File hashes detect differences but do not attest the machine.

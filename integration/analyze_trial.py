@@ -1,6 +1,8 @@
 """Read-only JSON report for RC22+ trial directories. Exit 0 verified, 2 partial, 1 invalid."""
 import csv
 import latency
+import trial_identity
+import argparse
 import hashlib
 import io
 import json
@@ -75,8 +77,14 @@ def analyze(root):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("trial", type=Path)
+    parser.add_argument("--require-day", action="store_true", help="Require this installed candidate and a full day")
+    args = parser.parse_args()
     try:
-        data = analyze(Path(sys.argv[1]))
+        data = analyze(args.trial)
+        if args.require_day:
+            data["candidate"] = trial_identity.check_day(Path(__file__).resolve().parents[1], args.trial, data)
         print(json.dumps(data, indent=2, allow_nan=False))
     except (OSError, ValueError, KeyError, IndexError, TypeError, csv.Error) as exc:
         print(json.dumps(dict(status="invalid", reason=str(exc))))

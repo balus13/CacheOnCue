@@ -42,6 +42,7 @@ jobs:
           python3 integration/test_refresh.py
           python3 integration/test_soak.py
           python3 integration/test_latency.py
+          python3 integration/test_identity.py
           python3 integration/test_analyze.py
           python3 scripts/test_private_kit.py
           python3 scripts/test_spring_host.py

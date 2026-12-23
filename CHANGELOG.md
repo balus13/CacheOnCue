@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC31 (private development)
+
+- Consolidate candidate evidence and enforce day-trial identity.
+
 ## v3.0.0-RC30 (private development)
 
 - Review resolved dependencies and update the Boot 3 Reactor baseline.
