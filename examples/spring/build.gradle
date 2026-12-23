@@ -12,7 +12,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'io.github.balus13.cacheoncue:cacheoncue-spring-boot-starter:2.20.1'
+    implementation 'io.github.balus13.cacheoncue:cacheoncue-spring-boot-starter:2.21.0'
     runtimeOnly 'org.postgresql:postgresql:42.7.8'
 }
 

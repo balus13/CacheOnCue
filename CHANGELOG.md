@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.21.0 (private development)
+
+- Exercise all six SDKs against a deterministic extended freshness trace.
+
 ## v2.20.1 (private development)
 
 - Run the Verify matrix in a private local checkout when hosted runners are unavailable.

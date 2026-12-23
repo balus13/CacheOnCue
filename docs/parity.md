@@ -7,3 +7,22 @@ The age interval is closed at both ends. A future verification timestamp require
 Send canonical UTC job timestamps ending in Z with at most three fractional digits. A job is eligible from its due instant up to, but excluding, its deadline. Invalid plans cannot trigger dispatch. HTTP 409 on a claim now means skipped (false). JVM FAILED_PRECONDITION means no preparation. Plan submission errors retain native return and exception conventions. On transport errors, stop speculative work and never automatically replay an ambiguous claim.
 
 Use npm ci with the checked-in lockfiles and --install-links for the separate NestJS consumer. Run bash scripts/verify_typescript.sh from the checkout root.
+
+## Extended local audit
+
+Run `bash study/parity.sh` from a committed Linux checkout with the Verify tools.
+It replaces the fixture only inside a temporary archive. The seeded 2,048 operations
+include time reversal, equal timestamps, boundary ages, manual refresh and invalidation.
+Each driver compares each returned source sequence number against an independent oracle.
+The original seven-row v1 fixture still runs separately in Verify.
+
+| Contract | Evidence | Limits |
+|---|---|---|
+| Read, refresh, invalidate and freshness | Six extended trace consumers | Single local key and one-second resolution |
+| Timeout, pending limits, coalescing and close | SDK-native tests | Cancellation mechanisms and errors differ |
+| Planning and admission | Engine integration and client tests | JVM can plan in process, remote clients use HTTP |
+| Eviction and tiers | Local capacity tests and JVM storage tests | Striped, adaptive and durable stores are JVM options |
+
+A remote plan does not make local snapshots shared. Applications must isolate keys by
+authorization scope and propagate invalidations to each host. Compare observable results,
+not identical method names or failure types.

@@ -55,7 +55,7 @@ class CacheTests(IsolatedAsyncioTestCase):
         async with AsyncCache(fetch, max_age=60, refresh_after=None, clock=lambda: now) as cache:
             with trace.open() as stream:
                 cases = list(csv.DictReader(stream))
-            self.assertEqual(7, len(cases))
+            self.assertEqual(2048 if cases[0]["case"] == "extended_0" else 7, len(cases))
             for row in cases:
                 now = int(row["now"])
                 if row["operation"] == "INVALIDATE_READ":
