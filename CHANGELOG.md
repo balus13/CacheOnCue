@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.26.0 (private development)
+
+- Add wide workloads up to 1024 concurrent readers with per-process checkpoints.
+
 ## v2.25.0 (private development)
 
 - Avoid redundant TypeScript LRU promotion on repeated reads.

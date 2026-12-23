@@ -1,4 +1,4 @@
-# CacheOnCue for Python 2.25.0
+# CacheOnCue for Python 2.26.0
 
 Use Python 3.11 or later with asyncio. The base wheel uses only the standard library. It provides a bounded local cache and an optional HTTP client for the [JVM Prediction Engine](engine.md). Local reads, refresh and invalidation run without Java. Python does not implement the JVM adaptive model, gRPC transport, Redis or PostgreSQL adapters.
 
@@ -11,7 +11,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install build
 python -m build --wheel --outdir build/python python
-python -m pip install build/python/cacheoncue-2.25.0-py3-none-any.whl
+python -m pip install build/python/cacheoncue-2.26.0-py3-none-any.whl
 ```
 
 This is a private evaluation package. Use the local wheel path. The optional examples install additional dependencies.
@@ -69,7 +69,7 @@ An unavailable planner, timeout or obsolete revision yields None for plan or Fal
 ## Run the examples
 
 ```sh
-python -m pip install 'build/python/cacheoncue-2.25.0-py3-none-any.whl[examples,notebook]'
+python -m pip install 'build/python/cacheoncue-2.26.0-py3-none-any.whl[examples,notebook]'
 python -m unittest discover -s python/tests -v
 python scripts/run_notebook.py
 ./gradlew :cacheoncue-engine:verifyPython

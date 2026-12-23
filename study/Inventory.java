@@ -28,10 +28,15 @@ public class Inventory {
             return;
         }
         if ("yes".equals(System.getenv("LOAD_TEST"))) {
-            for (int n : new int[]{1,8,32,64}) {
+            boolean wide = "yes".equals(System.getenv("WIDE"));
+            int[] levels = wide ? new int[]{128,256,512,1024} : new int[]{1,8,32,64};
+            for (int n : levels) {
                 var calls = new AtomicInteger();
                 var times = new long[n*500];
-                var pool = java.util.concurrent.Executors.newFixedThreadPool(n);
+                // Wide mode requires JDK 21 at runtime. Keep the default driver compatible with Java 17.
+                var pool = wide ? (java.util.concurrent.ExecutorService)
+                        java.util.concurrent.Executors.class.getMethod("newVirtualThreadPerTaskExecutor").invoke(null)
+                        : java.util.concurrent.Executors.newFixedThreadPool(n);
                 try (var cache = CacheOnCue.<String,String>builder().source(key -> {
                         calls.incrementAndGet();
                         try { Thread.sleep(2); } catch(InterruptedException e) { throw new RuntimeException(e); }

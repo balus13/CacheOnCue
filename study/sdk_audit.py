@@ -14,11 +14,19 @@ commands = {
     "TypeScript": ["node", "study/load.mjs"],
     "CSharp": ["dotnet", "dotnet/Checks/bin/Release/net10.0/Checks.dll"],
 }
-levels = [1, 8, 32, 64]
+wide = os.getenv("WIDE") == "yes"
+levels = [128, 256, 512, 1024] if wide else [1, 8, 32, 64]
+if wide:
+    out = out / "wide"
+    out.mkdir(exist_ok=True)
+trials = int(os.getenv("TRIALS", "3"))
+if trials < 1:
+    raise ValueError("Expected a positive trial count")
 rows = []
 names = list(commands)
-for trial in range(3):
-    order = names[trial * 2:] + names[:trial * 2]
+for trial in range(trials):
+    offset = trial * 2 % len(names)
+    order = names[offset:] + names[:offset]
     for name in order:
         with open("sample.log", "w+") as log:
             pid = os.fork()
@@ -38,6 +46,8 @@ for trial in range(3):
                 raise ValueError(fields)
             rows.append((name, n, trial + 1, int(calls), int(ns), int(p50), int(p95),
                          int(p99), usage.ru_maxrss, n * 500 * 1e9 / int(ns)))
+        with (out / "progress.csv").open("a" if trial or name != order[0] else "w") as progress:
+            csv.writer(progress, lineterminator="\n").writerows(rows[-len(levels):])
         print("PASS", name, trial + 1, flush=True)
 
 with (out / "sdk-load.csv").open("w", newline="") as f:

@@ -21,7 +21,9 @@ if (Environment.GetEnvironmentVariable("SHARED_TEST") == "yes")
     Console.WriteLine("SHARED CSharp 21");
     return;
 }
-foreach (int n in new[]{1,8,32,64})
+var levels = Environment.GetEnvironmentVariable("WIDE") == "yes"
+    ? new[]{128,256,512,1024} : new[]{1,8,32,64};
+foreach (int n in levels)
 {
     int calls = 0;
     await using var cache = new AsyncCache<string>(new CacheOptions(1024,16,1024,

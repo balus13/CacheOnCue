@@ -55,5 +55,6 @@ async def measure(workers):
         assert calls == workers * 50
         print('LOAD Python', workers, calls, elapsed, *(samples[len(samples)*p//100-1] for p in (50,95,99)))
 
-for n in (1,8,32,64):
+levels = (128,256,512,1024) if os.getenv("WIDE") == "yes" else (1,8,32,64)
+for n in levels:
     asyncio.run(measure(n))

@@ -28,7 +28,8 @@ fun main() = runBlocking {
         return@runBlocking
     }
     if (System.getenv("LOAD_TEST") == "yes") {
-        for (n in listOf(1,8,32,64)) {
+        val levels = if (System.getenv("WIDE") == "yes") listOf(128,256,512,1024) else listOf(1,8,32,64)
+        for (n in levels) {
             val calls = AtomicInteger()
             val times = LongArray(500*n)
             CacheOnCue.create<String,String> {

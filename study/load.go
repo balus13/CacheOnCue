@@ -55,7 +55,11 @@ func main() {
 		fmt.Println("SHARED Go 21")
 		return
 	}
-	for _, n := range []int{1, 8, 32, 64} {
+	levels := []int{1, 8, 32, 64}
+	if os.Getenv("WIDE") == "yes" {
+		levels = []int{128, 256, 512, 1024}
+	}
+	for _, n := range levels {
 		var calls atomic.Int64
 		cfg := cacheoncue.Config{Capacity: 1024, Concurrency: 16, Pending: 1024, Timeout: 30 * time.Second, MaxAge: time.Minute}
 		c, err := cacheoncue.New(cfg, func(ctx context.Context, key string) (string, error) {

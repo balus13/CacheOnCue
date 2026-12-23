@@ -18,9 +18,7 @@ if (process.env.SHARED_TEST === 'yes') {
   }
   await cache.close()
   console.log('SHARED TypeScript 21')
-  process.exitCode = 0
-} else
-for (const n of [1,8,32,64]) {
+} else for (const n of (process.env.WIDE === 'yes' ? [128,256,512,1024] : [1,8,32,64])) {
   let calls=0
   const cache=new AsyncCache(async key=>{calls++; await delay(2); return key},
     {capacity:1024, concurrency:16, pending:1024, timeoutMs:30000, maxAgeMs:60000})

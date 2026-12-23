@@ -19,3 +19,12 @@ retried by 128 readers. Nineteen invalidations each precede another 128 reads.
 Require the expected generation for every response and exactly 21 source calls,
 including the error. Each driver has a 90-second limit. Scheduling can allow some
 readers to arrive after completion. This is a correctness check, not a latency test.
+
+### Wide concurrency
+
+Run `WIDE=yes TRIALS=3 bash study/sdk-audit.sh` on JDK 21. Results go to
+build/wide. Each SDK visits 128, 256, 512 and 1024 readers with 16 source slots.
+Each trial requires exactly 960,000 reads and 96,000 source calls per SDK.
+Java uses virtual threads for these levels. Do not combine this with the
+platform-thread baseline. The CSV checkpoint is refreshed for each invocation.
+Timing includes queueing and runtime overhead.
