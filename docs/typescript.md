@@ -1,4 +1,4 @@
-# CacheOnCue for TypeScript 2.6.0
+# CacheOnCue for TypeScript 2.7.0
 
 The private [Node.js SDK](../typescript/package.json) targets Node 22 or later. It provides ESM and declarations with no third-party runtime dependencies. The [NestJS example](../examples/nestjs/inventory.ts) is a separate application. No registry install of CacheOnCue is required.
 

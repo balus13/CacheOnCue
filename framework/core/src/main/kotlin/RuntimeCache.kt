@@ -10,6 +10,11 @@ import kotlinx.coroutines.sync.withPermit
 
 class CacheBusyException : IllegalStateException("Pending key limit reached")
 
+/** Blocking access for JVM adapters. Only a pending load requires a coroutine bridge. */
+interface BlockingReader<K : Any, V : Any> {
+    fun readBlocking(key: K): Snapshot<V>
+}
+
 internal class RuntimeCache<K : Any, V : Any>(
     private val source: CacheDataSource<K, V>,
     private val storage: CacheStorage<K, V>,
@@ -21,7 +26,7 @@ internal class RuntimeCache<K : Any, V : Any>(
     parallelism: Int,
     private val limit: Int,
     private val report: (K, Throwable) -> Unit,
-) : Cache<K, V> {
+) : Cache<K, V>, BlockingReader<K, V> {
     private val lock = Any()
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
     private val permits = Semaphore(parallelism)
@@ -55,7 +60,17 @@ internal class RuntimeCache<K : Any, V : Any>(
     override suspend fun read(key: K): Snapshot<V> {
         val context = currentCoroutineContext()
         context.ensureActive()
-        val observation = context[CacheObservation]
+        return lookup(key, context[CacheObservation]) { it.await() }
+    }
+
+    override fun readBlocking(key: K): Snapshot<V> =
+        lookup(key, null) { pending -> runBlocking { pending.await() } }
+
+    private inline fun lookup(
+        key: K,
+        observation: CacheObservation?,
+        waitFor: (Deferred<Snapshot<V>>) -> Snapshot<V>,
+    ): Snapshot<V> {
         var work: Deferred<Snapshot<V>>? = null
         val cached =
             synchronized(lock) {
@@ -83,7 +98,7 @@ internal class RuntimeCache<K : Any, V : Any>(
                 hit
             }
         observation?.lookup(cached != null)
-        if (cached == null) return checkNotNull(work).await()
+        if (cached == null) return waitFor(checkNotNull(work))
         work?.start()
         return cached
     }
