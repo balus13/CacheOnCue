@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.18.0 (private development)
+
+- Reuse striped nodes on replacement and allocate backing indexes lazily.
+
 ## v2.17.0 (private development)
 
 - Size striped memory from expected parallel readers and add 8–32 thread hit benchmarks.
