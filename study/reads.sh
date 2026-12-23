@@ -5,7 +5,8 @@ root=$PWD
 case "${1:-reads}" in
     reads) fixture=Reads ;;
     shared) fixture=SharedReads ;;
-    *) echo "Usage: bash study/reads.sh [shared [revision]]" >&2; exit 2 ;;
+    costs) fixture=StripeCosts ;;
+    *) echo "Usage: bash study/reads.sh [shared|costs [revision]]" >&2; exit 2 ;;
 esac
 out="$PWD/build/reads"
 mkdir -p "$out"
@@ -38,6 +39,11 @@ bash gradlew -p examples/java installDist
 launcher=$(find "$tmp/examples/java/build/install" -type f -path '*/bin/*' ! -name '*.bat' | head -1)
 cd "$out"
 java -version
+if [[ "$fixture" == StripeCosts ]]; then
+    "$launcher" 'profile.StripeCosts.*' -t 1 -foe true -f 2 -wi 3 -i 4 -w 400ms -r 500ms \
+        -prof gc -jvmArgs '-Xms256m -Xmx256m' -rf json -rff costs.json
+    exit 0
+fi
 container=$(docker run --rm -d -p 127.0.0.1::6379 redis:7.4.2-alpine)
 REDIS_PORT=$(docker port "$container" 6379/tcp | cut -d: -f2)
 export REDIS_PORT
