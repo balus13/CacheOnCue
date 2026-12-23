@@ -1,6 +1,20 @@
 using CacheOnCue;
 using System.Diagnostics;
 
+if (Environment.GetEnvironmentVariable("RETENTION") == "yes")
+{
+    await using var sample = new AsyncCache<byte[]>(new CacheOptions(32,16,1024,
+        TimeSpan.FromMinutes(1),TimeSpan.FromSeconds(30)), (_,_) => Task.FromResult(new byte[16384]));
+    for (int b=0;b<6;b++) {
+        for (int i=0;i<1024;i++) {
+            string key = $"{b}-{i}";
+            if ((await sample.ReadAsync(key)).Value.Length != 16384) throw new InvalidOperationException();
+            if (i%4==0) sample.Invalidate(key);
+        }
+        Console.WriteLine($"HEAP CSharp {b} {GC.GetTotalMemory(true)}");
+    }
+    return;
+}
 if (Environment.GetEnvironmentVariable("SHARED_TEST") == "yes")
 {
     int count = 0;

@@ -5,6 +5,23 @@ import io.github.balus13.cacheoncue.jdk.CacheOnCue;
 
 public class Inventory {
     public static void main(String[] args) throws Exception {
+        if ("yes".equals(System.getenv("RETENTION"))) {
+            try (var cache = CacheOnCue.<String,byte[]>builder().capacity(32,8)
+                    .source(key -> new byte[16384]).withoutBackgroundRefresh().build()) {
+                for (int b=0;b<6;b++) {
+                    for (int i=0;i<1024;i++) {
+                        String key=b+"-"+i;
+                        if (cache.get(key).length!=16384) throw new AssertionError();
+                        if (i%4==0) cache.invalidate(key);
+                    }
+                    System.gc();
+                    Thread.sleep(50);
+                    var rt = Runtime.getRuntime();
+                    System.out.println("HEAP Java "+b+" "+(rt.totalMemory()-rt.freeMemory()));
+                }
+            }
+            return;
+        }
         if ("yes".equals(System.getenv("SHARED_TEST"))) {
             var count = new AtomicInteger();
             var executor = java.util.concurrent.Executors.newFixedThreadPool(128);

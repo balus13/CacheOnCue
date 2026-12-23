@@ -4,6 +4,29 @@ from cacheoncue import AsyncCache
 
 import os
 
+async def retention():
+    import tracemalloc
+    import gc
+    async def source(key):
+        return bytearray(16384)
+    tracemalloc.start()
+    async with AsyncCache(source, capacity=32) as cache:
+        for batch in range(6):
+            for i in range(1024):
+                key = f"{batch}-{i}"
+                if len(await cache.get(key)) != 16384:
+                    raise ValueError(key)
+                if i % 4 == 0:
+                    cache.invalidate(key)
+            await asyncio.sleep(0)
+            gc.collect()
+            print("HEAP Python", batch, tracemalloc.get_traced_memory()[0])
+    tracemalloc.stop()
+
+if os.getenv("RETENTION") == "yes":
+    asyncio.run(retention())
+    raise SystemExit()
+
 async def shared():
     calls = 0
     async def source(key):

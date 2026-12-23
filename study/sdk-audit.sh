@@ -31,6 +31,7 @@ dotnet restore dotnet/Checks --source "$PWD/build/feed"
 dotnet build dotnet/Checks -c Release --no-restore
 (cd typescript && npm ci --ignore-scripts --no-fund --no-audit && npm run build)
 export LOAD_TEST=yes PYTHONPATH="$PWD/python/src"
+if [[ ${CHECK_HEAP:-} == yes ]]; then bash study/retention.sh; exit 0; fi
 if [[ ${SHARED_TEST:-} == yes ]]; then
     timeout 90s "$(cat consumer.path)" | grep -Fx 'SHARED Kotlin 21'
     timeout 90s "$(cat java.path)" | grep -Fx 'SHARED Java 21'

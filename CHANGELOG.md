@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC3 (private development)
+
+- Exercise bounded retention and repeated recovery across six clients.
+
 ## v3.0.0-RC2 (private development)
 
 - Add per-key Kotlin diagnostics and strengthen dependency and history checks.

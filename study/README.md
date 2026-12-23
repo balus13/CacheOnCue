@@ -41,3 +41,23 @@ as in Verify and run `export CACHEONCUE_SOAK_CYCLES=720`, then
 Each mode uses 720 cycles of six ten-second windows. This yields 24 hours of
 offered traffic plus setup and recovery overhead. The default remains ten minutes.
 Keep build/stack.csv on the test host. An interrupted run is incomplete.
+
+### Retention smoke test
+
+Run `CHECK_HEAP=yes bash study/sdk-audit.sh`. Each SDK loads 6,144 distinct
+16 KiB values at capacity 32, invalidates every fourth key and requests collection
+after each 1,024-key batch. The guard compares the median of batches 5 and 6
+against batches 2 and 3, allowing 8 MiB growth. It catches large retention,
+not slow leaks. Collection is advisory on the JVM. Python tracks traced
+allocations, Node includes array buffers and other drivers report managed heap.
+Compare within a runtime only. The local trial used RC1 JVM binaries with
+unchanged runtime sources. Values below are bytes after each collection.
+
+```text
+CSharp 619448 632704 624480 624480 624480 624480 drift -4112.0
+Go 841184 841824 848432 849520 851904 851168 drift 6408.0
+Java 6671088 6175952 6176576 6177384 6180152 6182144 drift 4884.0
+Kotlin 7051960 6294168 6251472 6225464 6330288 6198272 drift -8540.0
+Python 536923 542781 544320 545781 547508 548732 drift 4569.5
+TypeScript 7878043 7920483 7921027 7921187 7940387 7951363 drift 25120.0
+```

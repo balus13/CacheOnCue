@@ -1,6 +1,23 @@
 import { AsyncCache } from '../typescript/dist/index.js'
 import { setTimeout as delay } from 'node:timers/promises'
 
+if (process.env.RETENTION === 'yes') {
+  const cache = new AsyncCache(async () => new Uint8Array(16384),
+    {capacity:32, concurrency:16, pending:1024, timeoutMs:30000, maxAgeMs:60000})
+  for (let b=0; b<6; b++) {
+    for (let i=0; i<1024; i++) {
+      const k = b+'-'+i
+      if ((await cache.read(k)).value.length !== 16384) throw Error('value')
+      if (i%4===0) cache.invalidate(k)
+    }
+    await delay(0)
+    global.gc()
+    global.gc()
+    const m=process.memoryUsage()
+    console.log('HEAP TypeScript', b, m.heapUsed+m.arrayBuffers)
+  }
+  await cache.close()
+} else
 if (process.env.SHARED_TEST === 'yes') {
   let calls = 0
   const cache = new AsyncCache(async () => {

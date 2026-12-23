@@ -5,6 +5,25 @@ import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
 
 fun main() = runBlocking {
+    if (System.getenv("RETENTION") == "yes") {
+        CacheOnCue.create<String, ByteArray> {
+            storage = io.github.balus13.cacheoncue.MemoryStorage(32, 8)
+            source { ByteArray(16384) }
+        }.use { cache ->
+            repeat(6) { batch ->
+                repeat(1024) { id ->
+                    val key = "$batch-$id"
+                    check(cache.get(key).size == 16384)
+                    if (id % 4 == 0) cache.invalidate(key)
+                }
+                System.gc()
+                delay(50)
+                val rt = Runtime.getRuntime()
+                println("HEAP Kotlin $batch ${rt.totalMemory()-rt.freeMemory()}")
+            }
+        }
+        return@runBlocking
+    }
     if (System.getenv("SHARED_TEST") == "yes") {
         val count = AtomicInteger()
         CacheOnCue.create<String, Int> {

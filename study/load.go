@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"runtime"
 	"sort"
 	"strconv"
 	"sync"
@@ -14,6 +15,31 @@ import (
 )
 
 func main() {
+	if os.Getenv("RETENTION") == "yes" {
+		cfg := cacheoncue.Config{Capacity: 32, Concurrency: 16, Pending: 1024, Timeout: 30 * time.Second, MaxAge: time.Minute}
+		c, err := cacheoncue.New(cfg, func(context.Context, string) ([]byte, error) { return make([]byte, 16384), nil })
+		if err != nil {
+			panic(err)
+		}
+		defer c.Close()
+		for b := 0; b < 6; b++ {
+			for i := 0; i < 1024; i++ {
+				k := fmt.Sprintf("%d-%d", b, i)
+				s, e := c.Read(context.Background(), k)
+				if e != nil || len(s.Value) != 16384 {
+					panic("value")
+				}
+				if i%4 == 0 {
+					c.Invalidate(k)
+				}
+			}
+			runtime.GC()
+			var mem runtime.MemStats
+			runtime.ReadMemStats(&mem)
+			fmt.Println("HEAP Go", b, mem.HeapAlloc)
+		}
+		return
+	}
 	if os.Getenv("SHARED_TEST") == "yes" {
 		var calls atomic.Int64
 		cfg := cacheoncue.Config{Capacity: 1024, Concurrency: 16, Pending: 1024, Timeout: 30 * time.Second, MaxAge: time.Minute}
