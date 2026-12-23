@@ -57,4 +57,21 @@ class AdaptiveWindowsTest {
         assertNull(model.provisionalCenter(listOf(6, 10)))
         assertThrows(IllegalArgumentException::class.java) { model.provisionalCenter(listOf(32, 10)) }
     }
+
+    @Test fun costGuardIncludesNonReturnsAndAbstainsOnSmallPools() {
+        val empty = List(40) { row(null) }
+        assertTrue(fit(empty.drop(1)).retainLoad(day, day, 4, 2.0, 1.0))
+        assertFalse(fit(empty).retainLoad(day, day, 4, 2.0, 1.0))
+        val mixed = fit(empty + List(10) { row(10) })
+        assertTrue(mixed.retainLoad(day, day, 4, 4.0, 1.0))
+        assertFalse(mixed.retainLoad(day, day, 4, 1.0, 1.0))
+        assertThrows(IllegalArgumentException::class.java) { mixed.retainLoad(day,day,4,Double.NaN,1.0) }
+        assertThrows(IllegalArgumentException::class.java) { mixed.retainLoad(day,day,4,1.0,0.0) }
+    }
+
+    @Test fun edgeWindowsDoNotWrap() {
+        val first = month.atDay(1)
+        val pool = fit(List(45) { row(10).copy(forecast=month.minusMonths(1).atDay(1)) })
+        assertFalse(pool.retainLoad(first,first,4,2.0,1.0))
+    }
 }

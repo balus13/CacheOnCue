@@ -180,3 +180,10 @@ For cold starts, `provisionalCenter` accepts exactly the preceding two months
 (oldest first). It abstains on a gap, disagreement above three days or fewer
 than 20 peer returns. It does not estimate return probability. Keep provisional
 advice outside the load plan unless an independent admission rule approves it.
+
+RC27 adds `retainLoad(original, center, activeMonths, hitBenefit, wastedLoadCost)`.
+This is a veto on already selected keys only. Count non-returns and out-of-window
+events as wasted preparations. Keep the incumbent with fewer than 40 examples.
+Otherwise veto only if the Wilson upper bound (z=1.645) is below the break-even
+probability. The bound is a heuristic because pooled observations can be dependent.
+No released slot is refilled. Disable this rule if business costs are unknown.

@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC27 (private development)
+
+- Veto uneconomic loads under explicit benefit and waste assumptions.
+
 ## v3.0.0-RC26 (private development)
 
 - Separate sparse activity and offer provisional dates for two consistent months.

@@ -146,6 +146,10 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                 var pooledHits = 0
                 var driftHits = 0
                 var activityHits = 0
+                var retained = 0
+                var retainedHits = 0
+                var wins = 0
+                var losses = 0
                 var moved = 0
                 var gained = 0
                 var lost = 0
@@ -161,6 +165,12 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     val pooled = windows.pooledCenter(original, advised)
                     val drift = windows.driftCenter(original, advised)
                     val segmented = windows.activityCenter(original, advised, rows[key].frequency)
+                    if (windows.retainLoad(original, segmented, rows[key].frequency, 2.0, 1.0)) {
+                        retained++
+                        if (useful(segmented)) retainedHits++
+                    }
+                    if (useful(segmented) && !useful(advised)) wins++
+                    if (!useful(segmented) && useful(advised)) losses++
                     if (useful(segmented)) activityHits++
                     if (useful(drift)) driftHits++
                     if (useful(pooled)) pooledHits++
@@ -170,7 +180,7 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     if (useful(original) && !useful(advised)) lost++
                 }
                 if (System.getenv("MONTHLY_PAIRS") == "yes") {
-                    println("WINDOWS $seed $month ${byHistory.size} $hits $pooledHits $driftHits $activityHits")
+                    println("WINDOWS $seed $month ${byHistory.size} $hits $pooledHits $driftHits $activityHits $retained $retainedHits $wins $losses")
                     println("CENTER $seed $month ${byHistory.size} ${hits - gained + lost} $hits $moved $gained $lost")
                 }
                 val responsive = model.planByRecentHistory(candidates, budget, keys.associateWith { rows[it].days })

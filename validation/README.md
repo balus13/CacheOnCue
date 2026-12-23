@@ -244,3 +244,19 @@ cp build/journey.out "$logs/test22-journey.out"
 python3 validation/check_center.py "$logs"
 git diff --exit-code -- validation/center.csv validation/center-orders.csv
 ```
+
+## RC27 evaluation protocol
+
+Freeze the center policies and the cost rule before evaluating the independent
+SNAP email-Eu-core-temporal and sx-mathoverflow sources. Use outgoing activity
+per source node, first day per month. Anchor relative email seconds to
+2001-01-01 UTC (synthetic calendar). Interpret MathOverflow timestamps in UTC.
+Evaluate September through February ending in 2003 and 2016 respectively,
+with three preceding calibration months. Do not tune to these results.
+
+Compare RC22 suggested timing, wider pooling, drift and sparse overrides on the
+same history-selected keys at radius three. Use seed 212 and the same 19
+order perturbations. Separately apply a cost veto at benefit 2 and waste 1
+(net utility = 3 * hits - loads). Audit cold starts separately against the
+last observed day on identical issued cases with exactly two months of history.
+Do not change defaults based on pooled totals alone.

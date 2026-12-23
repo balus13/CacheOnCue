@@ -99,4 +99,33 @@ class AdaptiveWindows(
         if ((1..last).sumOf { counts[it] } < 20) return null
         return choose(anchor.dayOfMonth, anchor, counts)
     }
+
+    /** A veto only: do not apply to rejected candidates or backfill the released budget. */
+    fun retainLoad(
+        original: LocalDate,
+        center: LocalDate,
+        activeMonths: Int,
+        hitBenefit: Double,
+        wastedLoadCost: Double,
+    ): Boolean {
+        val day = validate(original, center)
+        require(activeMonths in 1..12)
+        require(hitBenefit > 0 && wastedLoadCost > 0 && (hitBenefit + wastedLoadCost).isFinite())
+        val counts = if (activeMonths <= 5) sparse[day] else pooled[day]
+        val n = counts.sum()
+        if (n < 40) return true
+        val useful =
+            (maxOf(1, center.dayOfMonth - 3)..minOf(last, center.dayOfMonth + 3)).sumOf {
+                counts[it]
+            }
+        val rate = useful.toDouble() / n
+        // Only veto when even the one-sided Wilson upper bound is below break-even.
+        val z = 1.645
+        val square = z * z
+        val upper =
+            (rate +
+                square / (2 * n) +
+                z * kotlin.math.sqrt((rate * (1 - rate) + square / (4 * n)) / n)) / (1 + square / n)
+        return upper >= wastedLoadCost / (hitBenefit + wastedLoadCost)
+    }
 }
