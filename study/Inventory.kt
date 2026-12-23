@@ -53,7 +53,7 @@ fun main() = runBlocking {
                 }
                 val elapsed = System.nanoTime()-start
                 times.sort()
-                check(calls.get() == n*50)
+                check(calls.get() == n*50) { "workers=$n expected=${n*50} actual=${calls.get()} elapsedNs=$elapsed" }
                 println("LOAD Kotlin $n $calls $elapsed ${times[n*250-1]} ${times[n*475-1]} ${times[n*495-1]}")
             }
         }

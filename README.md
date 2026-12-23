@@ -6,6 +6,8 @@ An account screen may open at the same point in each billing cycle. CacheOnCue u
 
 **[v2.29.0](RELEASE.md) · Private build** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
 
+[Private verification results and open checks](docs/verification.md)
+
 [Run a local example in any of the six SDKs](docs/quickstart.md) · [Test the opt-in JVM predictor](docs/quickstart.md#opt-in-jvm-forecast)
 
 [JVM tier and read costs](study/direct-tier.md) · [Concurrent JVM reads with striped storage](study/striped-reads.md) · [Single-key optimization](study/shared-reads.md)
