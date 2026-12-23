@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC35 (private development)
+
+- Gate recent-history selection using completed paired observations.
+
 ## v3.0.0-RC34 (private development)
 
 - Use rolling sums for adaptive timing and avoid repeated calendar allocation.
