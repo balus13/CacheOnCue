@@ -8,3 +8,7 @@ Run bash validation/run.sh retail and bash validation/run.sh cdnow in a full che
 Use the first qualifying purchase day in each month. Each target includes customer-months with activity in the preceding three months. The original MonthlyPredictor sees only those prior dates. No target values, fitting or hyperparameter selection enter prediction. The forecast is issued at midnight UTC on day one, treating source calendar dates as nominal UTC. Incomplete history or a spread over seven days causes abstention. Previous month and day-one baselines use exactly the same issued-and-returned subset.
 
 SCORE fields after period are active, returned, three-month history complete, issued, issued with return, exact, within three days, total absolute error, previous-day baseline error sum, previous-day hits within three days, and day-one error sum. Date error is conditional on a return. Report coverage and useful forecasts per issued attempt alongside error. Repeated customer-months are correlated. These purchases are external proxies and cannot establish telecom visit accuracy or production hit rates.
+
+## Window evaluation
+
+SCORE all is the original monthly mean. SCORE window uses the same issued forecasts with a three-day radius. PAIRED counts changed centers, new hits and lost hits. SCORE cadence is a separate model with different coverage. Use PERIODS=3 for the preceding three months per dataset. See [paired results and limitations](../docs/monthly-window.md).

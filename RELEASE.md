@@ -1,4 +1,4 @@
-# CacheOnCue v2.7.0
+# CacheOnCue v2.8.0
 
 Read the [2.0 migration checklist](docs/v2.md) before upgrading. The Go module import changes to `github.com/balus13/CacheOnCue/go/v2`. Registry publication is disabled in these workflows.
 
@@ -6,12 +6,12 @@ Private build for Kotlin, Java, Python, Go, TypeScript and C#. The [.NET 10 SDK]
 
 | Application | Dependency | Entry point |
 | --- | --- | --- |
-| Kotlin | `io.github.balus13.cacheoncue:cacheoncue-core:2.7.0` | `io.github.balus13.cacheoncue.CacheOnCue.create` |
-| Java | `io.github.balus13.cacheoncue:cacheoncue-java:2.7.0` | `io.github.balus13.cacheoncue.jdk.CacheOnCue.builder` |
-| Python | Local cacheoncue 2.7.0 wheel | `cacheoncue.AsyncCache`, `cacheoncue.PredictionClient` |
+| Kotlin | `io.github.balus13.cacheoncue:cacheoncue-core:2.8.0` | `io.github.balus13.cacheoncue.CacheOnCue.create` |
+| Java | `io.github.balus13.cacheoncue:cacheoncue-java:2.8.0` | `io.github.balus13.cacheoncue.jdk.CacheOnCue.builder` |
+| Python | Local cacheoncue 2.8.0 wheel | `cacheoncue.AsyncCache`, `cacheoncue.PredictionClient` |
 | Go | Local module in `go/` | `cacheoncue.New`, `cacheoncue.NewClient` |
 | TypeScript | Local ESM package in `typescript/` | `AsyncCache`, `PredictionClient` |
-| C# | Local NuGet package `CacheOnCue` 2.7.0 | `AsyncCache<T>`, `PredictionClient` |
+| C# | Local NuGet package `CacheOnCue` 2.8.0 | `AsyncCache<T>`, `PredictionClient` |
 
 Build JVM modules with a full JDK 17 or 21. The Gradle publish task writes only to build/repository inside this checkout.
 
@@ -80,13 +80,13 @@ From a clean Git checkout of the reviewed revision, run the following commands w
 
 ```bash
 python3 scripts/package_source.py
-(cd build && sha256sum -c CacheOnCue-2.7.0-source.zip.sha256)
+(cd build && sha256sum -c CacheOnCue-2.8.0-source.zip.sha256)
 ```
 
 The digest identifies this specific ZIP. GitHub's automatic source downloads use different archive metadata. To compare them, compare the extracted files.
 
 ## Private kit
 
-The JDK 21 verification job runs scripts/stage_private.py after source reconstruction and a fresh inventory. Look for PRIVATE_KIT in the job log. To retain a local copy, run the same workflow steps in a private checkout. The file build/CacheOnCue-2.7.0-private.zip contains a relative Maven repository, wheel, NuGet and npm packages, source ZIP including Go and documentation, offline audit inventory, site preview and manifest.json. Check the whole-file digest against your own trusted build log. The manifest is unsigned. No binary is uploaded or retained by the workflow.
+The JDK 21 verification job runs scripts/stage_private.py after source reconstruction and a fresh inventory. Look for PRIVATE_KIT in the job log. To retain a local copy, run the same workflow steps in a private checkout. The file build/CacheOnCue-2.8.0-private.zip contains a relative Maven repository, wheel, NuGet and npm packages, source ZIP including Go and documentation, offline audit inventory, site preview and manifest.json. Check the whole-file digest against your own trusted build log. The manifest is unsigned. No binary is uploaded or retained by the workflow.
 
 Use the [quickstart](docs/quickstart.md) after extracting the source ZIP. Open site/index.html locally. Before any future external release, review [privacy and audit limits](SECURITY.md), package ownership, credentials, provenance and signing separately. The public privacy check is intentionally independent of private verification.
