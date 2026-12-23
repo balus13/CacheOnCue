@@ -77,9 +77,21 @@ class JavaCache<K : Any, V : Any> internal constructor(private val cache: Cache<
     AutoCloseable {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    fun get(key: K) = runBlocking { cache.get(key) }
+    @Suppress("UNCHECKED_CAST") private val blocking = cache as? BlockingReader<K, V>
 
-    fun read(key: K) = runBlocking { cache.read(key) }
+    fun get(key: K): V {
+        if (blocking == null || Thread.currentThread().isInterrupted) {
+            return runBlocking { cache.get(key) }
+        }
+        return blocking.readBlocking(key).value
+    }
+
+    fun read(key: K): Snapshot<V> {
+        if (blocking == null || Thread.currentThread().isInterrupted) {
+            return runBlocking { cache.read(key) }
+        }
+        return blocking.readBlocking(key)
+    }
 
     fun refresh(key: K) = runBlocking { cache.refresh(key) }
 
