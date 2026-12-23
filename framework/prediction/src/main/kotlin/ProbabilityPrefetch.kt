@@ -57,6 +57,32 @@ private constructor(
             hitBenefit: Double,
             wastedLoadCost: Double,
             radiusDays: Int = 3,
+        ): ProbabilityPrefetch =
+            train(month, zone, outcomes, hitBenefit, wastedLoadCost, radiusDays, false)
+
+        /**
+         * Discount conditional coverage by one smoothed standard error. This is a conservative
+         * ranking heuristic. It provides no calibrated confidence bound.
+         */
+        @JvmStatic
+        fun fitCautious(
+            month: YearMonth,
+            zone: ZoneId,
+            outcomes: Iterable<PrefetchOutcome>,
+            hitBenefit: Double,
+            wastedLoadCost: Double,
+            radiusDays: Int = 3,
+        ): ProbabilityPrefetch =
+            train(month, zone, outcomes, hitBenefit, wastedLoadCost, radiusDays, true)
+
+        private fun train(
+            month: YearMonth,
+            zone: ZoneId,
+            outcomes: Iterable<PrefetchOutcome>,
+            hitBenefit: Double,
+            wastedLoadCost: Double,
+            radiusDays: Int,
+            cautious: Boolean,
         ): ProbabilityPrefetch {
             require(radiusDays in 0..30)
             require(
@@ -96,8 +122,15 @@ private constructor(
                 DoubleArray(26) { group ->
                     val index = group / 13
                     val base = (hits[index] + 20 * pooled) / (returns[index] + 20)
-                    if (group % 13 == 0) base
-                    else (within[group] + 20 * base) / (byActivity[group] + 20)
+                    val broad = group % 13 == 0
+                    val estimate =
+                        if (broad) base else (within[group] + 20 * base) / (byActivity[group] + 20)
+                    if (!cautious) estimate
+                    else {
+                        val samples = if (broad) returns[index] else byActivity[group]
+                        val error = kotlin.math.sqrt(estimate * (1 - estimate) / (samples + 21.0))
+                        (estimate - error).coerceAtLeast(estimate * 0.01)
+                    }
                 }
             return ProbabilityPrefetch(
                 month,

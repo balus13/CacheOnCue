@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC6 (private development)
+
+- Offer opt-in uncertainty discounts for sparse prefetch histories.
+
 ## v3.0.0-RC5 (private development)
 
 - Benchmark warm reads across four implementations at matched working set sizes.

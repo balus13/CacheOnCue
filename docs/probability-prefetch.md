@@ -45,3 +45,24 @@ Without the cap, the automatic policy saved 523 calls versus prefetching every e
 The first six evaluations informed the activity adjustment. At equal load count the adjusted policy had 1,460 hits versus 1,437 for frequency. On the reserved MovieLens 2005 period it had 399 versus 401 at 646 loads. This earlier period can share users and history with later years. The small aggregate advantage over frequency does not establish superiority on new workloads.
 
 Across 20 seeded input orderings, the pooled matched advantage over frequency ranged from 8 to 22 hits. These permutations check tie sensitivity on the same observations and are not independent samples.
+
+## Optional cautious admission
+
+Call `ProbabilityPrefetch.fitCautious` with the same inputs as `fit` to prefer
+fewer wasted preparations. The original entry point and its scores stay unchanged.
+The new estimator reduces smoothed conditional coverage p by
+`sqrt(p * (1 - p) / (n + 21))`, floored at one percent of p. The local return
+count n excludes later observations. The discount shrinks as evidence accumulates.
+This heuristic changes the decision score. Do not interpret it as a probability
+interval. Existing budgets, expiration rules and revision checks still apply.
+
+At seed 212 in the eight historical windows, the default issued 3,536 loads for
+2,251 hits. The cautious mode issued 2,753 for 1,771 hits. That saved 303 unused
+loads while sacrificing 480 hits. At the same monthly budgets the default had
+1,770 hits. Keep the default when the value of avoiding synchronous reads dominates.
+
+For the independent 84.51° Complete Journey check, freeze the existing settings:
+seed 212, benefit 2, waste cost 1, three-day radius and half of the eligible keys
+as monthly capacity. Score July through December 2017 using preceding months only.
+Compare both total calls and first-event hits against frequency at matched load,
+logistic ranking, default and cautious admission. No tuning on these outcomes.

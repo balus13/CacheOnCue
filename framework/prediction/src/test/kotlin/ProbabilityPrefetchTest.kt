@@ -163,4 +163,20 @@ class ProbabilityPrefetchTest {
             model().plan(emptyList<Pair<Int, PersonalEstimate>>(), -1)
         }
     }
+
+    @Test
+    fun cautiousModeDiscountsSparseEvidenceAndIgnoresFutureOutcomes() {
+        val candidates = listOf("sku" to estimate(3, 0.8))
+        fun cautious(rows: List<PrefetchOutcome>) =
+            ProbabilityPrefetch.fitCautious(month, zone, rows, 2.0, 1.0).plan(candidates, 1).single()
+
+        val original = model().plan(candidates, 1).single()
+        val sparse = cautious(emptyList())
+        assertEquals(PrefetchReason.SELECTED, original.reason)
+        assertEquals(PrefetchReason.LOW_VALUE, sparse.reason)
+        assertTrue(checkNotNull(sparse.usefulProbability) < checkNotNull(original.usefulProbability))
+        val late = List(100) { row(3, 3).copy(knownAt = cutoff.plusSeconds(1)) }
+        assertEquals(sparse.usefulProbability, cautious(late).usefulProbability)
+        assertEquals(PrefetchReason.SELECTED, cautious(List(100) { row(3, 3) }).reason)
+    }
 }

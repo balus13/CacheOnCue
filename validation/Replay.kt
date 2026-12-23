@@ -115,6 +115,13 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
             })
             if (benefit == 2) {
                 if (seed == 212) {
+                    val cautious = ProbabilityPrefetch.fitCautious(month, ZoneOffset.UTC, past, 2.0, 1.0)
+                    val safeKeys = cautious.plan(candidates, budget, activity)
+                        .filter { it.reason == PrefetchReason.SELECTED }.map { it.key }
+                    check(safeKeys.size <= selected.size)
+                    record("cautious", safeKeys)
+                    record("matched-auto", model.plan(candidates, safeKeys.size, activity)
+                        .filter { it.reason == PrefetchReason.SELECTED }.map { it.key })
                     val ranked = keys.sortedByDescending { ranker.score(rows[it]) }
                     record("matched-logistic", ranked.take(selected.size))
                 }
