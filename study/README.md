@@ -1,5 +1,7 @@
 # Load and JVM comparison
 
+See the [six-SDK audit](sdk-audit.md) for concurrent reads, invalidation, latency and memory.
+
 Run bash study/run.sh from a full checkout with JDK 21, npm, Node 22+, Go 1.22+, Python 3.11+, .NET 10 and GNU time. The script builds disposable copies of 1.5.1 and HEAD. It reuses the seven-row trace and four single-key scenarios from the SDK audit. Each JVM process discards two warmup batches per mode and measures seven more. The four runs use ABBA order.
 
 LOAD rows give language, readers, source calls, elapsed nanoseconds and nearest-rank p50, p95 and p99 nanoseconds. Each reader owns one key, performs 500 sequential reads and invalidates before every tenth read starting at zero. Sources simulate 2 ms of service with native timers, capped at 16 loads. Results include runtime-specific scheduling costs. Java uses blocking threads. RSS is peak process memory in KiB across all four levels including the runtime. The harness checks all returned values and exact source-call counts. Use the three repetitions to identify variance. This is a closed-loop synthetic workload.

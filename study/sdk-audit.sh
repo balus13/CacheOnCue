@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+root=$PWD
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p build
+git archive HEAD | tar -x -C "$tmp"
+cd "$tmp"
+export TZ=UTC DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+cp study/Inventory.kt examples/consumer/src/main/kotlin/
+cp study/Inventory.java examples/java/src/main/java/
+sed -i '/println("TRACE Kotlin/a\        if (System.getenv("TRACE_ONLY") == "yes") return@runBlocking' examples/consumer/src/main/kotlin/Inventory.kt
+sed -i '/println("TRACE Java/a\            if ("yes".equals(System.getenv("TRACE_ONLY"))) return;' examples/java/src/main/java/Inventory.java
+bash gradlew publish
+for app in consumer java; do
+    bash gradlew -p examples/$app installDist
+    find "$tmp/examples/$app/build/install" -path '*/bin/*' -type f ! -name '*.bat' | head -1 > "$app.path"
+done
+export TRACE="$PWD/conformance/cache.csv"
+for app in consumer java; do
+    TRACE_ONLY=yes LOAD_TEST=no "$(cat "$app.path")" | grep -E '^TRACE (Kotlin|Java) 5$'
+done
+mkdir -p build/feed go/cmd/load
+cp study/load.go go/cmd/load/main.go
+(cd go && go build -o ../build/load ./cmd/load)
+dotnet restore dotnet/CacheOnCue --source "$PWD/build/feed"
+dotnet pack dotnet/CacheOnCue --no-restore -c Release -o "$PWD/build/feed"
+cp study/Program.cs dotnet/Checks/
+dotnet restore dotnet/Checks --source "$PWD/build/feed"
+dotnet build dotnet/Checks -c Release --no-restore
+(cd typescript && npm ci --ignore-scripts --no-fund --no-audit && npm run build)
+export LOAD_TEST=yes PYTHONPATH="$PWD/python/src"
+python3 study/sdk_audit.py "$root/build"

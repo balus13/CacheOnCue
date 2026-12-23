@@ -1,11 +1,11 @@
-# CacheOnCue v2.19.0 · Runtime design
+# CacheOnCue v2.20.0 · Runtime design
 
 Status — private build. Kotlin 2.1.21, JVM 17 bytecode. The [verification guide](candidates.md) defines the API baseline and evaluation limits. The project has no public Maven release.
 
 The [Python SDK](python.md) owns a separate local cache. Python workers can share the same planning and admission authority over HTTP.
 
 See the [blocking read measurements](../study/fast-read.md) for the JVM fast path and its limits.
-See [shared reads](../study/shared-reads.md) for concurrent readers, allocation and the 2.19.0 trade-offs.
+See [shared reads](../study/shared-reads.md) for concurrent readers, allocation and the 2.20.0 trade-offs.
 
 ## Module boundary
 
@@ -39,12 +39,12 @@ destination is the local directory `build/repository`. For an independent Gradle
 point a Maven repository at that directory and include the following dependency.
 
 ```kotlin
-implementation("io.github.balus13.cacheoncue:cacheoncue-core:2.19.0")
+implementation("io.github.balus13.cacheoncue:cacheoncue-core:2.20.0")
 ```
 
-For Java, use `io.github.balus13.cacheoncue:cacheoncue-java:2.19.0` and import `io.github.balus13.cacheoncue.jdk.CacheOnCue`. The [Java build](../examples/java/build.gradle) uses the application plugin and no Kotlin compiler.
+For Java, use `io.github.balus13.cacheoncue:cacheoncue-java:2.20.0` and import `io.github.balus13.cacheoncue.jdk.CacheOnCue`. The [Java build](../examples/java/build.gradle) uses the application plugin and no Kotlin compiler.
 
-Add `io.github.balus13.cacheoncue:cacheoncue-billing:2.19.0` for the monthly
+Add `io.github.balus13.cacheoncue:cacheoncue-billing:2.20.0` for the monthly
 payment strategy. The [inventory app](../examples/consumer/build.gradle) restricts the
 CacheOnCue group to the local repository so a missing artifact fails the build.
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.20.0 (private development)
+
+- Audit all six SDKs on a reproducible concurrent read and invalidation workload.
+
 ## v2.19.0 (private development)
 
 - Add opt-in adaptive eviction driven by bounded key-only history.
