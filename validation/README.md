@@ -26,3 +26,9 @@ RULE reports the target month, selected rule, training returns and prior logged 
 Use the six-month runs above and `bash validation/run.sh movielens2006` for the additional research period. The MovieLens terms and attribution above apply to all three years. The 2006 targets use June through November 2006. Retain up to 24 preceding months per active key in temporary files. Each line contains the target month, the original three history days, the available contiguous personal history in chronological order, then the observed first day or zero. Older five-field inputs still support the original comparisons. No account identifiers are written to the replay files.
 
 SCORE personal uses the same eligibility and return counts as SCORE selected. BRIER compares weighted cohort frequency and personal probability across all active rows. It also prints expected return count, changed dates, annual matches and detected timing shifts. See [model details and evaluation](../docs/personal-forecast.md).
+
+## Prefetch admission
+
+Use the six personal runs plus `bash validation/run.sh movielens2005` for the additional June–November 2005 research period under the same MovieLens terms. The replay evaluates every eligible forecast, including non-returns and unselected keys. It sorts months and fits from the previous three closed evaluation months. There are no previously issued personal forecasts at the first cutoff.
+
+PREFETCH fields are policy, demand events, speculative loads, simulated first-event hits, wasted loads, demand misses and total source calls. TIES fields are shuffle seed, matched load count, automatic policy hits and matched frequency hits. Seed 212 supplies the main table. Seeds 212 through 231 check sensitivity to input order. See [assumptions and results](../docs/probability-prefetch.md).

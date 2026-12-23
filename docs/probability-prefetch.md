@@ -1,0 +1,47 @@
+# Probability-based monthly prefetch
+
+Use this optional JVM shortlist at the start of the month. It does not execute loads or change the default predictor, engine, admission or SDK protocols.
+
+```kotlin
+val policy = ProbabilityPrefetch.fit(
+    month, zone, finalizedOutcomes, hitBenefit = 2.0, wastedLoadCost = 1.0
+)
+val decisions = policy.plan(candidates, budget = 500, activeMonths = counts)
+val shortlist = decisions.filter { it.reason == PrefetchReason.SELECTED }
+```
+
+Provide one list of unique key and [PersonalEstimate](personal-forecast.md) pairs for one source, calendar and month. The optional map counts months with an event among the last 12 closed months for each key. Capture this count at issue time. Do not mix partial history with confirmed inactivity. Record PrefetchOutcome for every dated forecast including rejected keys. Use the first local event or null for a confirmed non-return and the instant at which the completed month became known. The caller owns deduplication and corrections. A missing date or probability cannot create a job.
+
+A selected decision supplies inclusive calendar bounds clipped to the month. Schedule at the start of the first day and expire by the start of the day after the last, using the local zone. Shorten or skip windows that violate freshness rules. Apply existing source, hour, authorization and duplicate checks before dispatch. The budget applies once to the supplied round. Repeated calls do not reserve shared capacity.
+
+## Selection
+
+Use the preceding three completed months known at local midnight. For the same activity count, smooth the observed return rate toward the personal probability with weight 20. Without a count use the original probability. Among returns, estimate the share within the configured radius of the forecast. Smooth the pooled share with one hit and one miss, split by first week versus later days, then by activity count. Each split uses 20 observations of its parent rate. With no history the conditional window probability is 0.5.
+
+Multiply calibrated return probability by conditional coverage. A hit is worth the supplied benefit relative to a demand miss. A wasted prefetch incurs the supplied extra cost. Both values must be positive and in the same units. Shortlist only when useful probability exceeds cost divided by the sum of cost and benefit. The decision exposes that break-even value divided by conditional coverage as the threshold for calibrated return probability. A threshold above one rejects all such candidates. Rank by useful probability, then active months, then input order. Keep at most the source budget.
+
+## Chronological simulation
+
+[Reproduction and data sources](../validation/README.md). Use the first event per active key-month, a cold start each month and a three-day radius. A hit requires the event to fall within the selected window. Assume one successful source call per prefetch and one per demand miss. No other reads, evictions, invalidations or refreshes are modeled. This measures first-event coverage, not a production cache hit rate. The 38,470 demand events include keys with no date forecast. There were 6,066 eligible forecasts.
+
+The illustrative budget is half the eligible keys per source-month rounded down. The main policy values a hit at twice the cost of a wasted load. The matched alternatives use exactly the same number of loads per month. Recency ranks by latest first-event day last month. Frequency ranks by active months in the last year. The probability baseline ranks by unadjusted monthly return probability. All use identical forecast windows except first-week warming, which uses days 1–7.
+
+| Strategy | Loads | Hits | Wasted | Source calls | First-event coverage |
+|---|---:|---:|---:|---:|---:|
+| Demand only | 0 | 0 | 0 | 38470 | 0% |
+| Every eligible forecast | 6066 | 3034 | 3032 | 41502 | 7.89% |
+| First-week warming by recency | 3022 | 1385 | 1637 | 40107 | 3.60% |
+| Frequency at full budget | 3022 | 1866 | 1156 | 39626 | 4.85% |
+| Matched recency | 2949 | 1179 | 1770 | 40240 | 3.06% |
+| Matched frequency | 2949 | 1838 | 1111 | 39581 | 4.78% |
+| Matched return probability | 2949 | 1546 | 1403 | 39873 | 4.02% |
+| Automatic, benefit 1 | 2119 | 1368 | 751 | 39221 | 3.56% |
+| Automatic, benefit 2 | 2949 | 1859 | 1090 | 39560 | 4.83% |
+| Automatic, benefit 4 | 3019 | 1885 | 1134 | 39604 | 4.90% |
+| Automatic, benefit 2 without cap | 5385 | 2876 | 2509 | 40979 | 7.48% |
+
+Without the cap, the automatic policy saved 523 calls versus prefetching every eligible forecast and lost 158 hits. With the cap it saved 1,942 calls but lost 1,175 hits. Compared with demand only the capped policy added 1,090 calls and avoided 1,859 synchronous misses. Use measured latency and load costs before adopting a policy.
+
+The first six evaluations informed the activity adjustment. At equal load count the adjusted policy had 1,460 hits versus 1,437 for frequency. On the reserved MovieLens 2005 period it had 399 versus 401 at 646 loads. This earlier period can share users and history with later years. The small aggregate advantage over frequency does not establish superiority on new workloads.
+
+Across 20 seeded input orderings, the pooled matched advantage over frequency ranged from 8 to 22 hits. These permutations check tie sensitivity on the same observations and are not independent samples.

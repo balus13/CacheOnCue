@@ -13,7 +13,7 @@ case "$source_name" in
   cdnow) fetch https://www.brucehardie.com/datasets/CDNOW_master.zip || fetch https://brucehardie.com/datasets/CDNOW_master.zip ;;
   retail) fetch https://archive.ics.uci.edu/static/public/352/online+retail.zip || fetch https://archive.ics.uci.edu/static/public/352/online%2Bretail.zip ;;
   retail2010) fetch https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip ;;
-  movielens|movielens2006|movielens2008) fetch https://files.grouplens.org/datasets/movielens/ml-10m.zip ;;
+  movielens|movielens2005|movielens2006|movielens2008) fetch https://files.grouplens.org/datasets/movielens/ml-10m.zip ;;
   *) exit 2 ;;
 esac
 python3 -m venv env

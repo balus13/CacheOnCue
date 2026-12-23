@@ -1,0 +1,172 @@
+package io.github.balus13.cacheoncue.prediction
+
+import java.time.*
+import kotlin.math.abs
+
+/** A finalized forecast, whether selected or not. A null first event means no return. */
+data class PrefetchOutcome(
+    val forecast: LocalDate,
+    val firstEvent: LocalDate?,
+    val knownAt: Instant,
+    val activeMonths: Int? = null,
+) {
+    init {
+        require(activeMonths == null || activeMonths in 1..12)
+        require(firstEvent == null || YearMonth.from(firstEvent) == YearMonth.from(forecast))
+    }
+}
+
+enum class PrefetchReason {
+    NO_DATE,
+    NO_PROBABILITY,
+    LOW_VALUE,
+    BUDGET,
+    SELECTED,
+}
+
+class PrefetchDecision<K : Any>
+internal constructor(
+    val key: K,
+    val reason: PrefetchReason,
+    val usefulProbability: Double?,
+    val calibratedReturn: Double?,
+    val returnThreshold: Double?,
+    val start: LocalDate?,
+    val endInclusive: LocalDate?,
+)
+
+/** One month, source and local calendar. Admission to this shortlist never authorizes a load. */
+class ProbabilityPrefetch
+private constructor(
+    private val month: YearMonth,
+    private val conditional: DoubleArray,
+    private val issued: LongArray,
+    private val observed: LongArray,
+    private val breakEven: Double,
+    private val radius: Int,
+) {
+    companion object {
+        private fun band(date: LocalDate) = if (date.dayOfMonth <= 7) 0 else 1
+
+        /** Values are incremental relative to a demand-only read. Use the same unit for both. */
+        @JvmStatic
+        fun fit(
+            month: YearMonth,
+            zone: ZoneId,
+            outcomes: Iterable<PrefetchOutcome>,
+            hitBenefit: Double,
+            wastedLoadCost: Double,
+            radiusDays: Int = 3,
+        ): ProbabilityPrefetch {
+            require(radiusDays in 0..30)
+            require(
+                hitBenefit.isFinite() &&
+                    hitBenefit > 0 &&
+                    wastedLoadCost.isFinite() &&
+                    wastedLoadCost > 0
+            )
+            require((hitBenefit + wastedLoadCost).isFinite())
+            val cutoff = month.atDay(1).atStartOfDay(zone).toInstant()
+            val first = month.minusMonths(3)
+            val issued = LongArray(13)
+            val observed = LongArray(13)
+            val byActivity = LongArray(26)
+            val within = LongArray(26)
+            val returns = LongArray(2)
+            val hits = LongArray(2)
+            for (row in outcomes) {
+                val period = YearMonth.from(row.forecast)
+                if (period < first || period >= month || row.knownAt > cutoff) continue
+                require(row.knownAt >= period.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant())
+                val count = row.activeMonths ?: 0
+                issued[count]++
+                val actual = row.firstEvent ?: continue
+                observed[count]++
+                val index = band(row.forecast)
+                returns[index]++
+                val group = index * 13 + count
+                byActivity[group]++
+                if (abs(actual.dayOfMonth - row.forecast.dayOfMonth) <= radiusDays) {
+                    hits[index]++
+                    within[group]++
+                }
+            }
+            val pooled = (hits.sum() + 1.0) / (returns.sum() + 2.0)
+            val conditional =
+                DoubleArray(26) { group ->
+                    val index = group / 13
+                    val base = (hits[index] + 20 * pooled) / (returns[index] + 20)
+                    if (group % 13 == 0) base
+                    else (within[group] + 20 * base) / (byActivity[group] + 20)
+                }
+            return ProbabilityPrefetch(
+                month,
+                conditional,
+                issued,
+                observed,
+                wastedLoadCost / (hitBenefit + wastedLoadCost),
+                radiusDays,
+            )
+        }
+    }
+
+    /**
+     * One joint round. Highest useful probability first, ties favor more active keys then input
+     * order.
+     */
+    @JvmOverloads
+    fun <K : Any> plan(
+        candidates: List<Pair<K, PersonalEstimate>>,
+        budget: Int,
+        activeMonths: Map<K, Int> = emptyMap(),
+    ): List<PrefetchDecision<K>> {
+        require(budget >= 0)
+        val seen = HashSet<K>()
+        val activity = IntArray(candidates.size)
+        val thresholds = DoubleArray(candidates.size)
+        val calibratedRates = DoubleArray(candidates.size)
+        val scores = DoubleArray(candidates.size)
+        val reasons = Array(candidates.size) { PrefetchReason.NO_DATE }
+        val ranked = mutableListOf<Int>()
+        candidates.forEachIndexed { i, (key, estimate) ->
+            require(seen.add(key)) { "Duplicate prefetch key" }
+            val probability = estimate.probability
+            require(probability == null || probability in 0.0..1.0)
+            val date = estimate.date ?: return@forEachIndexed
+            require(YearMonth.from(date) == month)
+            val count = activeMonths[key]
+            require(count == null || count in 1..12)
+            activity[i] = count ?: 0
+            val coverage = conditional[band(date) * 13 + activity[i]]
+            thresholds[i] = breakEven / coverage
+            if (probability == null) {
+                reasons[i] = PrefetchReason.NO_PROBABILITY
+                return@forEachIndexed
+            }
+            val calibrated =
+                if (count == null) probability
+                else (observed[count] + 20 * probability) / (issued[count] + 20)
+            calibratedRates[i] = calibrated
+            scores[i] = calibrated * coverage
+            reasons[i] = PrefetchReason.LOW_VALUE
+            if (scores[i] > breakEven) ranked.add(i)
+        }
+        ranked.sortWith(compareByDescending<Int> { scores[it] }.thenByDescending { activity[it] })
+        ranked.forEachIndexed { rank, index ->
+            reasons[index] = if (rank < budget) PrefetchReason.SELECTED else PrefetchReason.BUDGET
+        }
+        return candidates.mapIndexed { i, (key, estimate) ->
+            val date = estimate.date
+            val selected = date?.takeIf { reasons[i] == PrefetchReason.SELECTED }
+            PrefetchDecision(
+                key,
+                reasons[i],
+                if (date == null || estimate.probability == null) null else scores[i],
+                if (date == null || estimate.probability == null) null else calibratedRates[i],
+                date?.let { thresholds[i] },
+                selected?.let { month.atDay(maxOf(1, it.dayOfMonth - radius)) },
+                selected?.let { month.atDay(minOf(month.lengthOfMonth(), it.dayOfMonth + radius)) },
+            )
+        }
+    }
+}

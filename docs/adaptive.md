@@ -1,4 +1,4 @@
-# Adaptive planning · v2.11.0
+# Adaptive planning · v2.12.0
 
 This optional module chooses a calendar estimator, applies a bounded day correction
 and ranks prefetch windows under per-source call budgets. It requires no model service.
@@ -8,7 +8,7 @@ A planned hot hit gives no assurance of freshness, authorization or actual avail
 ## Connect one planning cycle
 
 Use the local Maven repository described in the [runtime guide](framework.md).
-Add `io.github.balus13.cacheoncue:cacheoncue-adaptive:2.11.0`. For payment
+Add `io.github.balus13.cacheoncue:cacheoncue-adaptive:2.12.0`. For payment
 histories add the billing artifact at the same version. See the [independent consumer](../examples/consumer/src/adaptive/kotlin/Adaptive.kt)
 and the [monthly replay](../framework/adaptive/src/test/kotlin/AdaptiveReplay.kt).
 
