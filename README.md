@@ -4,7 +4,7 @@ Predictive snapshot caching for Kotlin, Java, Python, Go, TypeScript and C#.
 
 An account screen may open at the same point in each billing cycle. CacheOnCue uses payment history to propose a visit date, schedules preparation within source limits and checks snapshot freshness before display. A durable copy can survive hot-cache eviction.
 
-**[v3.0.0-RC31](RELEASE.md) · Private build** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+**[v3.0.0-RC32](RELEASE.md) · Private build** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
 
 [Technical white paper](docs/white-paper.md) · [Private deployment guide](deploy/README.md)
 

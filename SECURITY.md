@@ -1,6 +1,6 @@
 # Security policy
 
-CacheOnCue v3.0.0-RC31 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
+CacheOnCue v3.0.0-RC32 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
 
 Spring Boot 4 is the default for new integrations. The separate Boot 3 starter
 remains available for experimental compatibility testing on existing hosts.
@@ -183,3 +183,11 @@ python3 scripts/offline_advisories.py /path/to/npm.zip --npm --sha256 07eee1466d
 
 Use new digests only after reviewing a refreshed inventory. No waiver
 or external publication is authorized.
+
+### RC32 scope
+
+The demo check scans every installed CacheOnCue JAR, including core and
+storage, for the six sets of review markers. This detects direct references
+in compiled classes. It cannot rule out reflective calls, framework defaults,
+external configuration or other host code. Keep the Boot 3 findings open
+even when the marker check passes. Review the host's resolved graph separately.

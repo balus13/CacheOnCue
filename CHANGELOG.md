@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC32 (private development)
+
+- Verify source freshness, history scope and Spring review coverage.
+
 ## v3.0.0-RC31 (private development)
 
 - Consolidate candidate evidence and enforce day-trial identity.

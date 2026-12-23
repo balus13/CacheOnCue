@@ -21,6 +21,16 @@ def add(path, target, digest=None):
     entries[target] = (path, actual)
 
 
+# A version label alone cannot distinguish changes within the same RC.
+from tempfile import TemporaryDirectory
+import package_source
+
+with TemporaryDirectory() as folder:
+    package_source.main(Path(folder))
+    name = f"CacheOnCue-{version}-source.zip"
+    if (Path(folder) / name).read_bytes() != (build / name).read_bytes():
+        raise SystemExit("Source ZIP is stale. Repeat the clean candidate build.")
+
 for line in (build / "private-packages.sha256").read_text().splitlines():
     digest, name = line.split("  ", 1)
     add(root / name, "packages/" + Path(name).name, digest)

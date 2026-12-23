@@ -13,7 +13,7 @@ def git(*args):
     return subprocess.check_output(["git", *args], cwd=ROOT)
 
 
-def main():
+def main(output=None):
     if git("diff", "--name-only"):
         raise SystemExit("Unstaged changes detected. Review the source tree before packaging.")
     version = git("show", ":VERSION").decode().strip()
@@ -64,7 +64,7 @@ def main():
         if name not in files:
             raise SystemExit(f"Missing {name}")
     prefix = f"CacheOnCue-{version}"
-    target = ROOT / "build" / f"{prefix}-source.zip"
+    target = (output or ROOT / "build") / f"{prefix}-source.zip"
     target.parent.mkdir(exist_ok=True)
     with ZipFile(target, "w") as archive:
         for name, (mode, data) in sorted(files.items()):

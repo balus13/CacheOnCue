@@ -340,3 +340,21 @@ Still required before reconsidering distribution:
 - Resolve the six open Spring advisories before distribution. Boot 3 remains
   an explicit experimental option for existing hosts in private evaluation.
   Boot 4 remains the default.
+
+## RC32 audit
+
+Rebuild the source archive after any same-version change. Staging now compares
+it byte for byte with a fresh archive from the clean index. This catches a
+stale source ZIP even when the earlier checksums still agree. Continue to
+rebuild binary artifacts independently with verify_candidate.py.
+
+For a full history review, obtain a fresh mirror and capture
+`git ls-remote --heads --tags --refs origin` into a trusted file outside it.
+From the mirror run the trusted checkout's history_audit.py with
+`--refs /absolute/path/to/snapshot`. A shallow clone, empty snapshot or
+different set of branches and tags must fail. This checks advertised refs
+at snapshot time, not hidden or deleted refs.
+
+Hosted run 51451173520 recorded zero steps on both JDK jobs. No job log was
+available to establish the cause. Both TCP and IPC kernel startups failed
+with OS permission errors in the Linux lab. Keep those checks open.

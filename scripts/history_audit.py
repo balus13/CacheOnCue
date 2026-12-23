@@ -1,4 +1,6 @@
 """Scan reachable local blobs and commit messages without printing matching data."""
+import argparse
+from pathlib import Path
 import re
 import subprocess
 import sys
@@ -13,6 +15,17 @@ def suspect(data):
 
 if git("rev-parse", "--is-shallow-repository").strip() != b"false":
     sys.exit("Unshallow the checkout first")
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--refs", type=Path, help="Trusted git ls-remote --heads --tags --refs snapshot")
+args = parser.parse_args()
+if args.refs:
+    expected = set(args.refs.read_bytes().splitlines())
+    actual = set(git("for-each-ref", "--format=%(objectname)%09%(refname)", "refs/heads", "refs/tags").splitlines())
+    if not expected or actual != expected:
+        sys.exit("Branch or tag snapshot mismatch. Use a current full mirror.")
+    print("Matched branch and tag snapshot", len(actual))
+else:
+    print("Local refs only. Upstream coverage unverified.")
 targets = git("rev-list", "--objects", "--all", "--no-object-names").splitlines()
 with subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as proc:
     count = hits = 0

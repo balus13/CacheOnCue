@@ -43,7 +43,7 @@ review = {
     "CVE-2026-47884": (b"/XsltView", b"/**"),
 }
 demo, = base.glob("cacheoncue-demo*.jar")
-for jar in (expected, demo):
+for jar in sorted(base.glob("cacheoncue-*.jar")):
     with zipfile.ZipFile(jar) as archive:
         classes = [name for name in archive.namelist() if name.endswith(".class")]
         if not classes:
@@ -53,4 +53,4 @@ for jar in (expected, demo):
             for advisory, markers in review.items():
                 if any(marker in data for marker in markers):
                     raise SystemExit(f"Review {advisory} in {jar.name}/{name}")
-print("PASS reviewed Spring demo assumptions for six advisories")
+print("PASS six advisory marker checks across all installed CacheOnCue JARs")
