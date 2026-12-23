@@ -166,3 +166,9 @@ cohort (plus or minus three days), keeping the original clipped edges.
 A shift requires 20 known returns and at least two additional matches covering
 at least 5% of those returns. Only prior closed months known at issue time count.
 This optional simulation policy changes neither eligibility nor budget.
+
+RC25 adds `driftCenter`. Compare coverage of the incumbent window in the latest
+closed month against the preceding two. Require at least 20 returns in each
+sample and a drop of 20 percentage points before trying a recent-only center.
+A volume change alone is insufficient. This tests timing drift conditional
+on a return, not a change in overall demand.

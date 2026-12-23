@@ -35,4 +35,13 @@ class AdaptiveWindowsTest {
         assertThrows(IllegalArgumentException::class.java) { model.pooledCenter(day, day.plusDays(4)) }
         assertThrows(IllegalArgumentException::class.java) { model.pooledCenter(month.atDay(4),month.atDay(3)) }
     }
+
+    @Test fun driftRequiresARecentAndOlderCohort() {
+        val past = List(60) { row(7, 2) }
+        val recent = List(20) { row(15) }
+        assertEquals(day, fit(past + recent.drop(1)).driftCenter(day, day))
+        assertEquals(day, fit(past + recent).pooledCenter(day, day))
+        assertEquals(day.plusDays(2), fit(past + recent).driftCenter(day, day))
+        assertEquals(day, fit(past + List(20) { row(7) }).driftCenter(day, day))
+    }
 }

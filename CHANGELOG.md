@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC25 (private development)
+
+- Detect a decline in timing coverage between closed cohorts.
+
 ## v3.0.0-RC24 (private development)
 
 - Select optional window centers using closed calendar cohorts.

@@ -15,6 +15,8 @@ class AdaptiveWindows(
     private val last = month.lengthOfMonth()
     private val pooled = Array(32) { LongArray(32) }
 
+    private val recent = Array(32) { LongArray(32) }
+
     init {
         val cutoff = month.atDay(1).atStartOfDay(zone).toInstant()
         for (row in outcomes) {
@@ -26,6 +28,7 @@ class AdaptiveWindows(
             val day = row.forecast.dayOfMonth
             for (target in maxOf(1, day - 3)..minOf(last, day + 3)) {
                 pooled[target][actual]++
+                if (period == month.minusMonths(1)) recent[target][actual]++
             }
         }
     }
@@ -57,4 +60,20 @@ class AdaptiveWindows(
     /** Supply the original forecast and its RC22 suggestedCenter. */
     fun pooledCenter(original: LocalDate, baseline: LocalDate): LocalDate =
         choose(validate(original, baseline), baseline, pooled[original.dayOfMonth])
+
+    /** Prefer recent evidence only after a material drop in coverage of the incumbent window. */
+    fun driftCenter(original: LocalDate, baseline: LocalDate): LocalDate {
+        val incumbent = pooledCenter(original, baseline)
+        val day = original.dayOfMonth
+        if (day !in 4..last - 3) return incumbent
+        val fresh = recent[day]
+        val all = pooled[day]
+        val n = (1..last).sumOf { fresh[it] }
+        val prior = (1..last).sumOf { all[it] } - n
+        if (minOf(n, prior) < 20) return incumbent
+        val now = hits(fresh, incumbent.dayOfMonth)
+        val before = hits(all, incumbent.dayOfMonth) - now
+        val drop = before.toDouble() / prior - now.toDouble() / n
+        return if (drop >= 0.20) choose(day, incumbent, fresh) else incumbent
+    }
 }
