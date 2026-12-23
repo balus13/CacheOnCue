@@ -33,6 +33,20 @@ internal class RuntimeCache<K : Any, V : Any>(
     private var detached = 0
     private var closed = false
 
+    // Only the most recently accessed entry can be reused without changing either LRU.
+    private class Recent<K : Any, V : Any>(val key: K, val snapshot: Snapshot<V>)
+
+    private val repeatable =
+        storage is MemoryStorage<*, *> && refreshAfter == null && clock === Clock.systemUTC()
+    @Volatile private var recent: Recent<K, V>? = null
+    private var previousKey: K? = null
+
+    // Called under lock before any change to residency, freshness or ownership.
+    private fun forgetRecent() {
+        recent = null
+        previousKey = null
+    }
+
     private class Load<V : Any>(var tier: Tier) {
         lateinit var result: Deferred<Snapshot<V>>
     }
@@ -52,10 +66,34 @@ internal class RuntimeCache<K : Any, V : Any>(
         check(!closed) { "Cache closed" }
     }
 
-    private fun eligible(key: K, now: Instant): Snapshot<V>? =
-        storage.read(key)?.takeIf {
-            it.verifiedAt <= now && Duration.between(it.verifiedAt, now) <= maxAge
+    private fun fresh(verified: Instant, now: Instant): Boolean {
+        if (verified > now) return false
+        var seconds = now.epochSecond - verified.epochSecond
+        var nanos = now.nano - verified.nano
+        if (nanos < 0) {
+            seconds--
+            nanos += 1_000_000_000
         }
+        return seconds < maxAge.seconds || (seconds == maxAge.seconds && nanos <= maxAge.nano)
+    }
+
+    private fun eligible(key: K, now: Instant): Snapshot<V>? {
+        if (recent != null) recent = null
+        val hit = storage.read(key)?.takeIf { fresh(it.verifiedAt, now) }
+        if (repeatable) {
+            // Avoid allocating a publication for every rotating key.
+            if (hit != null && previousKey === key) recent = Recent(key, hit)
+            previousKey = if (hit == null) null else key
+        }
+        return hit
+    }
+
+    private fun repeated(key: K): Snapshot<V>? {
+        val entry = recent ?: return null
+        if (key !== entry.key || !fresh(entry.snapshot.verifiedAt, clock.instant())) return null
+        // A concurrent writer may have revoked this publication while the clock was sampled.
+        return if (recent === entry) entry.snapshot else null
+    }
 
     override suspend fun read(key: K): Snapshot<V> {
         val context = currentCoroutineContext()
@@ -71,6 +109,10 @@ internal class RuntimeCache<K : Any, V : Any>(
         observation: CacheObservation?,
         waitFor: (Deferred<Snapshot<V>>) -> Snapshot<V>,
     ): Snapshot<V> {
+        repeated(key)?.let {
+            observation?.lookup(true)
+            return it
+        }
         var work: Deferred<Snapshot<V>>? = null
         val cached =
             synchronized(lock) {
@@ -161,6 +203,7 @@ internal class RuntimeCache<K : Any, V : Any>(
                             throw CancellationException("Superseded")
                         }
                         val snapshot = Snapshot(value, clock.instant())
+                        forgetRecent()
                         if (storage is MemoryStorage<K, V>) {
                             storage.writeAndEvict(key, snapshot, flight.tier)?.let { victim ->
                                 attempts.remove(victim)
@@ -193,6 +236,7 @@ internal class RuntimeCache<K : Any, V : Any>(
         val previous =
             synchronized(lock) {
                 checkOpen()
+                forgetRecent()
                 storage.remove(key)
                 attempts.remove(key)
                 val old = loads.remove(key)
@@ -234,6 +278,7 @@ internal class RuntimeCache<K : Any, V : Any>(
                 if (closed) {
                     return
                 }
+                forgetRecent()
                 closed = true
                 loads.clear()
                 attempts.clear()

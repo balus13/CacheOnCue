@@ -1,16 +1,22 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+root=$PWD
+case "${1:-reads}" in
+    reads) fixture=Reads ;;
+    shared) fixture=SharedReads ;;
+    *) echo "Usage: bash study/reads.sh [shared [revision]]" >&2; exit 2 ;;
+esac
 out="$PWD/build/reads"
 mkdir -p "$out"
 tmp=$(mktemp -d)
 container=""
 trap 'if [[ -n "$container" ]]; then docker rm -f "$container" >/dev/null; fi; rm -rf "$tmp"' EXIT
-git archive HEAD | tar -x -C "$tmp"
+git archive "${2:-HEAD}" | tar -x -C "$tmp"
 cd "$tmp"
 bash gradlew publish
 mkdir -p examples/java/src/main/java/profile
-cp study/Reads.java examples/java/src/main/java/profile/
+cp "$root/study/$fixture.java" examples/java/src/main/java/profile/
 cat >>examples/java/build.gradle <<'GRADLE'
 
 dependencies {
@@ -29,6 +35,19 @@ java -version
 container=$(docker run --rm -d -p 127.0.0.1::6379 redis:7.4.2-alpine)
 REDIS_PORT=$(docker port "$container" 6379/tcp | cut -d: -f2)
 export REDIS_PORT
+if [[ "$fixture" == SharedReads ]]; then
+    files=()
+    heap=${HEAP:-256m}
+    for threads in ${THREADS:-1 4}; do
+        [[ "$threads" == 1 || "$threads" == 4 ]] || exit 2
+        files+=("shared-$threads.json")
+        "$launcher" "profile.SharedReads.(${BENCHMARKS:-cue|caffeine|redis})" \
+            -p "keys=${KEYS:-1,256}" -foe true -t "$threads" -f 2 -wi 3 -i 4 -w 400ms -r 500ms -prof gc \
+            -jvmArgs "-Xms$heap -Xmx$heap" -rf json -rff "shared-$threads.json"
+    done
+    python3 "$root/study/shared_results.py" "${files[@]}"
+    exit 0
+fi
 "$launcher" 'profile.Reads.*' -f 2 -wi 4 -i 5 -w 1s -r 1s -prof gc -rf json -rff reads.json
 python3 - <<'PY'
 import json

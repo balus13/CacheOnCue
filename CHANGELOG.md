@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.13.0 (private development)
+
+- Speed up repeated JVM memory reads and add shared-cache latency, throughput and allocation benchmarks.
+
 ## v2.12.0 (private development)
 
 - Add optional probability-based monthly prefetch selection, automatic break-even thresholds and paired source-load evaluation.
