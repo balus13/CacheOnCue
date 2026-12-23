@@ -10,7 +10,7 @@ The demo defaults to Boot 4. Existing Boot 3 hosts can explicitly select the old
 | Spring Boot 4.0.10 | cacheoncue-spring-boot4-starter | -PbootLine=4 |
 
 For an application already using Boot 4, replace the old dependency with
-`implementation("io.github.balus13.cacheoncue:cacheoncue-spring-boot4-starter:3.0.0-RC18")`.
+`implementation("io.github.balus13.cacheoncue:cacheoncue-spring-boot4-starter:3.0.0-RC19")`.
 Remove Boot 3 dependency management before resolving the new graph. Verify
 the host uses the Boot 4 health contributor and JDBC auto-configuration packages.
 Check both the running application and its dependency graph if the host overrides

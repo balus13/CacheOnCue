@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC19 (private development)
+
+- Check public JVM members across releases and document the deployment boundaries.
+
 ## v3.0.0-RC18 (private development)
 
 - Verify live Prometheus storage series, rules and Grafana panels on loopback.

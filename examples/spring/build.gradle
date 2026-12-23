@@ -16,7 +16,7 @@ if (!(bootLine in ['3', '4'])) throw new GradleException('Choose bootLine=3 or 4
 def starter = bootLine == '4' ? 'spring-boot4-starter' : 'spring-boot-starter'
 
 dependencies {
-    implementation "io.github.balus13.cacheoncue:cacheoncue-${starter}:3.0.0-RC18"
+    implementation "io.github.balus13.cacheoncue:cacheoncue-${starter}:3.0.0-RC19"
     runtimeOnly 'org.postgresql:postgresql:42.7.12'
 }
 

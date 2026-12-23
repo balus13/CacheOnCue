@@ -19,7 +19,7 @@ readiness is claimed. Use clean clones for each verification step.
 
 - Repeat both hosted jobs when Actions capacity is available. Preserve branch protections.
 - Verify the complete packaged candidate in a clean environment with Docker and a working Jupyter kernel.
-- Complete the interrupted 24-hour recovery run with 720 cycles per mode. Verify the entire log with the same cycle count.
+- Complete a continuous 24-hour recovery run with 720 cycles per mode. Verify the entire log with the same cycle count.
 - Resolve unexpected Kotlin counts before using wide results for capacity planning.
 - Review dependency advisories and full history separately. Offline file signatures and dependency pins provide limited coverage.
 
@@ -202,3 +202,14 @@ one-second scrape interval allowed earlier rendering.
 Helm lint, both render modes and strict Kubernetes server dry runs passed.
 Compose configuration passed. The host denied Unix socket creation.
 Container execution and a scheduled cluster workload remain open.
+
+## RC19
+
+The top-level baseline covers 245 JVM declarations. The additional
+`python3 scripts/compare_jvm.py /path/to/built-RC12-checkout` check uses
+javap on both sets of fifteen JARs, including nested classes. It retained
+3,554 public declarations and members and added planByRecentHistory and
+suggestedRadius on ProbabilityPrefetch. This comparison does not establish
+Kotlin metadata compatibility, semantic equivalence or host compatibility.
+The SDK inventory, relative documentation links, repository study hashes
+and version checks passed. The Go module retains its v2 import path.

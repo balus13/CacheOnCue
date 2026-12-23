@@ -1,6 +1,6 @@
 # CacheOnCue technical white paper
 
-Private engineering review · 3.0.0-RC18
+Private engineering review · 3.0.0-RC19
 
 ## When is a prepared snapshot worth its cost?
 
@@ -140,3 +140,17 @@ Most of the gain came from one retail dataset. The [comparison](../validation/RE
 shows two regressions and a one-hit improvement on the newly evaluated period.
 Retain a demand-only control and compare against the current policy on fresh
 traffic before enabling this method.
+
+## Validation and operational limits
+
+The [78-month comparison](../validation/README.md) separates a ranking
+change at fixed load from a smaller shortlist. Recent weighting changed
+sign between panels. Avoid enabling it across all users without a local
+replay. Estimating user benefit requires measured origin cost and demand
+latency. A higher useful fraction alone can hide lost hits.
+
+The [recovery procedure](../study/README.md) separates immutable warm
+snapshots from active refresh. The durable check suppresses work already
+superseded when the job begins. Concurrent writes still need a conditional
+commit. The [monitoring fixture](../deploy/README.md) covers local telemetry.
+A scheduled multi-host workload and uninterrupted day remain separate gates.
