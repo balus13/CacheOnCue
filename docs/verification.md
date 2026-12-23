@@ -173,3 +173,9 @@ calendar bounds and disabled radius. The JVM API change is additive on
 ProbabilityPrefetch only. The exploratory recent-history ordering lost seven
 hits at equal budget on the eleven RC12 slices. It remains opt-in. Keep
 the RC12 ranking as the comparison point for fresh time periods.
+
+## RC16
+
+[Paired replay](../validation/README.md) reproduced the original controls
+and added twelve previously unscored months. The extra periods do not
+constitute a new independent corpus. No default change was justified.

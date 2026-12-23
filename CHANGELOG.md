@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC16 (private development)
+
+- Compare fixed and reduced budgets on previously unused calendar periods.
+
 ## v3.0.0-RC15 (private development)
 
 - Add opt-in ranking for changes in recent behavior and a bounded window recommendation.

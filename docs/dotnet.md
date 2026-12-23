@@ -1,4 +1,4 @@
-# CacheOnCue for .NET 3.0.0-RC15
+# CacheOnCue for .NET 3.0.0-RC16
 
 Use .NET 10. The C# SDK uses the standard library, with an optional HTTP client for a trusted local Prediction Engine. Ordinary reads require no JVM or network service.
 
@@ -16,7 +16,7 @@ The script creates a private NuGet feed in a temporary directory, restores both 
 For an independent .NET 10 application, install from the local directory.
 
 ```sh
-dotnet add package CacheOnCue --version 3.0.0-RC15 --source /absolute/path/to/CacheOnCue/dotnet/bin
+dotnet add package CacheOnCue --version 3.0.0-RC16 --source /absolute/path/to/CacheOnCue/dotnet/bin
 ```
 
 ## Local snapshots

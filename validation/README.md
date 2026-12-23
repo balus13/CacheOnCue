@@ -166,3 +166,36 @@ The pooled gain ranged from 279 to 328 hits over the twenty input orders.
 Without Journey the range was 52 to 71. The 2002 comparison varied from zero
 to seven extra hits, with one tie. Permutations measure sensitivity to ties
 on fixed observations. They do not add independent trials.
+
+## RC16 paired replay
+
+[Monthly counts](recent.csv) cover the original eleven slices and two
+previously unused June–November windows from MovieLens 2000 and 2001.
+The policy was frozen before scoring these two windows. This is temporal
+validation in the same corpus. Users may overlap. Neither the data nor the
+twenty input orders represent independent client deployments.
+
+| Panel | Loads | Calendar hits | History hits | Recent hits | Smaller cap | Calendar hits at cap | History hits at cap |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original | 7529 | 5413 | 5708 | 5701 | 5623 | 4146 | 4449 |
+| Extra periods | 576 | 298 | 311 | 317 | 426 | 226 | 256 |
+
+Budget is held equal within each comparison. A second pass caps each
+month at floor(0.75 times the full history count). On the original panel
+this raises the history hit fraction from 75.81% to 79.12% but loses
+1,259 useful preparations while avoiding 647 unused loads. With benefit
+two and waste cost one, the net score falls from 9,595 to 7,724. Neither
+a tighter cap nor recent-history weighting is a general improvement.
+Recent weighting gains six hits on the extra periods and loses seven
+on the original panel. Keep it experimental.
+
+As a separate counterfactual on the original selected keys, applying the
+suggested narrower radius removes 22 planned calendar days and misses two
+hits. It saves no days on the extra panel. This does not simulate refitting
+the admission model. Calendar days are not measured compute savings.
+
+Run each replay with MONTHLY_PAIRS=yes, including movielens2000 and
+movielens2001. Pass all thirteen name=log arguments to
+`python3 validation/check_recent.py` to generate the table. Without
+arguments the script validates all 78 months against the RC12 controls,
+paired counts and subset constraints.

@@ -34,6 +34,7 @@ jobs:
           python3 scripts/history_audit.py
           python3 validation/check_calendar.py
           python3 validation/history_ties.py
+          python3 validation/check_recent.py
           python3 integration/test_refresh.py
           python3 integration/test_soak.py
           CACHEONCUE_REFRESH_CYCLES=32 python3 integration/verify_refresh.py verification/refresh-rc12.csv

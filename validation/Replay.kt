@@ -135,6 +135,15 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                 check(recentKeys.size == byHistory.size)
                 check(recentKeys.all { plans[it].reason in setOf(PrefetchReason.SELECTED, PrefetchReason.BUDGET) })
                 record("recent-history", recentKeys)
+                if (seed == 212) {
+                    val reduced = byHistory.size * 3 / 4
+                    val shortlist = model.planByHistory(candidates, reduced, keys.associateWith { rows[it].days })
+                        .filter { it.reason == PrefetchReason.SELECTED }.map { it.key }
+                    check(shortlist.size == reduced && byHistory.containsAll(shortlist))
+                    record("reduced-history", shortlist)
+                    record("reduced-day", model.planByDay(candidates, reduced, activity)
+                        .filter { it.reason == PrefetchReason.SELECTED }.map { it.key })
+                }
                 if (seed == 212 && System.getenv("MONTHLY_PAIRS") == "yes") {
                     var daysSaved = 0
                     var missed = 0
