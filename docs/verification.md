@@ -358,3 +358,22 @@ at snapshot time, not hidden or deleted refs.
 Hosted run 51451173520 recorded zero steps on both JDK jobs. No job log was
 available to establish the cause. Both TCP and IPC kernel startups failed
 with OS permission errors in the Linux lab. Keep those checks open.
+
+## RC37 readiness
+
+Private evaluation only. Keep Boot 4 as the default and require explicit
+selection of the experimental Boot 3 demo. Keep Go on its existing /v2
+module path. The SDK uses the RC34 rolling calculation. The unsuccessful
+RC35 history gate lives only in [replay validation](../validation/README.md#rc36-history-selection).
+See the [Kotlin controls and timing experiment](../study/README.md#rc33-clock-control).
+
+The refreshed RC31 kit includes the Boot 3 decision. It cannot establish
+RC37 readiness. In a clean checkout, run the private workflow checks and
+rebuild the kit for the current revision. Use the [Apple Silicon launcher](macos.md)
+in a separate clone after any older trial finishes. Keep the original logs.
+
+The outstanding checks are a continuous matching 24-hour trial, hosted
+JDK 17 and 21 verification, upstream mirror audit, real Compose and Kubernetes
+deployments, the separate TCP notebook kernel and resolution of the six
+Boot 3 advisories. The old Kotlin count discrepancy remains unexplained.
+No local smoke test replaces these checks.

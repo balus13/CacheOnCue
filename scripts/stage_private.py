@@ -5,6 +5,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 import json
 import os
 import tempfile
+import package_source
 
 root = Path(__file__).resolve().parents[1]
 build = root / "build"
@@ -22,10 +23,8 @@ def add(path, target, digest=None):
 
 
 # A version label alone cannot distinguish changes within the same RC.
-from tempfile import TemporaryDirectory
-import package_source
 
-with TemporaryDirectory() as folder:
+with tempfile.TemporaryDirectory() as folder:
     package_source.main(Path(folder))
     name = f"CacheOnCue-{version}-source.zip"
     if (Path(folder) / name).read_bytes() != (build / name).read_bytes():

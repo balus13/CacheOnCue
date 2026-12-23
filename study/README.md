@@ -193,3 +193,6 @@ allocated bytes per call. The baseline used the unchanged RC31 predictor.
 Median sample p95 went from 330 to 256 ns and p99 from 460.5 to 315.5 ns.
 Both allocated 20 bytes per call and produced checksum 1,764,000.
 These are local microbenchmarks, not HTTP latencies or capacity estimates.
+
+RC37 retains the comparator for clipped ranges to preserve Kotlin's
+generated JVM classes and accessor. The RC34 timing measurements apply to RC34 only.

@@ -1,8 +1,12 @@
 # Changelog
 
+## v3.0.0-RC37 (private development)
+
+- Preserve the Kotlin hits accessor, audit SDK consumers and check release evidence.
+
 ## v3.0.0-RC36 (private development)
 
-- Validate paired history decisions with chronological replay and regression checks.
+- Reject the history gate after paired replay and move it out of the SDK.
 
 ## v3.0.0-RC35 (private development)
 
