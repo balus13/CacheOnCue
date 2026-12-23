@@ -337,4 +337,6 @@ Still required before reconsidering distribution:
 - Exercise a live Compose deployment and a live Kubernetes cluster. Local
   Compose validation and Helm rendering only check configuration.
 - Run the tutorial with a separate Jupyter kernel over TCP.
-- Resolve the six open Spring advisories or decide the Boot 3 distribution scope.
+- Resolve the six open Spring advisories before distribution. Boot 3 remains
+  an explicit experimental option for existing hosts in private evaluation.
+  Boot 4 remains the default.

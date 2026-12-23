@@ -84,7 +84,7 @@ The [readiness study](docs/readiness.md) compares blocking calls, stale response
 ## Connect a Spring Boot service
 
 For new applications use the [Spring Boot 4 starter](docs/spring.md).
-Boot 3 remains a separate compatibility option for existing hosts.
+Boot 3 support is experimental and requires explicit selection for existing hosts.
 Review the [Boot 3 dependency findings](SECURITY.md) before adoption.
 Both starters configure PostgreSQL and Redis for a host-supplied snapshot loader. Run the [standalone demo](examples/spring/compose.yml) to check health, protected management operations and fallback after a Redis outage.
 

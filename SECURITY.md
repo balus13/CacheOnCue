@@ -2,6 +2,11 @@
 
 CacheOnCue v3.0.0-RC31 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
 
+Spring Boot 4 is the default for new integrations. The separate Boot 3 starter
+remains available for experimental compatibility testing on existing hosts.
+This designation does not resolve the six open advisories or waive review
+before distribution.
+
 ## Report a suspected vulnerability
 
 Use [GitHub Private Vulnerability Reporting](https://github.com/balus13/CacheOnCue/security/advisories). Choose **Report a vulnerability** and confirm that the submission is private. If the button is unavailable, keep the details private until the maintainer provides a secure channel. Never put the report in an issue, pull request, discussion or public log.

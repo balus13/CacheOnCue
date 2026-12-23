@@ -1,13 +1,13 @@
 # Spring Boot integration
 
-Use Spring Boot 4 for new integrations. Keep the Boot 3 compatibility starter for existing Boot 3 hosts. Choose one starter per application. Both use the same package, properties, loader
+Use Spring Boot 4 for new integrations. The Boot 3 starter provides experimental compatibility for existing Boot 3 hosts. Choose one starter per application. Both use the same package, properties, loader
 and HTTP contract. Installing both places duplicate classes on the classpath.
 The demo defaults to Boot 4. Existing Boot 3 hosts can explicitly select the older demo with `-PbootLine=3`. Review the [open findings](../SECURITY.md) before using it.
 
 | Application | Artifact in io.github.balus13.cacheoncue | Demo flag |
 | --- | --- | --- |
-| Spring Boot 3.5.16 | cacheoncue-spring-boot-starter | -PbootLine=3 |
-| Spring Boot 4.0.10 | cacheoncue-spring-boot4-starter | -PbootLine=4 |
+| Spring Boot 4.0.10 (default) | cacheoncue-spring-boot4-starter | Optional `-PbootLine=4` |
+| Spring Boot 3.5.16 (experimental) | cacheoncue-spring-boot-starter | Required `-PbootLine=3` |
 
 Both starters declare the same capability in their Gradle Module Metadata.
 Gradle rejects the mixed compile and runtime graphs unless a host overrides

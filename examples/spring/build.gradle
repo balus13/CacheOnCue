@@ -13,6 +13,9 @@ repositories {
 
 def bootLine = providers.gradleProperty('bootLine').getOrElse('4')
 if (!(bootLine in ['3', '4'])) throw new GradleException('Choose bootLine=3 or 4')
+if (bootLine == '3') {
+    logger.warn('Experimental Spring Boot 3 compatibility selected. Review open advisories in SECURITY.md before use.')
+}
 def starter = bootLine == '4' ? 'spring-boot4-starter' : 'spring-boot-starter'
 
 def cacheVersion = '3.0.0-RC31'

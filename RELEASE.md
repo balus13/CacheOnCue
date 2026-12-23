@@ -5,8 +5,8 @@
 RC31 remains private and on hold. See the [Apple Silicon trial](docs/macos.md)
 and [remaining checks](docs/verification.md#rc31-readiness).
 
-Use [Spring Boot 4](docs/spring.md) for new applications. It is the demo default. Existing
-Boot 3 applications retain their own starter. Review the [open Spring
+Use [Spring Boot 4](docs/spring.md) for new applications. It is the demo default. The separate
+Boot 3 starter remains experimental for existing applications only. Review the [open Spring
 findings](SECURITY.md) before selecting a host. Never install both starters.
 
 See the [RC28 timing and cost evaluation](validation/README.md#rc28-independent-results)
