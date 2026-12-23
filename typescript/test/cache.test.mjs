@@ -105,3 +105,14 @@ test('background failure retains snapshot and throttles automatic retries', asyn
   await tick()
   assert.equal((await c.read('x')).value, 3)
 })
+
+test('repeated reads keep recency across invalidation and replacement', async t => {
+  let calls = 0
+  const cache = new AsyncCache(async () => ++calls, config)
+  t.after(() => cache.close())
+  const values = []
+  for (const key of 'abbaaa') values.push((await cache.read(key)).value)
+  cache.invalidate('a')
+  for (const key of 'aacabb') values.push((await cache.read(key)).value)
+  assert.deepEqual(values, [1,2,2,1,1,1,3,3,4,3,5,5])
+})

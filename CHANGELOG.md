@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.25.0 (private development)
+
+- Avoid redundant TypeScript LRU promotion on repeated reads.
+
 ## v2.24.0 (private development)
 
 - Defer refresh bookkeeping on Python and Go hits.

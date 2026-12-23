@@ -36,6 +36,7 @@ export class AsyncCache<V> {
   readonly #loads = new Map<string, Load<V>>()
   readonly #tasks = new Set<Load<V>>()
   readonly #queue = new Set<() => void>()
+  #mostRecent: string | undefined
   #running = 0
   #closed = false
   #failures = 0
@@ -65,8 +66,11 @@ export class AsyncCache<V> {
     const now = this.#now()
     const age = entry ? now - entry.snapshot.verifiedAt : -1
     if (!entry || !(age >= 0 && age <= this.#options.maxAgeMs)) return this.refresh(key, signal)
-    this.#entries.delete(key)
-    this.#entries.set(key, entry)
+    if (this.#mostRecent !== key) {
+      this.#entries.delete(key)
+      this.#entries.set(key, entry)
+      this.#mostRecent = key
+    }
     const interval = this.#options.refreshAfterMs
     if (interval && age >= interval && (now < entry.attempted || now - entry.attempted >= interval)
       && !this.#loads.has(key) && this.#tasks.size < this.#options.pending) {
@@ -133,6 +137,7 @@ export class AsyncCache<V> {
       const snapshot = Object.freeze({ value, verifiedAt: this.#now() })
       this.#entries.delete(key)
       this.#entries.set(key, { snapshot, attempted: snapshot.verifiedAt })
+      this.#mostRecent = key
       if (this.#entries.size > this.#options.capacity) {
         const oldest = this.#entries.keys().next()
         if (!oldest.done) this.#entries.delete(oldest.value)
@@ -152,10 +157,12 @@ export class AsyncCache<V> {
     this.#check()
     this.#entries.delete(key)
     this.#loads.delete(key)
+    if (this.#mostRecent === key) this.#mostRecent = undefined
   }
 
   async close(): Promise<void> {
     this.#closed = true
+    this.#mostRecent = undefined
     this.#entries.clear()
     this.#loads.clear()
     const active = [...this.#tasks]
