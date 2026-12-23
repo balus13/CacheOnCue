@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.22.0 (private development)
+
+- Verify single-key recovery after a loader error across six SDKs.
+
 ## v2.21.0 (private development)
 
 - Exercise all six SDKs against a deterministic extended freshness trace.

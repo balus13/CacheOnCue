@@ -11,3 +11,11 @@ LOAD rows give language, readers, source calls, elapsed nanoseconds and nearest-
 Run bash study/compare.sh. The disposable checkout adds Caffeine 3.2.0 and Guava 33.4.8-jre to the consumer only. The fixed-clock JVM plans and admits one historical job. Each library gets the same admitted key. The benchmark replays independent synthetic copies with controlled overlap. It excludes forecasting and admission time. This measures the cost of applying a given prediction, not the predictor's accuracy. There is no live user data.
 
 HIT rows show library, rotation and total nanoseconds for 100000 warm calls. POLICY rows show library, rotation, overlap percentage (-1 means demand only), hits, total source calls, summed demand latency, p50, p95 and p99 in ns. Each scenario has 100 first visits, with one speculative call per trial when enabled. Source service uses a 2 ms sleep. Cache sizes are 1024 with 60 s TTL. Three rotations alternate library order. Compare first-visit latency and total traffic together. This deliberately unconstrained sensitivity test does not implement the production traffic guard across trials.
+
+### Recovery on a shared key
+
+Run `SHARED_TEST=yes bash study/sdk-audit.sh` on Linux. A failed first read is
+retried by 128 readers. Nineteen invalidations each precede another 128 reads.
+Require the expected generation for every response and exactly 21 source calls,
+including the error. Each driver has a 90-second limit. Scheduling can allow some
+readers to arrive after completion. This is a correctness check, not a latency test.

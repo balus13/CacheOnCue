@@ -1,6 +1,26 @@
 using CacheOnCue;
 using System.Diagnostics;
 
+if (Environment.GetEnvironmentVariable("SHARED_TEST") == "yes")
+{
+    int count = 0;
+    await using var shared = new AsyncCache<int>(new CacheOptions(1024,16,1024,
+        TimeSpan.FromMinutes(1),TimeSpan.FromSeconds(30)), async (_,token) => {
+            int g = Interlocked.Increment(ref count);
+            if (g == 1) throw new IOException("offline");
+            await Task.Delay(5,token);
+            return g;
+        });
+    try { await shared.ReadAsync("x"); throw new InvalidOperationException(); }
+    catch (IOException) { }
+    for (int g=2;g<=21;g++) {
+        if (g>2) shared.Invalidate("x");
+        var values = await Task.WhenAll(Enumerable.Range(0,128).Select(_ => shared.ReadAsync("x")));
+        if (count!=g || values.Any(v => v.Value!=g)) throw new InvalidOperationException();
+    }
+    Console.WriteLine("SHARED CSharp 21");
+    return;
+}
 foreach (int n in new[]{1,8,32,64})
 {
     int calls = 0;

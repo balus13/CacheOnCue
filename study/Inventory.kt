@@ -5,6 +5,28 @@ import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
 
 fun main() = runBlocking {
+    if (System.getenv("SHARED_TEST") == "yes") {
+        val count = AtomicInteger()
+        CacheOnCue.create<String, Int> {
+            maxAge = Duration.ofSeconds(60)
+            refreshAfter = null
+            source {
+                val generation = count.incrementAndGet()
+                delay(5)
+                if (generation == 1) error("offline")
+                generation
+            }
+        }.use { cache ->
+            check(runCatching { cache.get("x") }.isFailure)
+            for (generation in 2..21) {
+                if (generation > 2) cache.invalidate("x")
+                val results = List(128) { async { cache.get("x") } }.awaitAll()
+                check(results.all { it == generation } && count.get() == generation)
+            }
+        }
+        println("SHARED Kotlin 21")
+        return@runBlocking
+    }
     if (System.getenv("LOAD_TEST") == "yes") {
         for (n in listOf(1,8,32,64)) {
             val calls = AtomicInteger()

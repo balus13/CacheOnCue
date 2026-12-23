@@ -5,6 +5,28 @@ import io.github.balus13.cacheoncue.jdk.CacheOnCue;
 
 public class Inventory {
     public static void main(String[] args) throws Exception {
+        if ("yes".equals(System.getenv("SHARED_TEST"))) {
+            var count = new AtomicInteger();
+            var executor = java.util.concurrent.Executors.newFixedThreadPool(128);
+            try (var cache = CacheOnCue.<String,Integer>builder().source(k -> {
+                int generation = count.incrementAndGet();
+                if (generation == 1) throw new IllegalStateException("offline");
+                try { Thread.sleep(5); } catch (InterruptedException e) { throw new RuntimeException(e); }
+                return generation;
+            }).maxAge(Duration.ofSeconds(60)).withoutBackgroundRefresh().build()) {
+                try { cache.get("x"); throw new AssertionError(); }
+                catch (Exception expected) { if (count.get()!=1) throw expected; }
+                for (int g=2;g<=21;g++) {
+                    if (g>2) cache.invalidate("x");
+                    var tasks = new java.util.ArrayList<java.util.concurrent.Future<Integer>>();
+                    for (int j=0;j<128;j++) tasks.add(executor.submit(() -> cache.get("x")));
+                    for (var task: tasks) if (task.get()!=g) throw new AssertionError();
+                    if (count.get()!=g) throw new AssertionError();
+                }
+            } finally { executor.shutdownNow(); }
+            System.out.println("SHARED Java 21");
+            return;
+        }
         if ("yes".equals(System.getenv("LOAD_TEST"))) {
             for (int n : new int[]{1,8,32,64}) {
                 var calls = new AtomicInteger();

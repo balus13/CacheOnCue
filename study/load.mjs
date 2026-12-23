@@ -1,6 +1,25 @@
 import { AsyncCache } from '../typescript/dist/index.js'
 import { setTimeout as delay } from 'node:timers/promises'
 
+if (process.env.SHARED_TEST === 'yes') {
+  let calls = 0
+  const cache = new AsyncCache(async () => {
+    if (++calls === 1) throw Error('offline')
+    await delay(5)
+    return calls
+  }, {capacity:1024, concurrency:16, pending:1024, timeoutMs:30000, maxAgeMs:60000})
+  await cache.read('x').then(() => {throw Error('missing failure')}, e => {
+    if (e.message !== 'offline') throw e
+  })
+  for (let g=2; g<=21; g++) {
+    if (g>2) cache.invalidate('x')
+    const values = await Promise.all(Array.from({length:128}, () => cache.read('x')))
+    if (calls!==g || values.some(v => v.value!==g)) throw Error('generation')
+  }
+  await cache.close()
+  console.log('SHARED TypeScript 21')
+  process.exitCode = 0
+} else
 for (const n of [1,8,32,64]) {
   let calls=0
   const cache=new AsyncCache(async key=>{calls++; await delay(2); return key},

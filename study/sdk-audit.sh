@@ -19,7 +19,7 @@ for app in consumer java; do
 done
 export TRACE="$PWD/conformance/cache.csv"
 for app in consumer java; do
-    TRACE_ONLY=yes LOAD_TEST=no "$(cat "$app.path")" | grep -E '^TRACE (Kotlin|Java) 5$'
+    SHARED_TEST=no TRACE_ONLY=yes LOAD_TEST=no "$(cat "$app.path")" | grep -E '^TRACE (Kotlin|Java) 5$'
 done
 mkdir -p build/feed go/cmd/load
 cp study/load.go go/cmd/load/main.go
@@ -31,4 +31,13 @@ dotnet restore dotnet/Checks --source "$PWD/build/feed"
 dotnet build dotnet/Checks -c Release --no-restore
 (cd typescript && npm ci --ignore-scripts --no-fund --no-audit && npm run build)
 export LOAD_TEST=yes PYTHONPATH="$PWD/python/src"
+if [[ ${SHARED_TEST:-} == yes ]]; then
+    timeout 90s "$(cat consumer.path)" | grep -Fx 'SHARED Kotlin 21'
+    timeout 90s "$(cat java.path)" | grep -Fx 'SHARED Java 21'
+    timeout 90s python3 study/load.py | grep -Fx 'SHARED Python 21'
+    timeout 90s build/load | grep -Fx 'SHARED Go 21'
+    timeout 90s node study/load.mjs | grep -Fx 'SHARED TypeScript 21'
+    timeout 90s dotnet dotnet/Checks/bin/Release/net10.0/Checks.dll | grep -Fx 'SHARED CSharp 21'
+    exit 0
+fi
 python3 study/sdk_audit.py "$root/build"

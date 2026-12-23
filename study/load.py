@@ -2,6 +2,36 @@ import asyncio
 import time
 from cacheoncue import AsyncCache
 
+import os
+
+async def shared():
+    calls = 0
+    async def source(key):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise ConnectionError()
+        await asyncio.sleep(.005)
+        return calls
+    async with AsyncCache(source, max_age=60, refresh_after=None) as cache:
+        try:
+            await cache.get("x")
+        except ConnectionError:
+            pass
+        else:
+            raise AssertionError("missing error")
+        for g in range(2,22):
+            if g > 2:
+                cache.invalidate("x")
+            values = await asyncio.gather(*(cache.get("x") for _ in range(128)))
+            if values != [g]*128 or calls != g:
+                raise AssertionError(g)
+    print("SHARED Python 21")
+
+if os.getenv("SHARED_TEST") == "yes":
+    asyncio.run(shared())
+    raise SystemExit()
+
 async def measure(workers):
     calls = 0
     async def source(key):
