@@ -48,6 +48,10 @@ class CacheBuilder<K : Any, V : Any> {
         store = { StripedMemoryStorage.forReaders(total, hot, readers) }
     }
 
+    fun adaptiveCapacity(total: Int, hot: Int) = apply {
+        store = { AdaptiveMemoryStorage(total, hot) }
+    }
+
     fun clock(clock: Clock) = apply { options["clock"] = { this.clock = clock } }
 
     fun maxAge(age: Duration) = apply { options["maxAge"] = { this.maxAge = age } }

@@ -224,6 +224,8 @@ internal class RuntimeCache<K : Any, V : Any>(
                                     storage.writeAndEvict(key, snapshot, flight.tier)
                                 is StripedMemoryStorage ->
                                     storage.writeAndEvict(key, snapshot, flight.tier)
+                                is AdaptiveMemoryStorage ->
+                                    storage.writeAndEvict(key, snapshot, flight.tier)
                                 else -> {
                                     storage.write(key, snapshot, flight.tier)
                                     null
