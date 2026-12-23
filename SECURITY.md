@@ -4,8 +4,41 @@ CacheOnCue v3.0.0-RC37 is an evaluation build for synthetic and offline evaluati
 
 Spring Boot 4 is the default for new integrations. The separate Boot 3 starter
 remains available for experimental compatibility testing on existing hosts.
-This designation does not resolve the six open advisories or waive review
+This designation does not resolve the seven open advisories or waive review
 before distribution.
+
+## RC37 Spring review
+
+Eight artifact matches represent seven distinct advisories on Boot 3.
+The 61-coordinate example and 170-coordinate JVM inventory matched the same
+seven advisories. The Boot 4 example had no explicit matches on 75 coordinates.
+The Maven OSV snapshot SHA-256 was
+`0080c510e80a17d663dc990a553f9de436f150209f856df776015c986c93bbb0`.
+The offline scan checks explicit versions only. Historical counts below
+describe earlier snapshots.
+
+| Affected modules | Spring advisories |
+| --- | --- |
+| Boot autoconfigure and actuator autoconfigure 3.5.16 | CVE-2026-59414 |
+| Beans 6.2.19 | CVE-2026-59282 |
+| Web 6.2.19 | CVE-2026-47889, CVE-2026-59281 |
+| Web MVC 6.2.19 | CVE-2026-47890, CVE-2026-47884, CVE-2026-59313 |
+
+[CVE-2026-59313](https://spring.io/security/cve-2026-59313/) concerns plain-text
+SSE with untrusted data in functional MVC handlers. The example uses annotated
+controllers. The check flags RouterFunction, ServerResponse and event-stream
+references in compiled CacheOnCue classes. Review host routes, streaming data
+and configuration independently. Absence of markers does not remove the risk
+from the dependency graph.
+
+For these findings Spring lists Boot 3.5.18 and Framework 6.2.20 under
+enterprise support. See the [patched host procedure](docs/spring.md#patched-boot-3-check).
+The ordinary Boot 3 starter still declares 3.5.16. Distribution remains on hold.
+Before running private_audit.py --public-check, regenerate build/resolved.json
+with inventoryResolved from the current checkout. The check compares Boot 3
+declarations to the resolved graph and checks both Spring lines. It also
+requires the separate history review. A consumer override cannot clear a
+vulnerable starter declaration.
 
 ## Report a suspected vulnerability
 
@@ -187,7 +220,7 @@ or external publication is authorized.
 ### RC32 scope
 
 The demo check scans every installed CacheOnCue JAR, including core and
-storage, for the six sets of review markers. This detects direct references
+storage, for the original six sets of review markers. This detects direct references
 in compiled classes. It cannot rule out reflective calls, framework defaults,
 external configuration or other host code. Keep the Boot 3 findings open
 even when the marker check passes. Review the host's resolved graph separately.

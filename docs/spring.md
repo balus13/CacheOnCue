@@ -95,10 +95,35 @@ python3 scripts/check_spring_host.py 3 target/dependency
 The check expects conventional artifact filenames in BOOT-INF/lib or a
 flat runtime directory. It rejects both starters together, missing or duplicate
 required modules, and mismatched Boot and Framework majors. Shaded or renamed
-libraries require a separate dependency review. This check does not evaluate
-security updates. See the [scope of the five advisory checks](../SECURITY.md).
+libraries require a separate dependency review. The default check covers compatibility only.
+Add `--require-fixes` to check the reviewed release lines and patch levels
+for the [seven advisories](../SECURITY.md#rc37-spring-review). Missing,
+mixed and prerelease versions of the checked modules fail the strict check.
+The actuator autoconfigure module is optional and is checked when present.
+JAR names alone cannot authenticate the contents.
 
 After building both starters locally, run
 `bash gradlew -p examples/spring verifyExclusiveStarters` to check that
 adding the second starter produces a Gradle capability conflict on both
 classpath variants. Run again with `-PbootLine=3` to test the reverse order.
+
+## Patched Boot 3 check
+
+Use a clean checkout with the local starter artifacts and an authorized
+enterprise repository already configured for the demo build. Keep repository
+credentials outside the project. The optional consumer profile requests the
+vendor BOMs for Boot 3.5.18 and Framework 6.2.20. It does not modify the
+starter POM or silently retry with the old versions if resolution fails.
+
+```bash
+set -e
+bash gradlew -p examples/spring -PbootLine=3 -Pboot3Patched=true clean installDist verifyExclusiveStarters -I "$PWD/scripts/resolved.gradle" inventoryResolved
+python3 scripts/check_spring.py 3 --require-fixes
+python3 integration/probe.py --spring
+python3 integration/probe.py --refresh
+```
+
+The fixture expects these exact releases for reproducibility. Review any
+newer version before updating its pins. Rescan the resolved demo inventory
+and the complete JVM build with a current Maven OSV snapshot. A patched host
+does not change the default dependencies of the distributed starter.

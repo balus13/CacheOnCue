@@ -3,6 +3,7 @@ import argparse
 from pathlib import Path
 import re
 from zipfile import ZipFile
+from spring_review import require_fixes
 
 
 def check(names, line):
@@ -18,7 +19,7 @@ def check(names, line):
             raise ValueError(f"Expected one {module} {major}.x, found {matches}")
 
 
-def inspect(path, line):
+def inspect(path, line, strict=False):
     if path.is_dir():
         names = [f.name for f in path.glob("*.jar") if f.is_file()]
     else:
@@ -26,12 +27,18 @@ def inspect(path, line):
             names = [Path(n).name for n in archive.namelist()
                      if n.startswith("BOOT-INF/lib/") and n.endswith(".jar")]
     check(names, line)
+    if strict:
+        require_fixes(names, line)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("line", choices=["3", "4"])
     parser.add_argument("path", type=Path)
+    parser.add_argument("--require-fixes", action="store_true")
     args = parser.parse_args()
-    inspect(args.path, args.line)
+    try:
+        inspect(args.path, args.line, args.require_fixes)
+    except ValueError as error:
+        parser.error(str(error))
     print("PASS single starter and matching Spring major versions")

@@ -314,7 +314,7 @@ Attribution cannot be reconstructed for the older RC28 outlier.
 
 RC30 checked both Spring lines, rejected mixed starter classpaths and
 exercised outage, refresh and recovery. Lettuce passed on Reactor 3.8.9.
-See the [resolved inventory review](../SECURITY.md) for the six open advisories.
+See the [resolved inventory review](../SECURITY.md) for the six advisories known at RC30.
 
 ## RC31 readiness
 
@@ -337,7 +337,7 @@ Still required before reconsidering distribution:
 - Exercise a live Compose deployment and a live Kubernetes cluster. Local
   Compose validation and Helm rendering only check configuration.
 - Run the tutorial with a separate Jupyter kernel over TCP.
-- Resolve the six open Spring advisories before distribution. Boot 3 remains
+- Resolve the Spring advisories before distribution. Boot 3 remains
   an explicit experimental option for existing hosts in private evaluation.
   Boot 4 remains the default.
 
@@ -374,6 +374,5 @@ in a separate clone after any older trial finishes. Keep the original logs.
 
 The outstanding checks are a continuous matching 24-hour trial, hosted
 JDK 17 and 21 verification, upstream mirror audit, real Compose and Kubernetes
-deployments, the separate TCP notebook kernel and resolution of the six
-Boot 3 advisories. The old Kotlin count discrepancy remains unexplained.
+deployments, the separate TCP notebook kernel and resolution of the [seven Boot 3 advisories](../SECURITY.md#rc37-spring-review). The old Kotlin count discrepancy remains unexplained.
 No local smoke test replaces these checks.

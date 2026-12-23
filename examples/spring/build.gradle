@@ -13,6 +13,10 @@ repositories {
 
 def bootLine = providers.gradleProperty('bootLine').getOrElse('4')
 if (!(bootLine in ['3', '4'])) throw new GradleException('Choose bootLine=3 or 4')
+def patched = providers.gradleProperty('boot3Patched').getOrElse('false')
+if (!(patched in ['true', 'false']) || (patched == 'true' && bootLine != '3')) {
+    throw new GradleException('Use -PbootLine=3 -Pboot3Patched=true for the patched compatibility test')
+}
 if (bootLine == '3') {
     logger.warn('Experimental Spring Boot 3 compatibility selected. Review open advisories in SECURITY.md before use.')
 }
@@ -21,6 +25,11 @@ def starter = bootLine == '4' ? 'spring-boot4-starter' : 'spring-boot-starter'
 def cacheVersion = '3.0.0-RC37'
 dependencies {
     implementation "io.github.balus13.cacheoncue:cacheoncue-${starter}:${cacheVersion}"
+    if (patched == 'true') {
+        // Resolve only through the operator's configured repositories. No fallback.
+        implementation platform('org.springframework.boot:spring-boot-dependencies:3.5.18')
+        implementation platform('org.springframework:spring-framework-bom:6.2.20')
+    }
     runtimeOnly 'org.postgresql:postgresql:42.7.12'
 }
 

@@ -77,3 +77,22 @@ shallow = git("rev-parse", "--is-shallow-repository").strip() != b"false"
 print("PRIVACY non-noreply fields", len(outside), "of", len(addresses), "distinct", len(set(outside)), "shallow", shallow)
 if "--public-check" in sys.argv:
     require(not shallow and not outside, "Hold public distribution for history review")
+    # The compatibility demo may override transitive versions. Consumers still
+    # receive the starter's declared dependencies, so check those independently.
+    from spring_review import require_fixes
+    boot3 = {c.rsplit(":", 1)[1] for c in coordinates
+             if c.startswith("org.springframework.boot:spring-boot-starter-") and ":3." in c}
+    require(len(boot3) == 1, "Review missing or inconsistent Boot 3 starter declarations")
+    inventory = root / "build/resolved.json"
+    require(inventory.is_file(), "Run inventoryResolved before the distribution review")
+    graph = json.loads(inventory.read_text())["declared_gradle"]
+    versions = {row.split(":")[2] for row in graph if row.startswith("org.springframework.boot:spring-boot:3.")}
+    require(boot3 == versions, "Boot 3 declarations and resolved versions differ")
+    for line in ("3", "4"):
+        groups = {"org.springframework.boot": line, "org.springframework": str(int(line) + 3)}
+        names = [f"{artifact}-{version}.jar" for row in graph for group, artifact, version in [row.split(":")]
+                 if group in groups and version.startswith(groups[group] + ".")]
+        try:
+            require_fixes(names, line)
+        except ValueError as error:
+            raise SystemExit(f"Hold public distribution: {error}") from error
