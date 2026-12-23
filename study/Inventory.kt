@@ -47,6 +47,9 @@ fun main() = runBlocking {
         return@runBlocking
     }
     if (System.getenv("LOAD_TEST") == "yes") {
+        val fixed = System.getenv("FIXED_CLOCK") == "yes"
+        val timer = if (fixed) Clock.fixed(Instant.EPOCH, ZoneOffset.UTC) else Clock.systemUTC()
+        println("CLOCK fixed=$fixed")
         val levels = if (System.getenv("WIDE") == "yes") listOf(128,256,512,1024) else listOf(1,8,32,64)
         for (n in levels) {
             val calls = AtomicInteger()
@@ -55,6 +58,7 @@ fun main() = runBlocking {
             val previous = java.util.concurrent.atomic.AtomicLongArray(n)
             val unexpected = java.util.concurrent.atomic.AtomicReference<String?>()
             CacheOnCue.create<String,String> {
+                clock = timer
                 maxAge = Duration.ofSeconds(60)
                 refreshAfter = null
                 source { key ->
@@ -73,18 +77,27 @@ fun main() = runBlocking {
                             repeat(500) { i ->
                                 val t = System.nanoTime()
                                 if (i%10 == 0) cache.invalidate(key)
-                                val before = Instant.now()
+                                val before = timer.instant()
                                 val hit = cache.read(key)
                                 check(hit.value == key)
                                 val end = System.nanoTime()
                                 times[id*500+i] = end-t
                                 val expected = i / 10 + 1
+                                val prior = verified
+                                if (i % 10 != 0 && prior != null && prior != hit.verifiedAt) {
+                                    val reason = when {
+                                        before < prior -> "clock-reversal"
+                                        before > prior.plusSeconds(60) -> "expired"
+                                        else -> "reloaded"
+                                    }
+                                    unexpected.compareAndSet(null, "$reason key=$id read=$i prior=$prior before=$before hit=${hit.verifiedAt}")
+                                }
                                 val actual = counts.get(id)
                                 val last = previous.getAndSet(id, end)
                                 if (actual != expected) {
                                     unexpected.compareAndSet(null,
                                         "key=$id read=$i expected=$expected actual=$actual gapNs=${t-last} durationNs=${end-t} " +
-                                            "previousVerified=$verified before=$before verified=${hit.verifiedAt} after=${Instant.now()}")
+                                            "previousVerified=$verified before=$before verified=${hit.verifiedAt} after=${timer.instant()}")
                                 }
                                 verified = hit.verifiedAt
                             }

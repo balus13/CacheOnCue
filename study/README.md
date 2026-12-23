@@ -167,3 +167,18 @@ independently calculated p99 values. Old CSVs lack the paired evidence,
 so their attribution is null. A partial or inconsistent schema fails.
 The scheduler skips a zero-duration sleep when already behind schedule.
 No scheduled read is dropped and all original timeouts remain in force.
+
+## RC33 clock control
+
+Run InventoryKt with LOAD_TEST=yes and WIDE=yes. Run once with FIXED_CLOCK=yes
+and once without it. Each key has one worker, 500 reads and 50 invalidations.
+A changed verification time between invalidations reports the previous
+timestamp, sampled time and new timestamp. Counts catch duplicate loads even
+when a fixed clock cannot distinguish writes. A fixed clock also disables
+the runtime's system-clock fast path, so do not compare timings as clock costs.
+
+Both runs with a 256 MiB Java heap cap and four active processors passed at
+128, 256, 512 and 1024 workers. Each recorded 960,000 reads and 96,000
+source calls. The core and API used the unchanged RC32 binaries. This
+bounds the heap for the trial, not total process memory. The old count
+discrepancy did not recur and its cause remains unknown.

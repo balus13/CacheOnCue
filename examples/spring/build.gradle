@@ -18,7 +18,7 @@ if (bootLine == '3') {
 }
 def starter = bootLine == '4' ? 'spring-boot4-starter' : 'spring-boot-starter'
 
-def cacheVersion = '3.0.0-RC32'
+def cacheVersion = '3.0.0-RC33'
 dependencies {
     implementation "io.github.balus13.cacheoncue:cacheoncue-${starter}:${cacheVersion}"
     runtimeOnly 'org.postgresql:postgresql:42.7.12'

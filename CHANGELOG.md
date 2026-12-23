@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC33 (private development)
+
+- Separate expiry and clock effects in Kotlin stress measurements.
+
 ## v3.0.0-RC32 (private development)
 
 - Verify source freshness, history scope and Spring review coverage.

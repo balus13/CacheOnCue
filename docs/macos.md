@@ -1,8 +1,8 @@
-# RC32 on Apple Silicon
+# RC33 on Apple Silicon
 
 Use a regular account in a native arm64 Terminal with Git, Xcode command
-line tools and Homebrew. Check out the reviewed RC32 revision in a separate clone. The launcher
-extracts the exact RC32 commit into a new private directory under your home
+line tools and Homebrew. Check out the reviewed RC33 revision in a separate clone. The launcher
+extracts the exact RC33 commit into a new private directory under your home
 folder. It ignores local changes and never starts a GitHub runner.
 
 ```bash
@@ -56,6 +56,6 @@ launcher does not run Kubernetes, the full multi-SDK matrix or hosted CI.
 
 Keep any RC22 run intact. Finish it before starting another load test on the
 same machine. Its log is historical evidence only. For independent comparison
-run the RC32 analyzer from a trusted RC32 checkout with the matching demo
+run the RC33 analyzer from a trusted RC33 checkout with the matching demo
 installed and supply the trial directory instead of a dot. Keep the installation
 for comparison. File hashes detect differences but do not attest the machine.
