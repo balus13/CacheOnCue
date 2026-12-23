@@ -187,3 +187,18 @@ executed 4,096 operations, including 1,250 origin calls on the original
 trace and 1,024 on the boundary trace. Each passed the shared-key check
 with 21 source calls. Go ran with the race detector. These are correctness
 checks, without latency guarantees.
+
+## RC18
+
+The Boot 4 demo exposed storage counters with management disabled. A real
+Prometheus 2.53.3 scrape returned four dashboard series and evaluated three
+rules. Promtool passed firing and recovery tests. Grafana 13.4.1 could
+not start its Prometheus plugin because Unix sockets were unavailable.
+Grafana 11.6.16 provisioned the dashboard and proxied four live queries.
+Headless Chromium 156 rendered all four time-series charts. At the initial
+default interval the charts were empty until refresh. Matching the local
+one-second scrape interval allowed earlier rendering.
+
+Helm lint, both render modes and strict Kubernetes server dry runs passed.
+Compose configuration passed. The host denied Unix socket creation.
+Container execution and a scheduled cluster workload remain open.

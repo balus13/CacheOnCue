@@ -41,3 +41,22 @@ isolated validation cluster, render both metrics settings and pipe each
 manifest into `kubectl apply --dry-run=server --validate=strict -f -`.
 This checks admission. It cannot exercise scheduling, CNI, secret resolution
 or live scrapes.
+
+### Verify the monitoring stack locally
+
+After installing the demo and preparing the loopback integration binaries,
+put Prometheus on PATH. Run `python3 integration/probe.py --monitor`.
+The test starts a temporary Prometheus process with the shipped rules and
+one-second scrapes, issues synthetic reads with management disabled, and
+queries every dashboard expression after substituting a one-minute rate
+interval. It requires one finite series per panel, positive read activity
+and healthy evaluations for all three rules.
+
+Set CHECK_GRAFANA=yes and GRAFANA_HOME to a disposable Grafana installation
+to provision a temporary data source and dashboard and check all four
+queries through its data proxy. Set CHROMIUM_BIN to a local headless
+Chromium executable and install Python Playwright for the rendering test.
+The data source interval must match the scrape interval. The local test
+uses one second. Use the actual scrape interval on a pilot deployment.
+All test servers listen on loopback and use temporary data directories.
+Do not point the fixture at shared infrastructure.

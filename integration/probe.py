@@ -91,7 +91,7 @@ if __name__=="__main__":
                 raise RuntimeError("Lettuce shutdown")
             print("PASS Lettuce shared connection, binary compatibility and recovery")
             sys.exit(0)
-        if stack or sys.argv[1:] in (["--spring"], ["--refresh"]):
+        if stack or sys.argv[1:] in (["--spring"], ["--refresh"], ["--monitor"]):
             env.update(PG_PORT=str(pp), PG_USER="dc", PG_PASSWORD=env["DC_PASS"],
                        REDIS_PORT=str(rp), REDIS_PASSWORD=env["DC_RPASS"],
                        PG_HOST="127.0.0.1", REDIS_HOST="127.0.0.1", DEMO_ADDRESS="127.0.0.1",
@@ -123,6 +123,17 @@ if __name__=="__main__":
                                check, sys.argv[1] in ("--stack-full", "--soak"), sys.argv[1] == "--soak")
                 sys.exit(0)
 
+            if sys.argv[1:] == ["--monitor"]:
+                from monitor import verify
+                env.update(ADMIN_ENABLED="false", DEMO_METRICS="true")
+                proc = sp.Popen(["java", "-cp", "examples/spring/build/install/cacheoncue-demo/lib/*",
+                                 "demo.InventoryKt"], env=env, stdout=sp.DEVNULL)
+                try:
+                    check("disabled")
+                    verify(env, free, halt)
+                finally:
+                    halt(proc)
+                sys.exit(0)
             refresh = sys.argv[1:] == ["--refresh"]
             if refresh:
                 env.update(CACHEONCUE_REFRESHAFTER="3s")

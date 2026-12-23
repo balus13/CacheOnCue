@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC18 (private development)
+
+- Verify live Prometheus storage series, rules and Grafana panels on loopback.
+
 ## v3.0.0-RC17 (private development)
 
 - Exercise six SDKs against a reproducible trace and verify compatibility.
