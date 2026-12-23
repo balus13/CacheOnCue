@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.20.1 (private development)
+
+- Run the Verify matrix in a private local checkout when hosted runners are unavailable.
+
 ## v2.20.0 (private development)
 
 - Audit all six SDKs on a reproducible concurrent read and invalidation workload.

@@ -1,6 +1,6 @@
 # Security policy
 
-CacheOnCue v2.20.0 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
+CacheOnCue v2.20.1 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
 
 ## Report a suspected vulnerability
 
