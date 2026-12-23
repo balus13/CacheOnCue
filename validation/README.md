@@ -199,3 +199,16 @@ movielens2001. Pass all thirteen name=log arguments to
 `python3 validation/check_recent.py` to generate the table. Without
 arguments the script validates all 78 months against the RC12 controls,
 paired counts and subset constraints.
+
+## RC21 delayed selection experiment
+
+`python3 validation/rolling_choice.py` starts each dataset with history
+ordering. After three closed months it selects recent ordering only if it
+won more hits over the preceding three months at equal load. Each decision
+is made before the current label enters the rolling totals. The test
+changes each label and checks for changes to current and earlier decisions.
+
+The delayed policy scored 5,697 versus 5,708 history hits at 7,529 loads
+on the original panel and 315 versus 311 at 576 loads on the extra periods.
+This reuses the RC16 observations. The aggregate loss of seven hits does
+not support enabling the switch. This is an offline experiment only.

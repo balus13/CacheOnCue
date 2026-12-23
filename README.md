@@ -4,7 +4,7 @@ Predictive snapshot caching for Kotlin, Java, Python, Go, TypeScript and C#.
 
 An account screen may open at the same point in each billing cycle. CacheOnCue uses payment history to propose a visit date, schedules preparation within source limits and checks snapshot freshness before display. A durable copy can survive hot-cache eviction.
 
-**[v3.0.0-RC20](RELEASE.md) · Private build** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
+**[v3.0.0-RC21](RELEASE.md) · Private build** · Java 17 or 21 · Kotlin 2.1.21 · [Apache 2.0](LICENSE) · [Project lead](AUTHORS.md)
 
 [Technical white paper](docs/white-paper.md) · [Private deployment guide](deploy/README.md)
 
@@ -83,7 +83,10 @@ The [readiness study](docs/readiness.md) compares blocking calls, stale response
 
 ## Connect a Spring Boot service
 
-The [Spring Boot 3 and 4 starters](docs/spring.md) configure PostgreSQL and Redis for a host-supplied snapshot loader. Run the [standalone demo](examples/spring/compose.yml) to check health, protected management operations and fallback after a Redis outage.
+For new applications use the [Spring Boot 4 starter](docs/spring.md).
+Boot 3 remains a separate compatibility option for existing hosts.
+Review the [Boot 3 dependency findings](SECURITY.md) before adoption.
+Both starters configure PostgreSQL and Redis for a host-supplied snapshot loader. Run the [standalone demo](examples/spring/compose.yml) to check health, protected management operations and fallback after a Redis outage.
 
 ## Combine events from multiple instances
 

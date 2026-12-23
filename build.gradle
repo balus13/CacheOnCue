@@ -182,6 +182,17 @@ project(':cacheoncue-storage') {
     }
 }
 
+// Both lines define the same CacheOnCue classes. Retain each module's own
+// capability and reject a mixed classpath for consumers of Gradle metadata.
+configure([project(':cacheoncue-spring-boot-starter'), project(':cacheoncue-spring-boot4-starter')]) { module ->
+    ['apiElements', 'runtimeElements'].each { variant ->
+        module.configurations.named(variant) {
+            outgoing.capability("${module.group}:${module.name}:${module.version}")
+            outgoing.capability("${module.group}:cacheoncue-spring-integration:${module.version}")
+        }
+    }
+}
+
 project(':cacheoncue-spring-boot4-starter') {
     // Share the implementation, configuration metadata and tests with the Boot 3 line.
     def shared = rootProject.file('framework/spring-boot-starter/src')

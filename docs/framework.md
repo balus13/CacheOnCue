@@ -1,11 +1,11 @@
-# CacheOnCue v3.0.0-RC20 · Runtime design
+# CacheOnCue v3.0.0-RC21 · Runtime design
 
 Status — private build. Kotlin 2.1.21, JVM 17 bytecode. The [verification guide](candidates.md) defines the API baseline and evaluation limits. The project has no public Maven release.
 
 The [Python SDK](python.md) owns a separate local cache. Python workers can share the same planning and admission authority over HTTP.
 
 See the [blocking read measurements](../study/fast-read.md) for the JVM fast path and its limits.
-See [shared reads](../study/shared-reads.md) for concurrent readers, allocation and the 3.0.0-RC20 trade-offs.
+See [shared reads](../study/shared-reads.md) for concurrent readers, allocation and the 3.0.0-RC21 trade-offs.
 
 ## Module boundary
 
@@ -23,8 +23,8 @@ See [shared reads](../study/shared-reads.md) for concurrent readers, allocation 
 | cacheoncue-redis-lettuce | Optional shared Redis connection | storage, Lettuce |
 | cacheoncue-cluster | [Distributed queue, leases and source limits](cluster.md) | scheduler |
 | cacheoncue-observability | [Counters, histograms and trace propagation](observability.md) | api, adaptive, Micrometer, OpenTelemetry |
-| cacheoncue-spring-boot4-starter | [Spring Boot 4 integration](spring.md) | storage, Spring MVC 7, JDBC, Actuator |
-| cacheoncue-spring-boot-starter | [Auto-configuration, management and readiness](spring.md) | storage, Spring Boot MVC, JDBC, Actuator |
+| cacheoncue-spring-boot4-starter | [Spring Boot 4, recommended](spring.md) | storage, Spring MVC 7, JDBC, Actuator |
+| cacheoncue-spring-boot-starter | [Spring Boot 3 compatibility](spring.md) | storage, Spring Boot MVC, JDBC, Actuator |
 | cacheoncue-billing | Optional payment history adapters plus the original Kotlin reference sources | api, cohorts |
 
 The generic library does not import account types. The billing adapter uses the same
@@ -40,12 +40,12 @@ destination is the local directory `build/repository`. For an independent Gradle
 point a Maven repository at that directory and include the following dependency.
 
 ```kotlin
-implementation("io.github.balus13.cacheoncue:cacheoncue-core:3.0.0-RC20")
+implementation("io.github.balus13.cacheoncue:cacheoncue-core:3.0.0-RC21")
 ```
 
-For Java, use `io.github.balus13.cacheoncue:cacheoncue-java:3.0.0-RC20` and import `io.github.balus13.cacheoncue.jdk.CacheOnCue`. The [Java build](../examples/java/build.gradle) uses the application plugin and no Kotlin compiler.
+For Java, use `io.github.balus13.cacheoncue:cacheoncue-java:3.0.0-RC21` and import `io.github.balus13.cacheoncue.jdk.CacheOnCue`. The [Java build](../examples/java/build.gradle) uses the application plugin and no Kotlin compiler.
 
-Add `io.github.balus13.cacheoncue:cacheoncue-billing:3.0.0-RC20` for the monthly
+Add `io.github.balus13.cacheoncue:cacheoncue-billing:3.0.0-RC21` for the monthly
 payment strategy. The [inventory app](../examples/consumer/build.gradle) restricts the
 CacheOnCue group to the local repository so a missing artifact fails the build.
 

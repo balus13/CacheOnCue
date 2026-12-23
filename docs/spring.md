@@ -1,6 +1,6 @@
 # Spring Boot integration
 
-Choose one starter per application. Both use the same package, properties, loader
+Use Spring Boot 4 for new integrations. Keep the Boot 3 compatibility starter for existing Boot 3 hosts. Choose one starter per application. Both use the same package, properties, loader
 and HTTP contract. Installing both places duplicate classes on the classpath.
 The demo defaults to Boot 4. Existing Boot 3 hosts can explicitly select the older demo with `-PbootLine=3`. Review the [open findings](../SECURITY.md) before using it.
 
@@ -9,8 +9,16 @@ The demo defaults to Boot 4. Existing Boot 3 hosts can explicitly select the old
 | Spring Boot 3.5.16 | cacheoncue-spring-boot-starter | -PbootLine=3 |
 | Spring Boot 4.0.10 | cacheoncue-spring-boot4-starter | -PbootLine=4 |
 
+Both starters declare the same capability in their Gradle Module Metadata.
+Gradle rejects the mixed compile and runtime graphs unless a host overrides
+conflict resolution. Maven POMs cannot express this capability. Check the
+dependency tree on Maven or POM-only builds and exclude the other starter.
+Do not resolve the conflict by forcing a Spring major version.
+
+For a Boot 3 host retaining the compatibility line use
+`implementation("io.github.balus13.cacheoncue:cacheoncue-spring-boot-starter:3.0.0-RC21")`.
 For an application already using Boot 4, replace the old dependency with
-`implementation("io.github.balus13.cacheoncue:cacheoncue-spring-boot4-starter:3.0.0-RC20")`.
+`implementation("io.github.balus13.cacheoncue:cacheoncue-spring-boot4-starter:3.0.0-RC21")`.
 Remove Boot 3 dependency management before resolving the new graph. Verify
 the host uses the Boot 4 health contributor and JDBC auto-configuration packages.
 Check both the running application and its dependency graph if the host overrides
@@ -73,3 +81,24 @@ The demo exposes detailed health only for local testing. PostgreSQL failure repo
 ## Verify fault recovery
 
 With the repository's pinned fixtures installed, run `python3 integration/probe.py --spring` after installDist. The test starts the application twice, checks disabled and protected routes, stops Redis and checks that a PostgreSQL hit avoids a source load, then restarts both stores in turn. For the isolated Compose variant run `bash examples/spring/verify-compose.sh`. It creates a unique project on loopback port 18080 and removes its own test volumes on exit.
+
+## Check the application classpath
+
+On a POM-only build, run one of these checks against the packaged application
+or its directory of runtime libraries, replacing the path as appropriate.
+
+```bash
+python3 scripts/check_spring_host.py 4 target/application.jar
+python3 scripts/check_spring_host.py 3 target/dependency
+```
+
+The check expects conventional artifact filenames in BOOT-INF/lib or a
+flat runtime directory. It rejects both starters together, missing or duplicate
+required modules, and mismatched Boot and Framework majors. Shaded or renamed
+libraries require a separate dependency review. This check does not evaluate
+security updates. See the [scope of the five advisory checks](../SECURITY.md).
+
+After building both starters locally, run
+`bash gradlew -p examples/spring verifyExclusiveStarters` to check that
+adding the second starter produces a Gradle capability conflict on both
+classpath variants. Run again with `-PbootLine=3` to test the reverse order.

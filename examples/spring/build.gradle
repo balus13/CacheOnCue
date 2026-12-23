@@ -15,8 +15,9 @@ def bootLine = providers.gradleProperty('bootLine').getOrElse('4')
 if (!(bootLine in ['3', '4'])) throw new GradleException('Choose bootLine=3 or 4')
 def starter = bootLine == '4' ? 'spring-boot4-starter' : 'spring-boot-starter'
 
+def cacheVersion = '3.0.0-RC21'
 dependencies {
-    implementation "io.github.balus13.cacheoncue:cacheoncue-${starter}:3.0.0-RC20"
+    implementation "io.github.balus13.cacheoncue:cacheoncue-${starter}:${cacheVersion}"
     runtimeOnly 'org.postgresql:postgresql:42.7.12'
 }
 
@@ -28,3 +29,28 @@ java {
 kotlin.compilerOptions.jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
 
 application { mainClass = 'demo.InventoryKt' }
+
+// Exercise an independent graph without changing the installed demo.
+tasks.register('verifyExclusiveStarters') {
+    doLast {
+        def groupId = 'io.github.balus13.cacheoncue'
+        def other = bootLine == '4' ? 'spring-boot-starter' : 'spring-boot4-starter'
+        ['compileClasspath', 'runtimeClasspath'].each { name ->
+            def graph = configurations.getByName(name).copyRecursive()
+            graph.dependencies.add(dependencies.create("${groupId}:cacheoncue-${other}:${cacheVersion}"))
+            def conflicts = graph.incoming.resolutionResult.allDependencies.findAll {
+                it instanceof org.gradle.api.artifacts.result.UnresolvedDependencyResult
+            }
+            if (conflicts.empty || !conflicts.every { failure ->
+                def cause = failure.failure
+                while (cause != null && !cause.message?.contains('cacheoncue-spring-integration')) {
+                    cause = cause.cause
+                }
+                cause != null
+            }) {
+                throw new GradleException("Expected only a Spring starter capability conflict on ${name}: ${conflicts}")
+            }
+            println "PASS mixed Spring starters rejected on ${name}"
+        }
+    }
+}

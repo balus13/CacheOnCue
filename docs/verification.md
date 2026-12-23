@@ -235,3 +235,32 @@ JDK matrix, container execution, Kubernetes scheduling and a separate TCP
 Jupyter kernel. The five cells passed in-process. The host denied network
 interface enumeration in ZeroMQ. Keep the Boot 3 findings open and use
 the [dependency review](../SECURITY.md). No release approval is implied.
+
+## RC21
+
+The RC20 checkout was reconstructed from the private branch. Its source
+archive matched the previous SHA-256
+`4662289eae72e6c00c8beba73ba2480a9e0eb7a65c92beb4c53de452974fceb2`.
+The prior day-trial log was absent after the environment restart. Its
+completion cannot be established from this checkout.
+
+The default demo selected Boot 4.0.10 and the compatibility flag selected
+Boot 3.5.16. Both passed management disabled/enabled, Redis degradation,
+PostgreSQL failure, recovery and refresh checks. Gradle rejected a second
+starter on compile and runtime classpaths in either order. The independent
+[host check](spring.md) covers ordinary library directories and packaged
+Boot applications. Maven users must run that check separately.
+
+The pinned [Spring review](../SECURITY.md) still records six artifact
+matches across five advisories on 61 Boot 3 demo coordinates. Boot 4
+had zero explicit matches on 75 coordinates. No version match is waived.
+The checks describe the synthetic application only.
+
+[Delayed selection](../validation/README.md) did not improve pooled
+useful preparations. All existing prediction defaults remain unchanged.
+
+JDK 17 and JDK 21 passed 252 tests each without skips. The 245 top-level
+JVM declarations matched the baseline. Kotlin and Java consumers, Go v2
+with the race detector, ASP.NET Core, NestJS, eleven TypeScript tests,
+fifteen Python tests and five in-process notebook cells passed locally.
+These checks do not replace the hosted matrix or deployment tests.

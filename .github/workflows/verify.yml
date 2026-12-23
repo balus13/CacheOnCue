@@ -35,9 +35,11 @@ jobs:
           python3 validation/check_calendar.py
           python3 validation/history_ties.py
           python3 validation/check_recent.py
+          python3 validation/rolling_choice.py
           python3 integration/test_refresh.py
           python3 integration/test_soak.py
           python3 scripts/test_private_kit.py
+          python3 scripts/test_spring_host.py
           CACHEONCUE_REFRESH_CYCLES=32 python3 integration/verify_refresh.py verification/refresh-rc12.csv
           PYTHONPATH=python/src python3 examples/local_read.py
       - name: Verify local NuGet package, cache behavior and ASP.NET Core over HTTP
@@ -89,7 +91,9 @@ jobs:
           ./gradlew -p examples/java clean run conformance
           python3 conformance/reference.py
           for line in 3 4; do
-            ./gradlew -p examples/spring -PbootLine="$line" clean installDist
+            flags=()
+            if [ "$line" = 3 ]; then flags=(-PbootLine=3); fi
+            ./gradlew -p examples/spring "${flags[@]}" clean installDist verifyExclusiveStarters
             python3 scripts/check_spring.py "$line"
             python3 integration/probe.py --spring
             python3 integration/probe.py --refresh

@@ -1,6 +1,6 @@
 # Security policy
 
-CacheOnCue v3.0.0-RC20 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
+CacheOnCue v3.0.0-RC21 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
 
 ## Report a suspected vulnerability
 
@@ -108,3 +108,34 @@ python3 scripts/offline_advisories.py /path/to/all.zip \
 
 The digest pins this historical comparison only. Review and update the
 database independently before any future distribution.
+
+### RC21 Spring compatibility review
+
+Use Boot 4 for new integrations. The compatibility starter retains Boot
+3.5.16 with Framework 6.2.19. The following assessment covers the shared
+CacheOnCue controller, its auto-configuration, both line adapters and the
+inventory demo. No affected usage was identified in that scope. Customer
+controllers, security rules, proxies, views and runtime overrides require
+their own review.
+
+| Spring advisory | Evidence in the starter and demo | Host review |
+| --- | --- | --- |
+| [CVE-2026-59414](https://spring.io/security/cve-2026-59414/) | Management is opt-in. CacheManagement checks a bearer credential in each operation. No EndpointRequest or PathRequest use was found. | Review host path matchers, including separately configured actuator access. |
+| [CVE-2026-47889](https://spring.io/security/cve-2026-47889/) | Servlet MVC on Tomcat. Neither WebFlux nor the Jetty server is installed in the demo. | Check reactive Jetty adapters and response cookies. |
+| [CVE-2026-59281](https://spring.io/security/cve-2026-59281/) | Responses contain structured data, metrics text or an empty body. No binding error HTML rendering. | Review escaped binding errors rendered by views. |
+| [CVE-2026-47890](https://spring.io/security/cve-2026-47890/) | No server-sent event stream or fragment rendering. | Review streamed view fragments. |
+| [CVE-2026-47884](https://spring.io/security/cve-2026-47884/) | Explicit REST mappings with no XSLT view resolution or catch-all view route. | Check implicit view selection and XSLT configuration. |
+
+For these specific advisories Spring lists Boot 3.5.18 and Framework
+6.2.20 fixes under enterprise support. Existing customers with access
+should use compatible vendor-maintained versions and repeat the review
+on their resolved application. No enterprise artifacts are bundled.
+The corresponding public fixes are Boot 4.0.10 and Framework 7.0.9.
+These are fix levels for this list only.
+
+The installed-demo check pins the reviewed coordinates and scans compiled
+starter and demo classes for selected references. It cannot prove absence
+of vulnerable behavior, especially with reflection or external configuration.
+Neither the scan nor this review suppresses an advisory. Keep the combined
+dependency check blocking public distribution until the remaining Boot 3
+risk is resolved.

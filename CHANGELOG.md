@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC21 (private development)
+
+- Recommend Boot 4, retain the Boot 3 compatibility starter and verify the Spring consumer boundary.
+
 ## v3.0.0-RC20 (private development)
 
 - Combine local regression evidence and preserve explicit release blockers.
