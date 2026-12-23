@@ -1,6 +1,6 @@
 # Security policy
 
-CacheOnCue v3.0.0-RC29 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
+CacheOnCue v3.0.0-RC30 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
 
 ## Report a suspected vulnerability
 
@@ -139,3 +139,42 @@ of vulnerable behavior, especially with reflection or external configuration.
 Neither the scan nor this review suppresses an advisory. Keep the combined
 dependency check blocking public distribution until the remaining Boot 3
 risk is resolved.
+
+### RC30 resolved inventory review (2026-12-23)
+
+The updated Maven snapshot includes two additional explicit matches on
+the RC28 Boot 3 demo. [CVE-2026-47857](https://spring.io/security/cve-2026-47857/)
+affects older Reactor Core lines. RC30 pins Reactor Core 3.8.9 on the
+Boot 3 and Lettuce paths, matching the Boot 4 demo. Both demos and the
+Lettuce recovery test passed. A host that enforces a different platform
+or BOM must verify its own resolved graph. Retest custom reactive usage.
+
+[CVE-2026-59282](https://spring.io/security/cve-2026-59282/) also matches
+spring-beans 6.2.19. The demo check now looks for selected MVC binding
+references. No explicit WebDataBinder, ModelAttribute or InitBinder usage
+was found in the reviewed starter and demo. This is not a reachability
+proof. Review host data binding and controller configuration separately.
+The vendor lists 6.2.20 under enterprise support. Keep this finding and
+the five above open.
+
+| RC30 inventory | Distinct coordinates | Explicit version matches |
+|---|---:|---:|
+| JVM modules including tests | 170 | 7 |
+| Boot 3 demo | 61 | 7 |
+| Boot 4 demo | 75 | 0 |
+| SDK and NestJS npm locks | 98 | 0 |
+
+The seven pairs represent six distinct advisories. The full and Boot 3
+lists overlap. Both scans use explicit versions, ignore withdrawn records
+and do not evaluate ranges. Zero matches is not a security clearance.
+For repeatability, download the [npm database](https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip)
+and Maven database separately. Run private_audit.py and resolve the graphs
+as above, then use the corresponding snapshot digests:
+
+```sh
+python3 scripts/offline_advisories.py /path/to/Maven.zip --inventory build/resolved.json --sha256 45766041773f2e9dd80367bdf8495f6a153c2346474e3264a48b81a696b86879
+python3 scripts/offline_advisories.py /path/to/npm.zip --npm --sha256 07eee1466d0ac72221fc0f95087431aca9dabcf807a8cd914261b57cbb7f6ce6
+```
+
+Use new digests only after reviewing a refreshed inventory. No waiver
+or external publication is authorized.

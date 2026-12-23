@@ -45,6 +45,7 @@ jobs:
           python3 integration/test_analyze.py
           python3 scripts/test_private_kit.py
           python3 scripts/test_spring_host.py
+          python3 scripts/test_advisories.py
           CACHEONCUE_REFRESH_CYCLES=32 python3 integration/verify_refresh.py verification/refresh-rc12.csv
           PYTHONPATH=python/src python3 examples/local_read.py
       - name: Verify local NuGet package, cache behavior and ASP.NET Core over HTTP

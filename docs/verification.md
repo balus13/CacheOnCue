@@ -302,3 +302,16 @@ See [the evaluation](../validation/README.md#rc28-independent-results)
 for 102 months of comparisons across 17 slices and 20 orderings, including
 the separate exploratory period. The timing and cost changes are opt-in.
 Previous open infrastructure and Boot 3 reviews remain separate.
+
+## RC29 and RC30
+
+RC29 added matched tail measurements. In one 9,000-read Linux smoke run
+under concurrent builds, all reads completed without source calls, timeouts
+or errors. Across the slowest 1% of each interval, mean scheduled latency
+was 117.231 ms. Dispatch contributed 27.74%, worker queueing 18.46% and
+the HTTP round trip 53.80%. This includes client and loopback overhead.
+Attribution cannot be reconstructed for the older RC28 outlier.
+
+RC30 checked both Spring lines, rejected mixed starter classpaths and
+exercised outage, refresh and recovery. Lettuce passed on Reactor 3.8.9.
+See the [resolved inventory review](../SECURITY.md) for the six open advisories.

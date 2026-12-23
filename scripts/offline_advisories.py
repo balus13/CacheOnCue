@@ -1,4 +1,4 @@
-"""Compare public Maven OSV explicit version lists with local Gradle inventory."""
+"""Compare Maven or npm OSV explicit version lists with local inventories."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -9,22 +9,32 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("database", type=Path)
 parser.add_argument("--inventory", type=Path, action="append")
 parser.add_argument("--sha256", help="Require a previously reviewed OSV archive digest")
+parser.add_argument("--npm", action="store_true", help="Check the npm lock inventory from private_audit.py")
 args = parser.parse_args()
+ecosystem = "npm" if args.npm else "Maven"
 if args.sha256 and hashlib.sha256(args.database.read_bytes()).hexdigest() != args.sha256:
-    raise ValueError("Unexpected Maven database digest")
+    raise ValueError("Unexpected OSV database digest")
 graphs = {}
 for path in args.inventory or [Path("build/audit.json")]:
     if path in graphs:
         raise ValueError("Duplicate inventory")
     deps = set()
-    for coordinate in json.loads(path.read_text())["declared_gradle"]:
-        group, artifact, version = coordinate.split(":")
-        if not group or not artifact or not version:
-            raise ValueError("Invalid coordinate")
-        if group != "io.github.balus13.cacheoncue":
-            deps.add((group + ":" + artifact, version))
+    inventory = json.loads(path.read_text())
+    if args.npm:
+        for location, version in inventory["npm"].items():
+            parent, marker, name = location.rpartition("/node_modules/")
+            if not parent or not marker or not name or not version:
+                raise ValueError("Invalid npm entry")
+            deps.add((name, version))
+    else:
+        for coordinate in inventory["declared_gradle"]:
+            group, artifact, version = coordinate.split(":")
+            if not group or not artifact or not version:
+                raise ValueError("Invalid coordinate")
+            if group != "io.github.balus13.cacheoncue":
+                deps.add((group + ":" + artifact, version))
     if not deps:
-        raise ValueError("No external Maven coordinates")
+        raise ValueError("No external coordinates")
     graphs[path] = deps
 deps = set.union(*graphs.values())
 issues = set()
@@ -38,7 +48,7 @@ with zipfile.ZipFile(args.database) as database:
             continue
         for affected in advisory.get("affected", []):
             package = affected.get("package", {})
-            if package.get("ecosystem") != "Maven":
+            if package.get("ecosystem") != ecosystem:
                 continue
             seen += 1
             for v in affected.get("versions", []):
@@ -46,10 +56,10 @@ with zipfile.ZipFile(args.database) as database:
                 if key in deps:
                     issues.add((*key, advisory["id"]))
 if seen == 0:
-    raise ValueError("No Maven records")
+    raise ValueError(f"No {ecosystem} records")
 for path, graph in graphs.items():
     matches = sorted(issue for issue in issues if issue[:2] in graph)
-    print(path, "Explicit Maven version matches", len(matches), "coordinates checked", len(graph))
+    print(path, f"Explicit {ecosystem} version matches", len(matches), "coordinates checked", len(graph))
     for issue in matches:
         print(*issue)
 if issues:

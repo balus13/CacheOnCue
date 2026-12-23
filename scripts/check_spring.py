@@ -28,13 +28,15 @@ print("PASS isolated Spring Boot", args.line, expected.name)
 boot = "3.5.16" if args.line == "3" else "4.0.10"
 framework = "6.2.19" if args.line == "3" else "7.0.11"
 for artifact, pin in (("spring-boot", boot), ("spring-boot-autoconfigure", boot),
-                      ("spring-web", framework), ("spring-webmvc", framework)):
+                      ("spring-web", framework), ("spring-webmvc", framework),
+                      ("spring-beans", framework), ("reactor-core", "3.8.9")):
     if list(base.glob(f"{artifact}-[0-9]*.jar")) != [base / f"{artifact}-{pin}.jar"]:
         raise SystemExit(f"Review {artifact} version before changing the Spring assessment")
 if any(base.glob("spring-webflux-*.jar")) or any(base.glob("jetty-server-*.jar")):
     raise SystemExit("Review reactive adapter and cookie handling")
 review = {
     "CVE-2026-59414": (b"/EndpointRequest", b"/PathRequest"),
+    "CVE-2026-59282": (b"/WebDataBinder", b"/ModelAttribute;", b"/InitBinder;"),
     "CVE-2026-47889": (b"/JettyCoreHttpHandlerAdapter", b"/JettyCoreServerHttpResponse"),
     "CVE-2026-59281": (b"/EscapedErrors", b"getFieldErrors", b"getFieldError"),
     "CVE-2026-47890": (b"/SseEmitter", b"/FragmentsRendering", b"/ServerSentEvent", b"text/event-stream"),
@@ -51,4 +53,4 @@ for jar in (expected, demo):
             for advisory, markers in review.items():
                 if any(marker in data for marker in markers):
                     raise SystemExit(f"Review {advisory} in {jar.name}/{name}")
-print("PASS reviewed Spring demo assumptions for five advisories")
+print("PASS reviewed Spring demo assumptions for six advisories")

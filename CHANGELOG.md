@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC30 (private development)
+
+- Review resolved dependencies and update the Boot 3 Reactor baseline.
+
 ## v3.0.0-RC29 (private development)
 
 - Attribute latency on the slowest individual requests and audit scheduler lag.
