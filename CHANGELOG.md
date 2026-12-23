@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.19.0 (private development)
+
+- Add opt-in adaptive eviction driven by bounded key-only history.
+
 ## v2.18.0 (private development)
 
 - Reuse striped nodes on replacement and allocate backing indexes lazily.
