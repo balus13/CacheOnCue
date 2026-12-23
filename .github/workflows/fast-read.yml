@@ -1,7 +1,7 @@
-name: Private evaluation
+name: Blocking read benchmark
 on:
   push:
-    branches: [feature/fast-read]
+    branches: [feature/v2.7.0]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +18,6 @@ jobs:
           export JAVA_HOME="$JAVA_HOME_21_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
           bash gradlew publish :cacheoncue-core:test :cacheoncue-java:test
-          python3 scripts/check_jvm_api.py --snapshot . > build/current.txt
-          diff -u verification/jvm-api.txt build/current.txt || true
+          python3 scripts/check_jvm_api.py
           bash gradlew -p quality spotlessCheck detekt
           bash study/reads.sh

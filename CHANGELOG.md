@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.7.0 (private development)
+
+- Avoid coroutine setup on fresh blocking reads in the JVM runtime. Keep the custom cache fallback and add regression coverage.
+
 ## v2.6.0 (private development)
 
 - Add local SDK launch instructions to the site and assemble an offline private kit with SHA-256 verification.
