@@ -1,10 +1,10 @@
-# CacheOnCue for Go 2.15.0
+# CacheOnCue for Go 2.16.0
 
 The [Go module](../go/go.mod) requires Go 1.22 or later and uses only the standard library. Read the [inventory example](../go/example_test.go) to see two reads share a snapshot. The module lives in a private checkout. To use it in a separate application, point a local replace directive at the absolute path to the go directory.
 
 ```sh
 go mod edit -replace github.com/balus13/CacheOnCue/go/v2=/absolute/path/to/CacheOnCue/go
-go mod edit -require github.com/balus13/CacheOnCue/go/v2@v2.15.0
+go mod edit -require github.com/balus13/CacheOnCue/go/v2@v2.16.0
 ```
 
 Import the module as cacheoncue. The local version does not identify a published release.

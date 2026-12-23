@@ -9,7 +9,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'io.github.balus13.cacheoncue:cacheoncue-java:2.15.0'
+    implementation 'io.github.balus13.cacheoncue:cacheoncue-java:2.16.0'
 }
 
 application { mainClass = 'Inventory' }

@@ -60,4 +60,25 @@ class StripedOrderTest {
         store.remove("b")
         assertNull(store.read("b"))
     }
+
+    @Test
+    fun tierProbeDoesNotCompareUnrelatedHotKeys() {
+        var comparisons = 0
+        class Key(val id: Int) {
+            override fun hashCode() = id
+            override fun equals(other: Any?): Boolean {
+                comparisons++
+                return other is Key && other.id == id
+            }
+        }
+        val store = StripedMemoryStorage<Key, Int>(512, 256, 1)
+        repeat(512) { store.write(Key(it), Snapshot(it, Instant.EPOCH), Tier.HOT) }
+        comparisons = 0
+        assertEquals(Tier.BACKING, store.tierOf(Key(0)))
+        assertEquals(Tier.HOT, store.tierOf(Key(256)))
+        assertNull(store.tierOf(Key(513)))
+        assertTrue(comparisons <= 2)
+        assertEquals(0, store.writeAndEvict(Key(512), Snapshot(512, Instant.EPOCH), Tier.HOT)?.id)
+        assertEquals(Tier.BACKING, store.tierOf(Key(256)))
+    }
 }
