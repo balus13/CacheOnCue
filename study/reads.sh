@@ -6,7 +6,8 @@ case "${1:-reads}" in
     reads) fixture=Reads ;;
     shared) fixture=SharedReads ;;
     costs) fixture=StripeCosts ;;
-    *) echo "Usage: bash study/reads.sh [shared|costs [revision]]" >&2; exit 2 ;;
+    scale) fixture=ReaderScale ;;
+    *) echo "Usage: bash study/reads.sh [shared|costs|scale [revision]]" >&2; exit 2 ;;
 esac
 out="$PWD/build/reads"
 mkdir -p "$out"
@@ -39,6 +40,13 @@ bash gradlew -p examples/java installDist
 launcher=$(find "$tmp/examples/java/build/install" -type f -path '*/bin/*' ! -name '*.bat' | head -1)
 cd "$out"
 java -version
+if [[ "$fixture" == ReaderScale ]]; then
+    for readers in 8 16 32; do
+        "$launcher" 'profile.ReaderScale.rotate' -foe true -t "$readers" -f 2 -wi 2 -i 4 -w 400ms -r 500ms \
+            -prof gc -jvmArgs '-Xms256m -Xmx256m' -rf json -rff "scale-$readers.json"
+    done
+    exit 0
+fi
 if [[ "$fixture" == StripeCosts ]]; then
     "$launcher" 'profile.StripeCosts.*' -t 1 -foe true -f 2 -wi 3 -i 4 -w 400ms -r 500ms \
         -prof gc -jvmArgs '-Xms256m -Xmx256m' -rf json -rff costs.json

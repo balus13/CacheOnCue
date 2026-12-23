@@ -1,11 +1,11 @@
-# CacheOnCue v2.16.0 · Runtime design
+# CacheOnCue v2.17.0 · Runtime design
 
 Status — private build. Kotlin 2.1.21, JVM 17 bytecode. The [verification guide](candidates.md) defines the API baseline and evaluation limits. The project has no public Maven release.
 
 The [Python SDK](python.md) owns a separate local cache. Python workers can share the same planning and admission authority over HTTP.
 
 See the [blocking read measurements](../study/fast-read.md) for the JVM fast path and its limits.
-See [shared reads](../study/shared-reads.md) for concurrent readers, allocation and the 2.16.0 trade-offs.
+See [shared reads](../study/shared-reads.md) for concurrent readers, allocation and the 2.17.0 trade-offs.
 
 ## Module boundary
 
@@ -39,12 +39,12 @@ destination is the local directory `build/repository`. For an independent Gradle
 point a Maven repository at that directory and include the following dependency.
 
 ```kotlin
-implementation("io.github.balus13.cacheoncue:cacheoncue-core:2.16.0")
+implementation("io.github.balus13.cacheoncue:cacheoncue-core:2.17.0")
 ```
 
-For Java, use `io.github.balus13.cacheoncue:cacheoncue-java:2.16.0` and import `io.github.balus13.cacheoncue.jdk.CacheOnCue`. The [Java build](../examples/java/build.gradle) uses the application plugin and no Kotlin compiler.
+For Java, use `io.github.balus13.cacheoncue:cacheoncue-java:2.17.0` and import `io.github.balus13.cacheoncue.jdk.CacheOnCue`. The [Java build](../examples/java/build.gradle) uses the application plugin and no Kotlin compiler.
 
-Add `io.github.balus13.cacheoncue:cacheoncue-billing:2.16.0` for the monthly
+Add `io.github.balus13.cacheoncue:cacheoncue-billing:2.17.0` for the monthly
 payment strategy. The [inventory app](../examples/consumer/build.gradle) restricts the
 CacheOnCue group to the local repository so a missing artifact fails the build.
 
@@ -96,6 +96,8 @@ Calling prepare directly after completion can fetch again. The optional
 ## Concurrent memory reads on the JVM
 
 Choose striped memory for a shared cache with concurrent reads spread over many keys. Use the default store when you need one global LRU or expect large imbalances across keys. See the [measurements and reproduction steps](../study/striped-reads.md).
+
+For balanced traffic, `StripedMemoryStorage.forReaders<K, V>(4096, 512, 16)` in Kotlin or `.stripedForReaders(4096, 512, 16)` on the Java builder chooses a fixed count at construction. The reader estimate is a sizing hint only. See the [8–32 reader study](../study/reader-scale.md).
 
 Kotlin
 
