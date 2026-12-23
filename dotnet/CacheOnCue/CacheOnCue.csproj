@@ -5,7 +5,7 @@
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <PackageId>CacheOnCue</PackageId>
-    <Version>3.0.0-RC23</Version>
+    <Version>3.0.0-RC24</Version>
     <Authors>Valentin Telegin</Authors>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <Description>Process-local snapshots and optional JVM prediction for .NET.</Description>

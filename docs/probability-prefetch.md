@@ -155,3 +155,14 @@ prefers the nearest maximum, then the earlier day, requiring at least two extra
 historical matches and a gain of at least 5% of qualifying returns.
 Do not interpret the original probability as calibrated for the shifted window.
 See the [paired replay](../validation/README.md) before opting in.
+
+## Experimental window policies (JVM)
+
+RC24 adds `AdaptiveWindows(month, zone, outcomes)` for the three-day radius.
+Fit on all issued predictions in one source, including finalized non-returns.
+Pass the unchanged forecast and its RC22 suggested center to `pooledCenter`.
+It compares full windows against the incumbent within a broader forecast-day
+cohort (plus or minus three days), keeping the original clipped edges.
+A shift requires 20 known returns and at least two additional matches covering
+at least 5% of those returns. Only prior closed months known at issue time count.
+This optional simulation policy changes neither eligibility nor budget.

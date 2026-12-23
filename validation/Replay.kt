@@ -129,6 +129,8 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                 check(byHistory.size == selected.size)
                 check(byHistory.all { plans[it].reason in setOf(PrefetchReason.SELECTED, PrefetchReason.BUDGET) })
                 record("by-history", byHistory)
+                val windows = AdaptiveWindows(month, ZoneOffset.UTC, past)
+                var pooledHits = 0
                 var moved = 0
                 var gained = 0
                 var lost = 0
@@ -141,12 +143,15 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     check(YearMonth.from(advised) == month && kotlin.math.abs(original.dayOfMonth - advised.dayOfMonth) <= 3)
                     val actual = rows[key].actual
                     fun useful(date: LocalDate) = actual > 0 && kotlin.math.abs(date.dayOfMonth - actual) <= 3
+                    val pooled = windows.pooledCenter(original, advised)
+                    if (useful(pooled)) pooledHits++
                     if (original != advised) moved++
                     if (useful(advised)) hits++
                     if (!useful(original) && useful(advised)) gained++
                     if (useful(original) && !useful(advised)) lost++
                 }
                 if (System.getenv("MONTHLY_PAIRS") == "yes") {
+                    println("WINDOWS $seed $month ${byHistory.size} $hits $pooledHits")
                     println("CENTER $seed $month ${byHistory.size} ${hits - gained + lost} $hits $moved $gained $lost")
                 }
                 val responsive = model.planByRecentHistory(candidates, budget, keys.associateWith { rows[it].days })

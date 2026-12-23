@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC24 (private development)
+
+- Select optional window centers using closed calendar cohorts.
+
 ## v3.0.0-RC23 (private development)
 
 - Analyze partial and verified recovery trials without changing a running test.
