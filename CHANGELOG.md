@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.10.0 (private development)
+
+- Add per-cohort monthly model selection and empirical prediction intervals. Keep existing scheduling and SDK defaults unchanged.
+
 ## v2.9.0 (private development)
 
 - Add optional cohort calibration for first-event dates, with a chronological evaluation against 2.8.0. Existing defaults are unchanged.

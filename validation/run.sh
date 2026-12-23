@@ -7,15 +7,17 @@ git archive HEAD | tar -x -C "$tmp"
 cd "$tmp"
 source_name=$1
 fetch() {
-  curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 90 --max-filesize 50000000 "$1" -o data.zip
+  curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 90 --max-filesize 70000000 "$1" -o data.zip
 }
 case "$source_name" in
   cdnow) fetch https://www.brucehardie.com/datasets/CDNOW_master.zip || fetch https://brucehardie.com/datasets/CDNOW_master.zip ;;
   retail) fetch https://archive.ics.uci.edu/static/public/352/online+retail.zip || fetch https://archive.ics.uci.edu/static/public/352/online%2Bretail.zip ;;
+  retail2010) fetch https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip ;;
+  movielens|movielens2008) fetch https://files.grouplens.org/datasets/movielens/ml-10m.zip ;;
   *) exit 2 ;;
 esac
 python3 -m venv env
-if [[ "$source_name" == retail ]]; then
+if [[ "$source_name" == retail* ]]; then
   env/bin/pip install --quiet openpyxl==3.1.5 et-xmlfile==2.0.0
 fi
 export CASES="$tmp/cases.txt"
