@@ -179,3 +179,11 @@ the RC12 ranking as the comparison point for fresh time periods.
 [Paired replay](../validation/README.md) reproduced the original controls
 and added twelve previously unscored months. The extra periods do not
 constitute a new independent corpus. No default change was justified.
+
+## RC17
+
+All six SDKs passed both [parity traces](../study/README.md). Each
+executed 4,096 operations, including 1,250 origin calls on the original
+trace and 1,024 on the boundary trace. Each passed the shared-key check
+with 21 source calls. Go ran with the race detector. These are correctness
+checks, without latency guarantees.

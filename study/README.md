@@ -134,3 +134,13 @@ Dispatch measures lateness at submission, worker measures executor wait and
 HTTP measures time in the request. Each p99 is computed separately, so
 percentiles cannot be summed. The original scheduled and queue columns stay
 comparable with earlier runs. HTTP includes local scheduling and transport.
+
+### SDK boundary parity
+
+Run `bash study/parity.sh` from a committed checkout. With cached
+Gradle dependencies use OFFLINE=yes. Each SDK must follow the original
+2,048-operation trace and another 2,048 operations in repeated blocks
+covering exact expiry, a one-second overrun, backward time, explicit refresh
+and invalidation at an unchanged timestamp. Each expected generation is
+checked, with 1,250 and 1,024 loads respectively. These are deterministic
+single-key semantics, independent of throughput.

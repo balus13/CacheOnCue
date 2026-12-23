@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC17 (private development)
+
+- Exercise six SDKs against a reproducible trace and verify compatibility.
+
 ## v3.0.0-RC16 (private development)
 
 - Compare fixed and reduced budgets on previously unused calendar periods.
