@@ -26,3 +26,17 @@ The original seven-row v1 fixture still runs separately in Verify.
 A remote plan does not make local snapshots shared. Applications must isolate keys by
 authorization scope and propagate invalidations to each host. Compare observable results,
 not identical method names or failure types.
+
+## Repeatable regression check
+
+Use `bash study/sdk-audit.sh` and then
+`python3 study/regression.py study/rc4-load.csv build/sdk-load.csv`.
+A missing SDK, trial, invalid call count or inconsistent throughput fails the run.
+Investigate a median throughput loss over 20% or p99 growth over 30% on an isolated
+host with the same environment. These are local alert thresholds, not service
+objectives. Test the gate with `python3 study/test_regression.py`.
+
+The RC4 replay recorded 945,000 reads and 94,500 loads across 72 samples.
+All 24 cells passed the screening thresholds against the earlier SDK study.
+The host was shared, Kotlin included new diagnostics and the JVM code used the
+unchanged RC1 implementation. Timing variation cannot be attributed to one patch.

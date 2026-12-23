@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC4 (private development)
+
+- Check all SDK measurement cells for behavioral and performance regressions.
+
 ## v3.0.0-RC3 (private development)
 
 - Exercise bounded retention and repeated recovery across six clients.
