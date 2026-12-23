@@ -39,7 +39,7 @@ private class Scores {
     }
 }
 
-private class Trial(val estimate: PersonalEstimate, val last: Int, val frequency: Int, val actual: Int)
+private class Trial(val estimate: PersonalEstimate, val last: Int, val frequency: Int, val actual: Int, val days: List<Int>)
 
 // Learn only from closed months. Use the same forecast window as the other selectors.
 private class OnlineRanker {
@@ -118,12 +118,18 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     plan.endInclusive == month.atDay(minOf(month.lengthOfMonth(), date.dayOfMonth + 3))
             })
             if (benefit == 2) {
+                val byDay = model.planByDay(candidates, budget, activity)
+                    .filter { it.reason == PrefetchReason.SELECTED }.map { it.key }
+                check(byDay.size == selected.size)
+                check(byDay.all { plans[it].reason in setOf(PrefetchReason.SELECTED, PrefetchReason.BUDGET) })
+                record("by-day", byDay)
+                val personal = model.planByHistory(candidates, budget, keys.associateWith { rows[it].days })
+                check(personal.map { it.usefulProbability } == plans.map { it.usefulProbability })
+                val byHistory = personal.filter { it.reason == PrefetchReason.SELECTED }.map { it.key }
+                check(byHistory.size == selected.size)
+                check(byHistory.all { plans[it].reason in setOf(PrefetchReason.SELECTED, PrefetchReason.BUDGET) })
+                record("by-history", byHistory)
                 if (seed == 212) {
-                    val byDay = model.planByDay(candidates, budget, activity)
-                        .filter { it.reason == PrefetchReason.SELECTED }.map { it.key }
-                    check(byDay.size == selected.size)
-                    check(byDay.all { plans[it].reason in setOf(PrefetchReason.SELECTED, PrefetchReason.BUDGET) })
-                    record("by-day", byDay)
                     val cautious = ProbabilityPrefetch.fitCautious(month, ZoneOffset.UTC, past, 2.0, 1.0)
                     val safeKeys = cautious.plan(candidates, budget, activity)
                         .filter { it.reason == PrefetchReason.SELECTED }.map { it.key }
@@ -152,6 +158,10 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
     val policy = totals.getValue("auto-2")
     val frequent = totals.getValue("matched-frequent")
     check(policy.loads == frequent.loads)
+    val day = totals.getValue("by-day")
+    val history = totals.getValue("by-history")
+    check(day.loads == policy.loads && history.loads == policy.loads)
+    println("HISTORY_TIES $seed ${day.loads} ${day.hits} ${history.hits}")
     println("TIES $seed ${policy.loads} ${policy.hits} ${frequent.hits}")
 }
 
@@ -256,7 +266,7 @@ fun main() {
             if (individual.shifted) shiftedHistory++
             if (decision.date != null) {
                 val count = row.subList(4, row.lastIndex).takeLast(12).count { it != "0" }
-                trials.getOrPut(month) { mutableListOf() }.add(Trial(decision, history.last(), count, actual))
+                trials.getOrPut(month) { mutableListOf() }.add(Trial(decision, history.last(), count, actual, row.subList(4, row.lastIndex).map(String::toInt)))
             }
             personal.record(history, decision.date?.dayOfMonth, actual, month.lengthOfMonth())
             logOutcome(actual)

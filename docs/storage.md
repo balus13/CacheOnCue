@@ -1,4 +1,4 @@
-# PostgreSQL and Redis · v3.0.0-RC11
+# PostgreSQL and Redis · v3.0.0-RC12
 
 The optional `cacheoncue-storage` module implements `Cache<String, V>` for synthetic
 workloads. It accepts the same jobs as the [scheduler](scheduler.md). Use an opaque
@@ -8,7 +8,7 @@ codec version. Enforce access before every call. Keep the JDBC search path fixed
 ## Wire a cache
 
 Follow the [local Maven instructions](framework.md). Add
-`io.github.balus13.cacheoncue:cacheoncue-storage:3.0.0-RC11` and provide a PostgreSQL
+`io.github.balus13.cacheoncue:cacheoncue-storage:3.0.0-RC12` and provide a PostgreSQL
 JDBC driver and a DataSource. The host owns that DataSource and its connection pool.
 Use auto-commit, bounded pool waits, connection and network timeouts. Run
 `PostgresSnapshots(pool, namespace).install()` during setup with DDL privileges.
@@ -91,3 +91,17 @@ Inspect metrics() for cumulative reads, total elapsed read nanoseconds, hot and
 backing hits, misses, promotions, source calls, failures, conflicts and invalidations.
 Counts are process-local. Failed reads contribute to elapsed time. A Redis outage can
 produce failures for both lookup and promotion on the same read.
+
+## Background refresh and concurrent changes
+
+A reader can see a fresh enough payload for a revision that another worker
+has already replaced. Before a scheduled background refresh calls the source,
+the worker checks the durable head again without reusing a metadata hint.
+If the revision has changed, it skips that obsolete request. This costs
+one additional metadata read per scheduled attempt. A database error in
+that check counts as a background failure and prevents dispatch.
+
+The final conditional write still checks the expected revision. Another
+writer can commit after the preliminary check, so deployments must still
+handle conflicts. This does not guarantee a single load across processes.
+Manual refresh and demand misses keep their existing behavior.

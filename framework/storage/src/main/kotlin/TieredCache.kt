@@ -276,6 +276,10 @@ internal constructor(
             currentCoroutineContext()[CacheObservation] ?: kotlin.coroutines.EmptyCoroutineContext
         ) {
             try {
+                // A local or peer refresh can finish while this read is fetching hot bytes.
+                // Check the ledger without revision reuse before spending source capacity.
+                // The commit still checks the expected revision for changes after this read.
+                if (durable { db.head(key) }?.revision != head.revision) return@launch
                 load(key, head, Tier.HOT)
             } catch (failure: Exception) {
                 ensureActive()

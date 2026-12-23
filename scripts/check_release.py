@@ -8,7 +8,7 @@ for f in ['NOTICE','LICENSE','AUTHORS.md','CITATION.cff','SECURITY.md','README.m
     require((root/f).is_file(),f)
 require('Apache-2.0' in (root/'CITATION.cff').read_text(),'Citation license')
 for md in root.rglob('*.md'):
-    if set(md.parts)&{'.tools','.servers','build','.git'}:continue
+    if set(md.parts)&{'.tools','.servers','build','.git','node_modules'}:continue
     for ref in re.findall(r'\]\(([^)]+)\)',md.read_text()):
         if ref.startswith(('https://','http://','#')):continue
         path=(md.parent/ref.split('#')[0]).resolve()

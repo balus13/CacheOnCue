@@ -82,3 +82,40 @@ Caffeine 3.2.0 and Guava 33.4.8-jre. Median per-round p50 in nanoseconds follows
 | Caffeine | 105.0 | 65.0 | 75.0 | 80.0 |
 | Guava | 150.5 | 120.0 | 75.5 | 100.0 |
 | RedisTCP | 19619.5 | 25292.0 | 23580.0 | 26089.0 |
+
+### Refreshes during Redis outages
+
+Install the Spring demo and provision the isolated PostgreSQL and Redis test
+binaries as in Verify. From the repository root run the commands below.
+
+```sh
+export CACHEONCUE_REFRESH_CYCLES=32
+python3 integration/probe.py --refresh-load
+python3 integration/verify_refresh.py
+```
+
+Each cycle offers 600 reads at 60 requests per second in each of three
+consecutive phases, with Redis online, offline and restarted. The default
+is one cycle. Thirty-two cycles offer 57,600 reads over sixteen minutes
+plus setup overhead. Revision reuse is off. Background refresh is set to
+three seconds in the child application. Check the process exit status in
+addition to the CSV validator. Only the live process has individual read
+timestamps, failure counters and the complete source-call guard.
+
+A read cannot return a revision below one already observed by a request
+that completed before it began. Overlapping requests may complete out of
+order. Each interval requires revision progress, one hit per read, no
+conflicts, no database or background failures, and no hot hits while Redis
+is unavailable. A cold hot tier may need one or more durable reads on restart.
+The CSV contains only aggregates. A partial file must fail verification.
+
+The RC12 stable-snapshot driver records the origin counter and expected
+value once per child process, after the intentional management checks.
+It compares all subsequent measured reads against that value across
+rate changes, Redis outages and restarts. Any source call between
+intervals fails the next interval before traffic is submitted. Older
+runs reset their reference value for each interval.
+
+See the [RC12 aggregate intervals](../verification/refresh-rc12.csv).
+To verify the recorded run from the repository root, use
+`CACHEONCUE_REFRESH_CYCLES=32 python3 integration/verify_refresh.py verification/refresh-rc12.csv`.

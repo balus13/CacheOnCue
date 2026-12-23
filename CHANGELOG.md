@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.0.0-RC12 (private development)
+
+- Add optional per-key window ranking and compare eleven replay windows.
+- Skip obsolete background loads when a newer durable revision is already visible.
+- Separate recovery failure types and verify revision ordering across Redis restarts.
+
 ## v3.0.0-RC11 (private development)
 
 - Add a separate Spring Boot 4 starter and distinguish scheduled refresh from hot-tier recovery.

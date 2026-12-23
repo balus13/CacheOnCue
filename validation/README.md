@@ -120,7 +120,7 @@ Set MONTHLY_PAIRS=yes when running validation/run.sh with each source name.
 For example, use `MONTHLY_PAIRS=yes bash validation/run.sh movielens2003 > build/movie.out`.
 Use validation/journey.sh for Journey. Pass name=log arguments to
 validation/check_calendar.py to regenerate rows on standard output.
-The ten names appear in the first column. Only aggregate results are retained.
+For RC12 include the eleventh dataset described below. Only aggregate results are retained.
 
 | Window | Loads | Default | By day | Frequency | Logistic |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -133,3 +133,36 @@ The 2003 window was scored for the first time after defining the rule. It
 shares a corpus and may share users with other MovieLens periods. Journey
 results were already known during development. The pooled total weights
 windows by volume. It does not establish superiority on an unseen client.
+
+## Per-key window ranking in RC12
+
+The [monthly results](history.csv) extend the ten prior windows with MovieLens
+June through November 2002. The additional period was evaluated after fixing
+the six-month smoothing weight. The original calendar baseline stays in
+calendar.csv. Each monthly row uses equal load counts and the same decision
+threshold. The replay also checks every key's admission score before ranking.
+A hit counts the first qualifying event in the selected date window.
+
+| Evaluation | Loads | Default | Calendar | Per-key | Frequency | Logistic |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ten prior windows | 7,102 | 4,940 | 5,129 | 5,423 | 5,032 | 5,078 |
+| MovieLens 2002 | 427 | 251 | 284 | 285 | 260 | 275 |
+| All eleven | 7,529 | 5,191 | 5,413 | 5,708 | 5,292 | 5,353 |
+
+Of the 295 additional hits over calendar ranking, 241 came from Complete
+Journey. Excluding that dataset gives 2,970 versus 2,916 at 4,450 loads.
+Online Retail 2010 lost four hits and MovieLens 2007 lost seven. The 2002
+difference is just one hit on the primary ordering. These windows share
+corpora and potentially users. An unseen client may behave differently.
+
+Run `python3 validation/check_calendar.py` and `python3 validation/history_ties.py`.
+The first command checks all 60 prior monthly control rows and six additional
+months. The second checks [twenty orderings](history-ties.csv) per dataset.
+To regenerate the two CSVs pass all eleven name=log arguments to each script
+and redirect standard output to a temporary file. Run each replay with
+MONTHLY_PAIRS=yes. The new source name is movielens2002.
+
+The pooled gain ranged from 279 to 328 hits over the twenty input orders.
+Without Journey the range was 52 to 71. The 2002 comparison varied from zero
+to seven extra hits, with one tie. Permutations measure sensitivity to ties
+on fixed observations. They do not add independent trials.

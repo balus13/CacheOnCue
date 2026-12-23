@@ -176,11 +176,38 @@ private constructor(
         activeMonths: Map<K, Int> = emptyMap(),
     ): List<PrefetchDecision<K>> = rank(candidates, budget, activeMonths, true)
 
+    /**
+     * Apply a per-key window history to ordering only. Histories are contiguous closed months,
+     * oldest first. Zero means no return. All dated candidates must have prior activity.
+     */
+    fun <K : Any> planByHistory(
+        candidates: List<Pair<K, PersonalEstimate>>,
+        budget: Int,
+        histories: Map<K, List<Int>>,
+    ): List<PrefetchDecision<K>> {
+        val activity = mutableMapOf<K, Int>()
+        val coverage = mutableMapOf<K, Pair<Int, Int>>()
+        for ((key, estimate) in candidates) {
+            val date = estimate.date ?: continue
+            val days = histories.getValue(key)
+            require(days.size in 1..24)
+            days.asReversed().forEachIndexed { i, day ->
+                require(day in 0..month.minusMonths(i + 1L).lengthOfMonth())
+            }
+            val recent = days.takeLast(12)
+            activity[key] = recent.count { it > 0 }
+            val hits = recent.count { it > 0 && abs(it - date.dayOfMonth) <= radius }
+            coverage[key] = hits to recent.size
+        }
+        return rank(candidates, budget, activity, true, coverage)
+    }
+
     private fun <K : Any> rank(
         candidates: List<Pair<K, PersonalEstimate>>,
         budget: Int,
         activeMonths: Map<K, Int>,
         byDay: Boolean,
+        history: Map<K, Pair<Int, Int>> = emptyMap(),
     ): List<PrefetchDecision<K>> {
         require(budget >= 0)
         val seen = HashSet<K>()
@@ -213,14 +240,17 @@ private constructor(
             reasons[i] = PrefetchReason.LOW_VALUE
             if (scores[i] > breakEven) ranked.add(i)
         }
-        ranked.sortWith(
-            compareByDescending<Int> {
-                    if (byDay)
-                        scores[it] * dayWeights[checkNotNull(candidates[it].second.date).dayOfMonth]
-                    else scores[it]
-                }
-                .thenByDescending { activity[it] }
-        )
+        val priority = if (byDay) scores.copyOf() else scores
+        if (byDay) {
+            for (i in ranked) {
+                val (key, estimate) = candidates[i]
+                val base = scores[i] * dayWeights[checkNotNull(estimate.date).dayOfMonth]
+                val prior = history[key]
+                priority[i] =
+                    if (prior == null) base else (6.0 * base + prior.first) / (6.0 + prior.second)
+            }
+        }
+        ranked.sortWith(compareByDescending<Int> { priority[it] }.thenByDescending { activity[it] })
         ranked.forEachIndexed { rank, index ->
             reasons[index] = if (rank < budget) PrefetchReason.SELECTED else PrefetchReason.BUDGET
         }

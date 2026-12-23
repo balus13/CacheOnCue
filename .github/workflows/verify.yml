@@ -33,6 +33,9 @@ jobs:
           python3 scripts/private_audit.py
           python3 scripts/history_audit.py
           python3 validation/check_calendar.py
+          python3 validation/history_ties.py
+          python3 integration/test_refresh.py
+          CACHEONCUE_REFRESH_CYCLES=32 python3 integration/verify_refresh.py verification/refresh-rc12.csv
           PYTHONPATH=python/src python3 examples/local_read.py
       - name: Verify local NuGet package, cache behavior and ASP.NET Core over HTTP
         if: matrix.java == 21
@@ -87,6 +90,8 @@ jobs:
             python3 scripts/check_spring.py "$line"
             python3 integration/probe.py --spring
             python3 integration/probe.py --refresh
+            python3 integration/probe.py --refresh-load
+            python3 integration/verify_refresh.py
           done
           ./gradlew :cacheoncue-observability:benchmark
           ./gradlew :cacheoncue-observability:replayPrefetch

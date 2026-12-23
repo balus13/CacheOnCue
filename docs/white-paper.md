@@ -1,6 +1,6 @@
 # CacheOnCue technical white paper
 
-Private engineering review · 3.0.0-RC11
+Private engineering review · 3.0.0-RC12
 
 ## When is a prepared snapshot worth its cost?
 
@@ -125,3 +125,18 @@ synchronous path at the same 3,079 preparations. Logistic still led by 97.
 Across [ten evaluation windows](../validation/README.md), calendar ranking
 increased hits from 4,940 to 5,129 at 7,102 preparations. Two workloads lost
 hits. Retain the existing ordering by default and validate locally before opting in.
+
+## RC12 follow-up
+
+The optional [per-key method](probability-prefetch.md) uses how often that key
+previously appeared within the proposed window. It changes only the ordering
+of economically eligible keys. Across 66 months in eleven windows, 5,708 of
+7,529 preparations were useful versus 5,413 under calendar ranking. This raised
+the useful share from 71.90% to 75.81% and reduced unused preparations from
+2,116 to 1,821. Those percentages use preparations as the denominator.
+They do not estimate the share of all requests served from cache.
+
+Most of the gain came from one retail dataset. The [comparison](../validation/README.md)
+shows two regressions and a one-hit improvement on the newly evaluated period.
+Retain a demand-only control and compare against the current policy on fresh
+traffic before enabling this method.

@@ -34,7 +34,12 @@ private class FakeLedger : Ledger {
 private class Hot : HotSnapshots {
     val data = mutableMapOf<UUID, ByteArray>()
 
-    override fun get(revision: UUID) = data[revision]
+    var onRead: (() -> Unit)? = null
+
+    override fun get(revision: UUID): ByteArray? {
+        onRead?.invoke()
+        return data[revision]
+    }
 
     override fun put(revision: UUID, payload: ByteArray) {
         data[revision] = payload
@@ -71,6 +76,50 @@ class TieredCacheTest {
             time,
             StandardTestDispatcher(testScheduler),
         )
+
+    @Test
+    fun supersededHotReadDoesNotScheduleAnObsoleteSourceLoad() = runTest {
+        cache().use { c ->
+            assertEquals("v1", c.get("k"))
+            time.now = time.now.plusSeconds(900)
+            val old = db.head("k")!!.revision
+            hot.onRead = {
+                hot.onRead = null
+                checkNotNull(db.commit("k", old, time.now, "peer".encodeToByteArray()))
+            }
+            assertEquals("v1", c.get("k"))
+            advanceUntilIdle()
+            assertEquals("peer", c.get("k"))
+            assertEquals(1, calls)
+            assertEquals(0L, c.metrics().counts[StorageEvent.CONFLICT])
+            assertEquals(0L, c.metrics().counts[StorageEvent.BACKGROUND_FAILURE])
+        }
+    }
+
+    @Test
+    fun aDayOfQuarterHourlyRefreshesSurvivesRepeatedHotEviction() = runTest {
+        cache {
+                delay(10)
+                "v${++calls}"
+            }
+            .use { c ->
+                assertEquals("v1", c.get("k"))
+                repeat(96) { quarter ->
+                    time.now = time.now.plusSeconds(899)
+                    assertEquals("v${quarter + 1}", c.get("k"))
+                    if (quarter % 2 == 0) hot.data.clear()
+                    time.now = time.now.plusSeconds(1)
+                    val wave = List(32) { async { c.get("k") } }.awaitAll()
+                    assertEquals(setOf("v${quarter + 1}"), wave.toSet())
+                    advanceUntilIdle()
+                    assertEquals("v${quarter + 2}", c.get("k"))
+                    assertEquals(quarter + 2, calls)
+                }
+                assertEquals(97L, c.metrics().counts[StorageEvent.SOURCE_CALL])
+                assertEquals(0L, c.metrics().counts[StorageEvent.BACKGROUND_FAILURE])
+                assertEquals(48L, c.metrics().counts[StorageEvent.BACKING_HIT])
+            }
+    }
 
     @Test
     fun oneFetchAndPromotionForConcurrentMisses() = runTest {

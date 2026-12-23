@@ -86,3 +86,33 @@ model only. Late and incomplete months cannot affect the ranking.
 In [ten replays](../validation/calendar.csv), the new ordering improved seven
 windows, tied one and lost two hits each on CDNOW and Online Retail 2011.
 Start with shadow scoring and keep the original policy on those workloads.
+
+## Key history ranking in RC12
+
+If prior first-event dates are available, try the optional JVM method below.
+The target is February 2024. Each list contains the first local day of the
+event in November, December and January. Zero records a confirmed absence.
+
+```kotlin
+val histories = mapOf("a" to listOf(12, 0, 11), "b" to listOf(5, 6, 4))
+val decisions = policy.planByHistory(candidates, budget = 1, histories = histories)
+```
+
+Supply 1 to 24 contiguous closed months ending immediately before the target,
+oldest first, for each dated candidate. Use the same calendar and source as
+the policy. Each dated candidate needs a positive day in the last twelve months.
+Use the day-based method when there are gaps in observation. Never encode an
+unknown month as an absence.
+
+For candidate i, take up to twelve recent months. Let N be the number of
+months observed and H the count of positive days within the forecast day
+plus or minus the policy radius. A zero contributes to N alone. Let S be
+the calendar-adjusted score from planByDay. The priority is (6S + H)/(6 + N).
+Six is a fixed smoothing weight. Priority is an ordering heuristic. Use the
+decision reason to find winners. The break-even test and usefulProbability
+still use the original admission model. At identical activity counts, no
+reordering changes the number admitted or promotes a rejected key.
+
+The [paired evaluation](../validation/history.csv) includes regressions.
+Validate on local closed history before enabling this option. Keep raw
+per-key histories in the caller's environment.

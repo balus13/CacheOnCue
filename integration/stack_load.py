@@ -36,24 +36,27 @@ def connections(env):
     raise RuntimeError("Missing Redis counter")
 
 
-def measure(env, phase, rate, seconds, log):
+def measure(env, phase, rate, seconds, log, expected, origin):
     def counts():
         return request(env, "/cacheoncue/v1/stats")["counts"]
 
     def fetch(due):
         started = time.monotonic_ns()
         try:
-            if request(env, "/demo/inventory") != expected:
-                raise ValueError("Unexpected snapshot")
-            status = "ok"
+            status = "ok" if request(env, "/demo/inventory") == expected else "changed"
         except TimeoutError:
             status = "timeout"
-        except (OSError, ValueError, RuntimeError, http.client.HTTPException):
-            status = "error"
+        except ValueError:
+            status = "invalid_json"
+        except RuntimeError:
+            status = "http_status"
+        except (OSError, http.client.HTTPException):
+            status = "transport"
         return started - due, time.monotonic_ns() - due, status
 
-    expected = request(env, "/demo/inventory")
     before = counts()
+    if before["SOURCE_CALL"] != origin:
+        raise RuntimeError("Unexpected source call between measured intervals")
     live = phase != "outage"
     initial = connections(env) if live else 0
     futures = []
@@ -75,17 +78,19 @@ def measure(env, phase, rate, seconds, log):
         return round(sorted(s[index] for s in samples)[ceil(len(samples) * .99) - 1] / 1e6, 3)
 
     timeouts = sum(s[2] == "timeout" for s in samples)
-    errors = sum(s[2] == "error" for s in samples)
+    categories = ("changed", "invalid_json", "http_status", "transport")
+    breakdown = [sum(s[2] == reason for s in samples) for reason in categories]
+    errors = sum(breakdown)
     reused = delta("REUSED_HEAD")
     row = [env["REVISION_REUSE"], phase, rate, len(samples), round(elapsed, 3),
            p99(0), p99(1), timeouts, errors, delta("HOT_HIT"), delta("BACKING_HIT"),
-           reused, delta("SOURCE_CALL"), sockets, log.read_text().count("connection authorized:")]
+           reused, delta("SOURCE_CALL"), sockets, log.read_text().count("connection authorized:"), *breakdown]
     target = Path("build/stack.csv")
     first = not target.exists()
     with target.open("a", newline="") as output:
         writer = csv.writer(output, lineterminator="\n")
         if first:
-            writer.writerow("reuse phase rps offered seconds queue_p99_ms scheduled_p99_ms timeouts errors hot backing reused source redis_connections pg_sessions_cumulative".split())
+            writer.writerow("reuse phase rps offered seconds queue_p99_ms scheduled_p99_ms timeouts errors hot backing reused source redis_connections pg_sessions_cumulative".split() + list(categories))
         writer.writerow(row)
     print("STACK", *row, flush=True)
     if timeouts or errors or delta("SOURCE_CALL") or delta("READ") != len(samples):
@@ -107,6 +112,10 @@ def run(env, log, process, stop, restart, check, full, soak=False):
         with process() as app:
             try:
                 check("live")
+                # The live check intentionally refreshes and invalidates. Freeze the
+                # resulting snapshot across all rates and transitions for this process.
+                origin = request(env, "/cacheoncue/v1/stats")["counts"]["SOURCE_CALL"]
+                expected = request(env, "/demo/inventory")
                 for phase in ("healthy", "outage", "recovered") * cycles:
                     if phase == "outage":
                         stop()
@@ -115,6 +124,6 @@ def run(env, log, process, stop, restart, check, full, soak=False):
                         restart()
                         check("ready")
                     for rate in ((30, 120) if full else (30,)):
-                        measure(env, phase, rate, 10 if soak else 5 if full else 1, log)
+                        measure(env, phase, rate, 10 if soak else 5 if full else 1, log, expected, origin)
             finally:
                 app.terminate()

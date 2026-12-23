@@ -4,9 +4,9 @@ from collections import defaultdict
 from pathlib import Path
 import sys
 
-methods = ("auto-2", "by-day", "matched-frequent", "matched-logistic")
+methods = ("auto-2", "by-day", "matched-frequent", "matched-logistic", "by-history")
 fields = ["dataset", "month", "loads", *methods]
-target = Path(__file__).with_name("calendar.csv")
+target = Path(__file__).with_name("history.csv")
 
 
 def extract(name, source):
@@ -46,9 +46,19 @@ with target.open() as stream:
         if month in data[key] or any(not 0 <= n <= values[0] for n in values[1:]):
             raise ValueError(row)
         data[key][month] = values
-if len(data) != 10 or any(len(v) != 6 for v in data.values()):
-    raise ValueError("Expected ten six-month windows")
+if len(data) != 11 or any(len(v) != 6 for v in data.values()):
+    raise ValueError("Expected eleven six-month windows")
+with target.with_name("calendar.csv").open() as stream:
+    baseline = list(csv.DictReader(stream))
+if len(baseline) != 60 or set(data) != {r["dataset"] for r in baseline} | {"movielens2002"}:
+    raise ValueError("Unexpected baseline")
+for row in baseline:
+    expected = [int(row[field]) for field in fields[2:-1]]
+    if data[row["dataset"]][row["month"]][:-1] != expected:
+        raise ValueError(("Changed control", row))
+if sorted(data["movielens2002"]) != [f"2002-{month:02d}" for month in range(6, 12)]:
+    raise ValueError("Holdout dates changed")
 for key, monthly in data.items():
     totals = list(map(sum, zip(*monthly.values())))
-    print(key, *totals, "delta", totals[2] - totals[1])
+    print(key, *totals, "delta", totals[-1] - totals[2])
 print("Pooled", *map(sum, zip(*(v for d in data.values() for v in d.values()))))

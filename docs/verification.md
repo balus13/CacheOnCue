@@ -95,3 +95,56 @@ exact source count at a three-second interval. The [recovery test](../study/READ
 sets both ages to 96 hours in its child process only, retaining strict checks
 on response contents, tier and source count. Its result describes a warm
 snapshot. A full day with regular background refresh remains unverified.
+
+## RC12
+
+An accelerated outage test exposed a redundant source call, a revision
+conflict and a background failure. A deterministic storage test commits a
+newer revision during a hot read. Before the fix it observed two source
+calls instead of one. A queued refresh now reads the durable head before
+starting the load and skips a superseded revision. The conditional write
+still guards against updates after this check. A concurrent writer can
+still win during the load.
+
+A separate simulated day exercised 96 quarter-hour refreshes with 32
+readers and 48 hot evictions. It required 97 source calls including the
+initial fill. Neither this test nor accelerated refresh traffic establishes
+24-hour stability.
+
+The [history replay](../validation/README.md) recorded 5,708 useful
+preparations out of 7,529 versus 5,413 with calendar ordering. Complete
+Journey contributed 241 of the 295 additional hits. Two windows regressed.
+The new ordering remains opt-in. Reordering ties tests sensitivity to
+input order, without adding independent observations.
+
+JDK 17 and JDK 21 each passed 249 tests without skips. Three wide Kotlin
+trials completed 2,880,000 reads with 288,000 source loads. The historical
+count discrepancy did not recur and remains unexplained. Go passed three
+race-enabled runs. Local .NET, TypeScript, Python and JVM consumers passed,
+including the four engine bridges. The five notebook code cells passed
+in-process. A separate TCP kernel failed during ZeroMQ address resolution
+on this host.
+
+Both Spring Boot 3 and 4 completed 9,000 stable-snapshot reads each with
+the process-wide reference value. There were no errors, timeouts or
+additional source calls during measured traffic. Boot 3 also completed
+a three-phase accelerated refresh check with 1,800 reads.
+
+With Boot 4, PostgreSQL and Redis, the [32-cycle refresh test](../verification/refresh-rc12.csv)
+completed 57,600 reads across 96 intervals, with 38,359 hot hits, 19,241
+durable hits and 320 source calls including initial fill. No ordering,
+conflict, database or background failure was observed. The largest interval
+p99 was 508.211 ms including scheduling delay on a shared host. These
+measurements exercise correctness and do not establish a latency target.
+
+### Interrupted RC11 baseline
+
+The [RC11 warm-snapshot trial](../verification/rc11-incomplete.csv) passed
+the former 15-minute boundary but stopped at interval 128 of 8,640 after
+96,000 offered reads. With Redis online, revision reuse off and 120 requests
+per second, 16 requests timed out. The client queue p99 was 5,414.602 ms
+and the scheduled response p99 was 5,556.254 ms. The interval recorded
+1,199 hot hits for 1,200 offered reads and zero source calls. The shared
+host was also building software. The counters cannot attribute the stall
+to a specific component. Retain the five-second request timeout and repeat
+the full trial with the RC12 driver. No 24-hour pass is claimed.

@@ -2,6 +2,7 @@
 import csv
 import os
 import itertools
+import math
 from pathlib import Path
 
 with Path("build/stack.csv").open() as stream:
@@ -16,6 +17,16 @@ for row, (reuse, cycle, phase, rate) in zip(rows, expected):
     assert int(row["offered"]) == rate * 10
     assert all(int(row[k]) == 0 for k in ("timeouts", "errors", "source"))
     assert int(row["backing" if phase == "outage" else "hot"]) == rate * 10
+    assert int(row["hot" if phase == "outage" else "backing"]) == 0
+    assert 0 <= int(row["reused"]) <= (0 if reuse == "0s" else rate * 10)
+    for key in ("seconds", "queue_p99_ms", "scheduled_p99_ms"):
+        assert math.isfinite(float(row[key])) and float(row[key]) >= 0
+    assert float(row["seconds"]) >= 9.9
+    assert float(row["queue_p99_ms"]) <= float(row["scheduled_p99_ms"])
+    # Older runs have only the aggregate error count.
+    detailed = ("changed", "invalid_json", "http_status", "transport")
+    if any(k in row for k in detailed):
+        assert all(int(row[k]) == 0 for k in detailed)
 for phase in ("healthy", "outage", "recovered"):
     group = [r for r in rows if r["phase"] == phase]
     print("SOAK", phase, sum(int(r["offered"]) for r in group),

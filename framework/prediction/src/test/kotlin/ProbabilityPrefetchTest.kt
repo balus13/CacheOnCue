@@ -208,4 +208,47 @@ class ProbabilityPrefetchTest {
         assertEquals(model().plan(inputs, 1).map { it.reason },
             model(rows).planByDay(inputs, 1).map { it.reason })
     }
+
+    @Test
+    fun personalWindowsReorderWithoutCreatingNewAdmissions() {
+        val candidates =
+            listOf("a" to estimate(12, .99), "b" to estimate(12, .95), "c" to estimate(12, .5))
+        val dates = mapOf("a" to List(6) { 21 }, "b" to List(6) { 9 }, "c" to List(6) { 12 })
+        val old = model().planByDay(candidates, 1, dates.mapValues { 6 })
+        val result = model().planByHistory(candidates, 1, dates)
+        assertEquals(PrefetchReason.SELECTED, old[0].reason)
+        assertEquals(PrefetchReason.BUDGET, result[0].reason)
+        assertEquals(PrefetchReason.SELECTED, result[1].reason)
+        assertEquals(PrefetchReason.LOW_VALUE, result[2].reason)
+        assertEquals(old.map { it.usefulProbability }, result.map { it.usefulProbability })
+        assertEquals(month.atDay(9), result[1].start)
+        assertEquals(month.atDay(15), result[1].endInclusive)
+        assertTrue(model().planByHistory(candidates, 0, dates).none { it.start != null })
+    }
+
+    @Test
+    fun personalRankingUsesOnlyTheLastTwelveClosedMonthsAndCountsAbsence() {
+        val candidates = listOf("a" to estimate(12, 1.0), "b" to estimate(12, 1.0))
+        val recent = listOf(12, 12, 12)
+        val input = mapOf("a" to List(9) { 0 } + recent, "b" to recent)
+        val result = model().planByHistory(candidates, 1, input)
+        assertEquals(PrefetchReason.SELECTED, result[1].reason)
+        val tied = mapOf("a" to List(12) { 25 } + List(12) { 12 }, "b" to List(12) { 12 })
+        assertEquals(PrefetchReason.SELECTED, model().planByHistory(candidates, 1, tied)[0].reason)
+    }
+
+    @Test
+    fun personalRankingRequiresValidHistoryForEveryDatedCandidate() {
+        val inputs = listOf("a" to estimate(12, 1.0))
+        for (days in listOf(emptyList(), listOf(0), listOf(32), listOf(31, 1, 1), List(25) { 1 })) {
+            assertThrows(IllegalArgumentException::class.java) {
+                model().planByHistory(inputs, 1, mapOf("a" to days))
+            }
+        }
+        assertThrows(NoSuchElementException::class.java) {
+            model().planByHistory(inputs, 1, emptyMap())
+        }
+        val missing = listOf("a" to estimate(null, null))
+        assertEquals(PrefetchReason.NO_DATE, model().planByHistory(missing, 1, emptyMap()).single().reason)
+    }
 }
