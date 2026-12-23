@@ -136,7 +136,7 @@ if __name__=="__main__":
                     halt(proc)
             sys.exit(0)
         if sys.argv[1:] == ["--cluster"]:
-            cp = os.environ["CLUSTER_CP"] + os.pathsep + str(base / "postgresql-42.7.8.jar")
+            cp = os.environ["CLUSTER_CP"] + os.pathsep + str(base / "postgresql-42.7.12.jar")
             java = ["java", "-XX:ActiveProcessorCount=3", "-Xmx256m", "-cp", cp,
                     "io.github.balus13.cacheoncue.cluster.ClusterProbeKt"]
 
@@ -179,13 +179,13 @@ if __name__=="__main__":
             run_phase("checks")
             sys.exit(0)
         if sys.argv[1:] == ["--distributed"]:
-            cp = os.environ["STORAGE_CP"] + os.pathsep + str(base / "postgresql-42.7.8.jar")
+            cp = os.environ["STORAGE_CP"] + os.pathsep + str(base / "postgresql-42.7.12.jar")
             sp.run(["java", "-Xmx256m", "-cp", cp, "io.github.balus13.cacheoncue.storage.StorageProbeKt",
                     "distributed"], env=env, check=True, timeout=900)
             sys.exit(0)
         if sys.argv[1:] == ["--storage"]:
             def storage(scenario):
-                cp = os.environ["STORAGE_CP"] + os.pathsep + str(base / "postgresql-42.7.8.jar")
+                cp = os.environ["STORAGE_CP"] + os.pathsep + str(base / "postgresql-42.7.12.jar")
                 sp.run(["java", "-cp", cp, "io.github.balus13.cacheoncue.storage.StorageProbeKt",
                         scenario], env=env, check=True, timeout=40)
             storage("plan")

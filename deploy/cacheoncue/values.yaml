@@ -1,0 +1,5 @@
+image: cacheoncue-demo:local
+secretName: cacheoncue-backends
+postgresHost: postgres
+redisHost: redis
+metrics: false

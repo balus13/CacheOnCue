@@ -128,10 +128,10 @@
   {
     "group": "org.postgresql",
     "artifact": "postgresql",
-    "version": "42.7.8",
+    "version": "42.7.12",
     "role": "integration",
-    "sha256": "2a32a9dcbc42d67a50ad3a0de5efd102c8d2be46720045f2cbd6689f160ab7c7",
-    "pom": "https://repo.maven.apache.org/maven2/org/postgresql/postgresql/42.7.8/postgresql-42.7.8.pom",
+    "sha256": "31fbf6f06b2217fb51d5100cee51b22625cc81640da0679b47914e54c1e6377c",
+    "pom": "https://repo.maven.apache.org/maven2/org/postgresql/postgresql/42.7.12/postgresql-42.7.12.pom",
     "declared": [
       [
         "BSD-2-Clause",

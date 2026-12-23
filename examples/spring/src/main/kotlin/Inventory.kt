@@ -27,3 +27,22 @@ class InventoryApi(private val cache: TieredCache<String>) {
 fun main(args: Array<String>) {
     SpringApplication.run(Inventory::class.java, *args)
 }
+
+@RestController
+@org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
+    name = ["demo.metrics"], havingValue = "true"
+)
+class StorageExport(private val cache: TieredCache<String>) {
+    @GetMapping("/internal/metrics", produces = ["text/plain;version=0.0.4;charset=utf-8"])
+    fun metrics(): String {
+        val snapshot = cache.metrics()
+        return buildString {
+            appendLine("# TYPE cacheoncue_storage_events_total counter")
+            for ((event, count) in snapshot.counts) {
+                appendLine("cacheoncue_storage_events_total{event=\"${event.name}\"} $count")
+            }
+            appendLine("# TYPE cacheoncue_storage_read_seconds_total counter")
+            appendLine("cacheoncue_storage_read_seconds_total ${snapshot.totalReadNanos / 1e9}")
+        }
+    }
+}

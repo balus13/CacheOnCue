@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC8 (private development)
+
+- Add a private Helm chart, opt-in storage telemetry and recovery alerts.
+
 ## v3.0.0-RC7 (private development)
 
 - Validate on an independent transaction panel with monthly paired comparisons.

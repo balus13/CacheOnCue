@@ -47,6 +47,18 @@ mode = sys.argv[1]
 wait_health(mode)
 if mode == "disabled":
     call(base + "/stats", expected=404)
+    conn = http.client.HTTPConnection("127.0.0.1", port, timeout=8)
+    try:
+        conn.request("GET", "/internal/metrics")
+        response = conn.getresponse()
+        payload = response.read()
+        if os.getenv("DEMO_METRICS") == "true":
+            assert response.status == 200 and b'cacheoncue_storage_events_total{event="READ"}' in payload
+            assert b"item-42" not in payload
+        else:
+            assert response.status == 404
+    finally:
+        conn.close()
     call(entry, "DELETE", 404)
 elif mode == "live":
     assert token

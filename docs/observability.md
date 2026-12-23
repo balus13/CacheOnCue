@@ -1,4 +1,4 @@
-# Observability and performance · v3.0.0-RC7
+# Observability and performance · v3.0.0-RC8
 
 See [automatic selection](automatic.md) for the decision counters and repeat-read quality panels.
 
@@ -27,9 +27,9 @@ longer interval or query increases over a whole evaluation cycle.
 
 ## Connect an application
 
-Add `io.github.balus13.cacheoncue:cacheoncue-observability:3.0.0-RC7` alongside
+Add `io.github.balus13.cacheoncue:cacheoncue-observability:3.0.0-RC8` alongside
 the runtime. The application supplies the registry and OpenTelemetry provider. A
-PrometheusMeterRegistry comes from micrometer-registry-prometheus 1.14.5.
+PrometheusMeterRegistry comes from micrometer-registry-prometheus 1.15.12.
 
 ```kotlin
 val metrics = CacheTelemetry("inventory", registry, openTelemetry)

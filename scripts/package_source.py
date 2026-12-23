@@ -46,6 +46,8 @@ def main():
                 ".gitignore", ".gitattributes", "LICENSE", "NOTICE", "VERSION", "checksums",
                 "deps", "integration/pins", "gradlew", "gradlew.bat", "gradle.properties",
                 "python/pyproject.toml", "go/go.mod", "go/VERSION",
+                "deploy/cacheoncue/Chart.yaml", "deploy/cacheoncue/values.yaml",
+                "deploy/cacheoncue/templates/runtime.yaml",
                 "gradle/wrapper/gradle-wrapper.properties", "build.gradle", "settings.gradle",
                 "examples/spring/build.gradle", "examples/spring/settings.gradle",
                 "quality/build.gradle", "quality/settings.gradle",

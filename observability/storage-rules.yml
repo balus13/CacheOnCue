@@ -1,0 +1,20 @@
+groups:
+  - name: cacheoncue.storage
+    rules:
+      - alert: CacheOnCueStorageUnavailable
+        expr: up{job="cacheoncue-storage"} == 0
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: Storage telemetry is unreachable for {{ $labels.instance }}
+      - alert: CacheOnCueDatabaseFailures
+        expr: increase(cacheoncue_storage_events_total{job="cacheoncue-storage",event="DATABASE_FAILURE"}[5m]) > 0
+        labels: {severity: critical}
+        annotations:
+          summary: Verify backing storage and suspend speculative loads
+      - alert: CacheOnCueHotTierDegraded
+        expr: rate(cacheoncue_storage_events_total{job="cacheoncue-storage",event="HOT_FAILURE"}[5m]) > 0
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: Check Redis availability and backing capacity

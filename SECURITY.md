@@ -1,6 +1,6 @@
 # Security policy
 
-CacheOnCue v3.0.0-RC7 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
+CacheOnCue v3.0.0-RC8 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
 
 ## Report a suspected vulnerability
 
@@ -28,3 +28,12 @@ Run `npm audit` independently in typescript and examples/nestjs. The example
 has separate dependencies. A clean report is specific to the advisory data at
 execution time. Never submit project source, private credentials or repository
 history to a public scanner.
+
+To check declared Maven coordinates locally, obtain the public
+[OSV Maven snapshot](https://osv-vulnerabilities.storage.googleapis.com/Maven/all.zip).
+Run `python3 scripts/private_audit.py` and
+`python3 scripts/offline_advisories.py /path/to/all.zip`.
+No dependency list leaves the machine. This limited check uses explicit version
+lists only. It misses range-only records, unlisted versions, indirect dependencies
+and dependencies declared dynamically. Review the actual resolved graphs before
+production roll-out. Keep downloaded advisory databases outside the source tree.

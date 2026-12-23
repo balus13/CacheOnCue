@@ -1,6 +1,6 @@
 # Third-party components
 
-[Dependency inventory](docs/dependencies.json) lists Maven coordinates, POM declarations and artifact hashes. The build downloads Kotlin 2.1.21 compiler and runtime components, Kotlin reflection, coroutines, annotations and trove4j. The integration setup downloads PostgreSQL JDBC 42.7.8, embedded PostgreSQL binaries 16.6.0 and the embedded Redis wrapper 1.4.3.
+[Dependency inventory](docs/dependencies.json) lists Maven coordinates, POM declarations and artifact hashes. The build downloads Kotlin 2.1.21 compiler and runtime components, Kotlin reflection, coroutines, annotations and trove4j. The integration setup downloads PostgreSQL JDBC 42.7.12, embedded PostgreSQL binaries 16.6.0 and the embedded Redis wrapper 1.4.3.
 
 The source archive omits these downloaded dependencies. The wrappers and the server binaries inside them can carry different terms. Review each component before redistributing it. For research replay, install NumPy separately. [Compiler checksums](checksums) and [integration checksums](integration/pins) cover the downloads used by the build scripts.
 
@@ -11,9 +11,9 @@ Gradle resolves Kotlin 2.1.21 and kotlinx-coroutines 1.8.0 from Maven Central.
 JUnit 4.13.2 and kotlinx-coroutines-test 1.8.0 are used for testing.
 The reference dependency inventory above covers the shell build only.
 
-The optional observability module uses Micrometer Core 1.14.5 and OpenTelemetry API
-1.48.0. The example and tests use Micrometer Registry Prometheus 1.14.5 and tests
-use OpenTelemetry SDK Testing 1.48.0. Gradle resolves these from Maven Central.
+The optional observability module uses Micrometer Core 1.15.12 and OpenTelemetry API
+1.67.0. The example and tests use Micrometer Registry Prometheus 1.15.12 and tests
+use OpenTelemetry SDK Testing 1.67.0. Gradle resolves these from Maven Central.
 No Grafana or Prometheus server binaries are included in the source distribution.
 
 The optional Prediction Engine resolves gRPC Java 1.80.0, including the shaded Netty transport, and Protobuf Java and JSON utilities 4.34.1. The build uses protobuf-gradle-plugin 0.9.5, protoc 4.34.1, protoc-gen-grpc-java 1.80.0 and the compile-only javax.annotation API 1.3.2. Generated classes are built from the included service schema.

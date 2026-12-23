@@ -128,10 +128,10 @@ project(':cacheoncue-cluster') {
 project(':cacheoncue-observability') {
     dependencies {
         api project(':cacheoncue-api')
-        api 'io.micrometer:micrometer-core:1.14.5'
-        api 'io.opentelemetry:opentelemetry-api:1.48.0'
-        testImplementation 'io.opentelemetry:opentelemetry-sdk-testing:1.48.0'
-        testImplementation 'io.micrometer:micrometer-registry-prometheus:1.14.5'
+        api 'io.micrometer:micrometer-core:1.15.12'
+        api 'io.opentelemetry:opentelemetry-api:1.67.0'
+        testImplementation 'io.opentelemetry:opentelemetry-sdk-testing:1.67.0'
+        testImplementation 'io.micrometer:micrometer-registry-prometheus:1.15.12'
         testImplementation project(':cacheoncue-core')
         api project(':cacheoncue-adaptive')
     }
