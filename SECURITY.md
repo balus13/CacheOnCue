@@ -1,6 +1,6 @@
 # Security policy
 
-CacheOnCue v3.0.0-RC13 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
+CacheOnCue v3.0.0-RC14 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
 
 ## Report a suspected vulnerability
 
@@ -85,3 +85,26 @@ same snapshot used for RC10. Tomcat 11.0.27 matched GHSA-hjgg-fgrg-v37h
 before pinning 11.0.30. The Boot 3 findings remain open for users of that
 artifact. The dependency graph of a host application can differ from the
 fixture. Verify it separately before use.
+
+### RC14 dependency review
+
+The default demo now installs the Boot 4 starter. The Boot 3 starter remains
+available explicitly. Both isolated demo builds passed the management and
+recovery checks. With the same pinned database, the full Gradle inventory
+(173 coordinates) and Boot 3 demo (61) each matched the same six artifact
+pairs above. The Boot 4 demo (75) had zero explicit matches. This does not
+resolve the five distinct advisories on Boot 3. Do not mix Spring 7
+components into a Boot 3 host to clear these findings.
+
+Save each demo inventory before cleaning the next build. Use one invocation
+to compare inventories against identical database bytes. A finding in any
+inventory fails the entire command. No dependency list leaves the host.
+
+```bash
+python3 scripts/offline_advisories.py /path/to/all.zip \
+  --sha256 47d23b46595c6de03f239bebd1f4b0a89be18525db0f2e72185c039fb80e36af \
+  --inventory build/resolved.json --inventory build/boot3.json --inventory build/boot4.json
+```
+
+The digest pins this historical comparison only. Review and update the
+database independently before any future distribution.

@@ -158,3 +158,10 @@ keeps one trial per checkout, separates scheduling delays and checks read
 counts. Validator controls reject truncation, timeouts, unexpected loads,
 missing reads and invalid latencies. A legacy complete two-minute fixture
 also passed. No shortened test closes the 24-hour requirement.
+
+## RC14
+
+Both isolated Spring demo lines passed. The default demo and final CI
+fixture use Boot 4. The [combined dependency check](../SECURITY.md)
+correctly failed on the Boot 3 graph. The reconstructed local history
+scan found no signature matches, with full upstream history still open.

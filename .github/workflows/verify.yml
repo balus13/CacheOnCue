@@ -86,7 +86,7 @@ jobs:
           ./gradlew -p examples/consumer clean run forecast adaptive schedule telemetry timing guarded replay automatic distributed budget
           ./gradlew -p examples/java clean run conformance
           python3 conformance/reference.py
-          for line in 4 3; do
+          for line in 3 4; do
             ./gradlew -p examples/spring -PbootLine="$line" clean installDist
             python3 scripts/check_spring.py "$line"
             python3 integration/probe.py --spring

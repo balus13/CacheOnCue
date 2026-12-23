@@ -2,7 +2,7 @@
 
 Choose one starter per application. Both use the same package, properties, loader
 and HTTP contract. Installing both places duplicate classes on the classpath.
-The demo defaults to Boot 3 for existing integrations.
+The demo defaults to Boot 4. Existing Boot 3 hosts can explicitly select the older demo with `-PbootLine=3`. Review the [open findings](../SECURITY.md) before using it.
 
 | Application | Artifact in io.github.balus13.cacheoncue | Demo flag |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ The demo defaults to Boot 3 for existing integrations.
 | Spring Boot 4.0.10 | cacheoncue-spring-boot4-starter | -PbootLine=4 |
 
 For an application already using Boot 4, replace the old dependency with
-`implementation("io.github.balus13.cacheoncue:cacheoncue-spring-boot4-starter:3.0.0-RC13")`.
+`implementation("io.github.balus13.cacheoncue:cacheoncue-spring-boot4-starter:3.0.0-RC14")`.
 Remove Boot 3 dependency management before resolving the new graph. Verify
 the host uses the Boot 4 health contributor and JDBC auto-configuration packages.
 Check both the running application and its dependency graph if the host overrides

@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC14 (private development)
+
+- Default the demo to Boot 4 and detect new dependency matches on either Spring line.
+
 ## v3.0.0-RC13 (private development)
 
 - Separate scheduling, queue and HTTP delays and detect interrupted recovery trials.
