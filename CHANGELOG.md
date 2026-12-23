@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.14.0 (private development)
+
+- Add opt-in striped JVM memory storage for concurrent reads with per-stripe LRU eviction.
+
 ## v2.13.0 (private development)
 
 - Speed up repeated JVM memory reads and add shared-cache latency, throughput and allocation benchmarks.

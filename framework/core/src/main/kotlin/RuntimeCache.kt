@@ -31,7 +31,11 @@ internal class RuntimeCache<K : Any, V : Any>(
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
     private val permits = Semaphore(parallelism)
     private var detached = 0
-    private var closed = false
+    @Volatile private var closed = false
+    private val striped =
+        (storage as? StripedMemoryStorage<K, V>)?.takeIf {
+            refreshAfter == null && clock === Clock.systemUTC()
+        }
 
     // Only the most recently accessed entry can be reused without changing either LRU.
     private class Recent<K : Any, V : Any>(val key: K, val snapshot: Snapshot<V>)
@@ -109,6 +113,16 @@ internal class RuntimeCache<K : Any, V : Any>(
         observation: CacheObservation?,
         waitFor: (Deferred<Snapshot<V>>) -> Snapshot<V>,
     ): Snapshot<V> {
+        striped?.let { store ->
+            // Never acquire the runtime lock while holding a stripe. Misses must
+            // recheck under the runtime lock before joining or creating a load.
+            checkOpen()
+            val hit = store.read(key)
+            if (hit != null && fresh(hit.verifiedAt, clock.instant())) {
+                observation?.lookup(true)
+                return hit
+            }
+        }
         repeated(key)?.let {
             observation?.lookup(true)
             return it
@@ -204,12 +218,21 @@ internal class RuntimeCache<K : Any, V : Any>(
                         }
                         val snapshot = Snapshot(value, clock.instant())
                         forgetRecent()
-                        if (storage is MemoryStorage<K, V>) {
-                            storage.writeAndEvict(key, snapshot, flight.tier)?.let { victim ->
-                                attempts.remove(victim)
-                                watches[victim]?.changes?.value = Any()
+                        val victim =
+                            when (storage) {
+                                is MemoryStorage ->
+                                    storage.writeAndEvict(key, snapshot, flight.tier)
+                                is StripedMemoryStorage ->
+                                    storage.writeAndEvict(key, snapshot, flight.tier)
+                                else -> {
+                                    storage.write(key, snapshot, flight.tier)
+                                    null
+                                }
                             }
-                        } else storage.write(key, snapshot, flight.tier)
+                        if (victim != null) {
+                            attempts.remove(victim)
+                            watches[victim]?.changes?.value = Any()
+                        }
                         attempts.remove(key)
                         loads.remove(key)
                         watches[key]?.changes?.value = Any()
