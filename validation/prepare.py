@@ -9,8 +9,8 @@ import os
 from zipfile import ZipFile
 
 source, archive, output = sys.argv[1:]
-movie_year = {"movielens2004": 2004, "movielens2005": 2005, "movielens2006": 2006, "movielens2008": 2008}.get(source, 2007)
-if source in ("movielens2004", "movielens2005", "movielens2006", "movielens2008"):
+movie_year = {"movielens2003": 2003, "movielens2004": 2004, "movielens2005": 2005, "movielens2006": 2006, "movielens2008": 2008}.get(source, 2007)
+if source in ("movielens2003", "movielens2004", "movielens2005", "movielens2006", "movielens2008"):
     source = "movielens"
 data = Path(archive).read_bytes()
 print("INPUT", sys.argv[1], len(data), sha256(data).hexdigest())

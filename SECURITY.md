@@ -1,6 +1,6 @@
 # Security policy
 
-CacheOnCue v3.0.0-RC9 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
+CacheOnCue v3.0.0-RC10 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
 
 ## Report a suspected vulnerability
 
@@ -37,3 +37,33 @@ No dependency list leaves the machine. This limited check uses explicit version
 lists only. It misses range-only records, unlisted versions, indirect dependencies
 and dependencies declared dynamically. Review the actual resolved graphs before
 production roll-out. Keep downloaded advisory databases outside the source tree.
+
+### Resolved dependencies
+
+Run these steps from the repository root with a populated Gradle cache.
+The init script enumerates resolved compile, runtime and test runtime artifacts
+of the fourteen JVM modules, including transitive dependencies. Run with
+`-p examples/spring` separately after the local Maven build to check that consumer.
+Use examples/spring/build/resolved.json as its inventory.
+
+```sh
+bash gradlew --offline -I "$PWD/scripts/resolved.gradle" inventoryResolved
+python3 scripts/offline_advisories.py /path/to/all.zip --inventory build/resolved.json
+```
+
+For RC10 the database SHA-256 was
+`47d23b46595c6de03f239bebd1f4b0a89be18525db0f2e72185c039fb80e36af`.
+The initial 106 coordinates had 35 advisory and artifact pairs. After upgrading
+Jackson, Log4j, Tomcat, Netty and Guava, 112 coordinates had six pairs.
+These are version matches. Reachability depends on application configuration.
+Build plugins, shaded dependencies, range-only entries and application-specific
+version overrides require separate review.
+
+| Component | Advisory identifiers still matched |
+| --- | --- |
+| Spring Boot 3.5.16 autoconfigure and actuator autoconfigure | GHSA-qrf8-rpgm-gx6r |
+| Spring Web 6.2.19 | GHSA-53cv-4frm-9p27, GHSA-549f-4rpc-3rw9 |
+| Spring Web MVC 6.2.19 | GHSA-j9f9-w8pj-32f8, GHSA-pc63-qcmh-9cmg |
+
+Keep the public release blocked pending remediation or review. The scanner
+continues to fail on matching entries. No advisory is suppressed.

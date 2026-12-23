@@ -1,0 +1,42 @@
+rule_files: [storage-rules.yml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'up{job="cacheoncue-storage",instance="pilot"}'
+        values: '1 0 0 0 1'
+      - series: 'cacheoncue_storage_events_total{job="cacheoncue-storage",event="DATABASE_FAILURE"}'
+        values: '0 0 1 1 1 1 1 1 1'
+      - series: 'cacheoncue_storage_events_total{job="cacheoncue-storage",event="HOT_FAILURE"}'
+        values: '0+1x6 6+0x6'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: CacheOnCueStorageUnavailable
+        exp_alerts: []
+      - eval_time: 3m
+        alertname: CacheOnCueStorageUnavailable
+        exp_alerts:
+          - exp_labels: {job: cacheoncue-storage, instance: pilot, severity: warning}
+            exp_annotations: {summary: Storage telemetry is unreachable for pilot}
+      - eval_time: 4m
+        alertname: CacheOnCueStorageUnavailable
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: CacheOnCueDatabaseFailures
+        exp_alerts:
+          - exp_labels: {job: cacheoncue-storage, event: DATABASE_FAILURE, severity: critical}
+            exp_annotations: {summary: Verify backing storage and suspend speculative loads}
+      - eval_time: 8m
+        alertname: CacheOnCueDatabaseFailures
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: CacheOnCueHotTierDegraded
+        exp_alerts: []
+      - eval_time: 6m
+        alertname: CacheOnCueHotTierDegraded
+        exp_alerts:
+          - exp_labels: {job: cacheoncue-storage, event: HOT_FAILURE, severity: warning}
+            exp_annotations: {summary: Check Redis availability and backing capacity}
+      - eval_time: 12m
+        alertname: CacheOnCueHotTierDegraded
+        exp_alerts: []

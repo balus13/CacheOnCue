@@ -31,6 +31,8 @@ jobs:
         run: |
           python3 scripts/check_v2.py
           python3 scripts/private_audit.py
+          python3 scripts/history_audit.py
+          python3 validation/check_calendar.py
           PYTHONPATH=python/src python3 examples/local_read.py
       - name: Verify local NuGet package, cache behavior and ASP.NET Core over HTTP
         if: matrix.java == 21

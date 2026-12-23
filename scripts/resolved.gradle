@@ -1,0 +1,25 @@
+// Use as a Gradle init script. Resolution fails on missing components.
+gradle.projectsEvaluated {
+    gradle.rootProject.tasks.register('inventoryResolved') {
+        doLast {
+            def records = new TreeSet<String>()
+            gradle.rootProject.allprojects.each { p ->
+                p.configurations.findAll { c ->
+                    c.canBeResolved && c.name in ['compileClasspath', 'runtimeClasspath', 'testRuntimeClasspath']
+                }.each { c ->
+                    c.resolvedConfiguration.resolvedArtifacts.each { artifact ->
+                        def id = artifact.moduleVersion.id
+                        if (id.group != 'io.github.balus13.cacheoncue') {
+                            records.add("${id.group}:${id.name}:${id.version}".toString())
+                        }
+                    }
+                }
+            }
+            if (!records) throw new GradleException('No resolved artifacts')
+            def target = gradle.rootProject.layout.buildDirectory.file('resolved.json').get().asFile
+            target.parentFile.mkdirs()
+            target.text = groovy.json.JsonOutput.toJson([declared_gradle: records])
+            println "Wrote ${records.size()} dependencies to ${target}"
+        }
+    }
+}

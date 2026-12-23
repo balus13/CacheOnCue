@@ -44,6 +44,7 @@ private constructor(
     private val observed: LongArray,
     private val breakEven: Double,
     private val radius: Int,
+    private val dayWeights: DoubleArray,
 ) {
     companion object {
         private fun band(date: LocalDate) = if (date.dayOfMonth <= 7) 0 else 1
@@ -100,6 +101,8 @@ private constructor(
             val within = LongArray(26)
             val returns = LongArray(2)
             val hits = LongArray(2)
+            val dayReturns = LongArray(32)
+            val dayHits = LongArray(32)
             for (row in outcomes) {
                 val period = YearMonth.from(row.forecast)
                 if (period < first || period >= month || row.knownAt > cutoff) continue
@@ -110,10 +113,12 @@ private constructor(
                 observed[count]++
                 val index = band(row.forecast)
                 returns[index]++
+                dayReturns[row.forecast.dayOfMonth]++
                 val group = index * 13 + count
                 byActivity[group]++
                 if (abs(actual.dayOfMonth - row.forecast.dayOfMonth) <= radiusDays) {
                     hits[index]++
+                    dayHits[row.forecast.dayOfMonth]++
                     within[group]++
                 }
             }
@@ -132,6 +137,11 @@ private constructor(
                         (estimate - error).coerceAtLeast(estimate * 0.01)
                     }
                 }
+            val dayWeights =
+                DoubleArray(32) { day ->
+                    val base = conditional[if (day <= 7) 0 else 13]
+                    (dayHits[day] + 20 * base) / ((dayReturns[day] + 20) * base)
+                }
             return ProbabilityPrefetch(
                 month,
                 conditional,
@@ -139,6 +149,7 @@ private constructor(
                 observed,
                 wastedLoadCost / (hitBenefit + wastedLoadCost),
                 radiusDays,
+                dayWeights,
             )
         }
     }
@@ -152,6 +163,24 @@ private constructor(
         candidates: List<Pair<K, PersonalEstimate>>,
         budget: Int,
         activeMonths: Map<K, Int> = emptyMap(),
+    ): List<PrefetchDecision<K>> = rank(candidates, budget, activeMonths, false)
+
+    /**
+     * Reorder eligible keys by historical coverage of the forecast day. Scores retain their
+     * admission meaning. A ranking weight is never a return probability.
+     */
+    @JvmOverloads
+    fun <K : Any> planByDay(
+        candidates: List<Pair<K, PersonalEstimate>>,
+        budget: Int,
+        activeMonths: Map<K, Int> = emptyMap(),
+    ): List<PrefetchDecision<K>> = rank(candidates, budget, activeMonths, true)
+
+    private fun <K : Any> rank(
+        candidates: List<Pair<K, PersonalEstimate>>,
+        budget: Int,
+        activeMonths: Map<K, Int>,
+        byDay: Boolean,
     ): List<PrefetchDecision<K>> {
         require(budget >= 0)
         val seen = HashSet<K>()
@@ -184,7 +213,14 @@ private constructor(
             reasons[i] = PrefetchReason.LOW_VALUE
             if (scores[i] > breakEven) ranked.add(i)
         }
-        ranked.sortWith(compareByDescending<Int> { scores[it] }.thenByDescending { activity[it] })
+        ranked.sortWith(
+            compareByDescending<Int> {
+                    if (byDay)
+                        scores[it] * dayWeights[checkNotNull(candidates[it].second.date).dayOfMonth]
+                    else scores[it]
+                }
+                .thenByDescending { activity[it] }
+        )
         ranked.forEachIndexed { rank, index ->
             reasons[index] = if (rank < budget) PrefetchReason.SELECTED else PrefetchReason.BUDGET
         }

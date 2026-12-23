@@ -32,6 +32,27 @@ class RuntimeTest {
     }
 
     @Test
+    fun aClockRollbackOrExpiryRequiresAnExtraLoadEvenWithoutInvalidation() = runTest {
+        val time = ManualClock()
+        var calls = 0
+        createCache {
+                clock = time
+                maxAge = Duration.ofSeconds(60)
+                source { ++calls }
+            }
+            .use { cache ->
+                assertEquals(1, cache.get("key"))
+                time.now = time.now.minusNanos(1)
+                assertEquals(2, cache.get("key"))
+                time.advance(60)
+                assertEquals(2, cache.get("key"))
+                time.now = time.now.plusNanos(1)
+                assertEquals(3, cache.get("key"))
+                assertEquals(3, calls)
+            }
+    }
+
+    @Test
     fun automaticRefreshRequiresOptIn() = runTest {
         val time = ManualClock()
         var calls = 0

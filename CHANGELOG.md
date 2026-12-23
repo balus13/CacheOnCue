@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC10 (private development)
+
+- Add calendar-aware shortlist ranking and extend verification of storage, alerts and resolved dependencies.
+
 ## v3.0.0-RC9 (private development)
 
 - Document the architecture, measured trade-offs and remaining verification gates.

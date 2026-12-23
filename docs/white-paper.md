@@ -1,6 +1,6 @@
 # CacheOnCue technical white paper
 
-Private engineering review · 3.0.0-RC9
+Private engineering review · 3.0.0-RC10
 
 ## When is a prepared snapshot worth its cost?
 
@@ -116,3 +116,12 @@ group through at least one full business cycle.
 
 The [verification record](verification.md) identifies snapshot boundaries and
 open checks. These measurements support a controlled pilot only.
+
+## RC10 follow-up
+
+The optional [calendar ranking](probability-prefetch.md) adjusts ordering within
+the admitted set. On Journey it moved 119 additional first events off the
+synchronous path at the same 3,079 preparations. Logistic still led by 97.
+Across [ten evaluation windows](../validation/README.md), calendar ranking
+increased hits from 4,940 to 5,129 at 7,102 preparations. Two workloads lost
+hits. Retain the existing ordering by default and validate locally before opting in.

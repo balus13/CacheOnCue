@@ -179,4 +179,33 @@ class ProbabilityPrefetchTest {
         assertEquals(sparse.usefulProbability, cautious(late).usefulProbability)
         assertEquals(PrefetchReason.SELECTED, cautious(List(100) { row(3, 3) }).reason)
     }
+
+    @Test
+    fun dayRankingChangesOnlyOrderAmongEligibleKeys() {
+        val rows = List(40) { row(10, 25) } + List(40) { row(15, 15) }
+        val policy = model(rows)
+        val inputs = listOf("a" to estimate(10, 0.99), "b" to estimate(15, 0.95),
+            "c" to estimate(15, 0.5), "d" to estimate(null, null))
+        val original = policy.plan(inputs, 1)
+        val ranked = policy.planByDay(inputs, 1)
+        assertEquals("a", original.single { it.reason == PrefetchReason.SELECTED }.key)
+        assertEquals("b", ranked.single { it.reason == PrefetchReason.SELECTED }.key)
+        assertEquals(original.map { it.usefulProbability }, ranked.map { it.usefulProbability })
+        assertEquals(PrefetchReason.LOW_VALUE, ranked[2].reason)
+        assertEquals(PrefetchReason.NO_DATE, ranked[3].reason)
+        assertNull(ranked[0].start)
+        assertEquals(month.atDay(12), ranked[1].start)
+        assertEquals(month.atDay(18), ranked[1].endInclusive)
+        assertTrue(policy.planByDay(inputs, 0).none { it.reason == PrefetchReason.SELECTED })
+    }
+
+    @Test
+    fun dayWeightsIgnoreUnclosedAndExpiredObservations() {
+        val rows = listOf(row(10, 25, 4), row(10, 25).copy(knownAt = cutoff.plusSeconds(1)),
+            row(10, 25, 0))
+        val inputs = listOf("a" to estimate(10, 0.99), "b" to estimate(15, 0.99))
+        assertEquals(PrefetchReason.SELECTED, model(rows).planByDay(inputs, 1).first().reason)
+        assertEquals(model().plan(inputs, 1).map { it.reason },
+            model(rows).planByDay(inputs, 1).map { it.reason })
+    }
 }

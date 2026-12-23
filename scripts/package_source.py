@@ -50,7 +50,7 @@ def main():
                 "deploy/cacheoncue/templates/runtime.yaml",
                 "gradle/wrapper/gradle-wrapper.properties", "build.gradle", "settings.gradle",
                 "examples/spring/build.gradle", "examples/spring/settings.gradle",
-                "quality/build.gradle", "quality/settings.gradle",
+                "quality/build.gradle", "quality/settings.gradle", "scripts/resolved.gradle",
                 "examples/spring/Dockerfile", "examples/spring/.dockerignore", "framework/spring-boot-starter/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports",
                 "examples/java/build.gradle", "examples/java/settings.gradle",
                 "examples/consumer/build.gradle", "examples/consumer/settings.gradle"}:

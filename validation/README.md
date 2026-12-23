@@ -110,3 +110,26 @@ and cautious policies each yielded 2,378 hits. Compared with demand alone both
 added 701 calls. This result argues against enabling either policy globally.
 Choose on historical data from the intended workload and evaluate again on
 another untouched period. Do not reuse this panel as a fresh holdout after tuning.
+
+## Calendar ranking evaluation
+
+[Monthly counts](calendar.csv) record seed 212 at benefit 2, waste cost 1,
+radius three and the same monthly preparation counts for all four selectors.
+Run `python3 validation/check_calendar.py` to check the recorded rows.
+Set MONTHLY_PAIRS=yes when running validation/run.sh with each source name.
+For example, use `MONTHLY_PAIRS=yes bash validation/run.sh movielens2003 > build/movie.out`.
+Use validation/journey.sh for Journey. Pass name=log arguments to
+validation/check_calendar.py to regenerate rows on standard output.
+The ten names appear in the first column. Only aggregate results are retained.
+
+| Window | Loads | Default | By day | Frequency | Logistic |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Eight prior windows | 3,536 | 2,251 | 2,306 | 2,227 | 2,163 |
+| Complete Journey | 3,079 | 2,378 | 2,497 | 2,489 | 2,594 |
+| MovieLens 2003 | 487 | 311 | 326 | 316 | 321 |
+| Total | 7,102 | 4,940 | 5,129 | 5,032 | 5,078 |
+
+The 2003 window was scored for the first time after defining the rule. It
+shares a corpus and may share users with other MovieLens periods. Journey
+results were already known during development. The pooled total weights
+windows by volume. It does not establish superiority on an unseen client.

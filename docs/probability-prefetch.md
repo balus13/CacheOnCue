@@ -66,3 +66,23 @@ seed 212, benefit 2, waste cost 1, three-day radius and half of the eligible key
 as monthly capacity. Score July through December 2017 using preceding months only.
 Compare both total calls and first-event hits against frequency at matched load,
 logistic ranking, default and cautious admission. No tuning on these outcomes.
+
+## Calendar ranking in RC10
+
+Use `policy.planByDay(candidates, budget, counts)` on a fitted policy to opt in.
+This changes ordering only after the value check. The return probability,
+break-even threshold, dates and number of admitted keys remain unchanged.
+Use the returned reason to find selected keys. Sorting the output by
+usefulProbability would discard the calendar adjustment.
+
+For each forecast day d, count returns R and in-window hits H among those returns
+over the same three closed months. The parent coverage B is the fitted first-week
+or later-week rate before splitting by activity. Multiply the existing ranking
+score by (H + 20B) / ((R + 20)B). With no observations the multiplier is one.
+The product is an ordering score and may exceed one. Preserve the unscaled
+admission probability for callers. A null first event contributes to the return
+model only. Late and incomplete months cannot affect the ranking.
+
+In [ten replays](../validation/calendar.csv), the new ordering improved seven
+windows, tied one and lost two hits each on CDNOW and Online Retail 2011.
+Start with shadow scoring and keep the original policy on those workloads.

@@ -51,3 +51,22 @@ with 96,000 source loads. The original mismatch did not recur. Its cause is open
 After the RC8 JDBC, Micrometer and OpenTelemetry updates the local Maven check
 found zero explicit version matches among 25 external coordinates. See
 [security scope](../SECURITY.md) for omissions.
+
+## RC10
+
+Three instrumented Kotlin trials at 128, 256, 512 and 1,024 workers completed
+2,880,000 reads and exactly 288,000 loads. The driver now captures the previous
+verification time and wall-clock readings around a mismatch. The freshness
+contract requires an extra load after clock rollback or expiry. Neither event
+can be established from the original failure log. The cause remains open.
+
+Helm 3 lint, both render modes and strict server dry runs against a disposable
+Kubernetes 1.32.3 API server with etcd passed for the Deployment, Service and
+NetworkPolicy. No workloads were scheduled. Promtool 2.53.3 parsed all three
+rules and passed firing and recovery tests. Docker could not bind a Unix socket
+on this host. The [resolved dependency review](../SECURITY.md) still has open
+Spring findings. Hosted verification needs a full upstream checkout.
+
+[Calendar ranking](../validation/README.md) was compared with the default on
+60 paired months. The eight earlier control runs reproduced their prior outputs
+after removing the new rows and optional monthly diagnostics.

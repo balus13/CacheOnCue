@@ -69,10 +69,13 @@ fun main() = runBlocking {
                     repeat(n) { id ->
                         launch(Dispatchers.Default) {
                             val key = id.toString()
+                            var verified: Instant? = null
                             repeat(500) { i ->
                                 val t = System.nanoTime()
                                 if (i%10 == 0) cache.invalidate(key)
-                                check(cache.get(key) == key)
+                                val before = Instant.now()
+                                val hit = cache.read(key)
+                                check(hit.value == key)
                                 val end = System.nanoTime()
                                 times[id*500+i] = end-t
                                 val expected = i / 10 + 1
@@ -80,8 +83,10 @@ fun main() = runBlocking {
                                 val last = previous.getAndSet(id, end)
                                 if (actual != expected) {
                                     unexpected.compareAndSet(null,
-                                        "key=$id read=$i expected=$expected actual=$actual gapNs=${t-last} durationNs=${end-t}")
+                                        "key=$id read=$i expected=$expected actual=$actual gapNs=${t-last} durationNs=${end-t} " +
+                                            "previousVerified=$verified before=$before verified=${hit.verifiedAt} after=${Instant.now()}")
                                 }
+                                verified = hit.verifiedAt
                             }
                         }
                     }

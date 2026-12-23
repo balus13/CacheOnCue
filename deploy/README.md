@@ -28,3 +28,16 @@ or production credentials. Require a network policy enforcing CNI.
    every pod because a shared database is unavailable. Liveness checks TCP and
    readiness checks health. Roll back with `helm rollback pilot REVISION --wait`
    or uninstall the isolated demo. Backend data and secrets persist separately.
+
+For offline alert tests, run the following from the root directory.
+
+```sh
+promtool check rules observability/storage-rules.yml
+promtool test rules observability/storage-test.yml
+```
+
+The fixtures exercise alert delays, counter increases and recovery. In an
+isolated validation cluster, render both metrics settings and pipe each
+manifest into `kubectl apply --dry-run=server --validate=strict -f -`.
+This checks admission. It cannot exercise scheduling, CNI, secret resolution
+or live scrapes.
