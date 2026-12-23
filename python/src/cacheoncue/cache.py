@@ -112,14 +112,18 @@ class AsyncCache(Generic[V]):
     async def read(self, key: str) -> Snapshot[V]:
         self._check()
         snapshot = self._entries.get(key)
+        if snapshot is None:
+            return await self.refresh(key)
         now = self._clock()
-        if snapshot is None or not 0 <= now - snapshot.verified_at <= self._max_age:
+        age = now - snapshot.verified_at
+        if not 0 <= age <= self._max_age:
             return await self.refresh(key)
         self._entries.move_to_end(key)
         interval = self._interval
+        if interval is None or age < interval:
+            return snapshot
         last = self._attempts.get(key, snapshot.verified_at)
-        if (interval is not None and now - snapshot.verified_at >= interval
-                and (now < last or now - last >= interval)
+        if ((now < last or now - last >= interval)
                 and key not in self._loads and len(self._tasks) < self._pending):
             self._attempts[key] = now
             self._start(key, background=True)

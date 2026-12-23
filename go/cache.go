@@ -95,24 +95,26 @@ func (c *Cache[V]) read(ctx context.Context, key string, force bool) (Snapshot[V
 		c.mu.Unlock()
 		return zero, ErrClosed
 	}
-	f := c.loads[key]
-	if el := c.entries[key]; !force && el != nil {
-		e := el.Value.(*entry[V])
-		now := c.cfg.Now()
-		age := now.Sub(e.VerifiedAt)
-		if age >= 0 && age <= c.cfg.MaxAge {
-			c.lru.MoveToFront(el)
-			d := c.cfg.RefreshAfter
-			if d > 0 && age >= d && (now.Before(e.attempt) || now.Sub(e.attempt) >= d) &&
-				f == nil && c.pending < c.cfg.Pending {
-				e.attempt = now
-				c.start(key, true)
+	if !force {
+		if el := c.entries[key]; el != nil {
+			e := el.Value.(*entry[V])
+			now := c.cfg.Now()
+			age := now.Sub(e.VerifiedAt)
+			if age >= 0 && age <= c.cfg.MaxAge {
+				c.lru.MoveToFront(el)
+				d := c.cfg.RefreshAfter
+				if d > 0 && age >= d && (now.Before(e.attempt) || now.Sub(e.attempt) >= d) &&
+					c.pending < c.cfg.Pending && c.loads[key] == nil {
+					e.attempt = now
+					c.start(key, true)
+				}
+				s := e.Snapshot
+				c.mu.Unlock()
+				return s, nil
 			}
-			s := e.Snapshot
-			c.mu.Unlock()
-			return s, nil
 		}
 	}
+	f := c.loads[key]
 	if f == nil {
 		if c.pending >= c.cfg.Pending {
 			c.mu.Unlock()

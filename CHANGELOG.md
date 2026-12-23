@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.24.0 (private development)
+
+- Defer refresh bookkeeping on Python and Go hits.
+
 ## v2.23.0 (private development)
 
 - Reuse completed .NET hit tasks and skip redundant LRU moves.
