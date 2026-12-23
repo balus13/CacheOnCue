@@ -19,7 +19,7 @@ readiness is claimed. Use clean clones for each verification step.
 
 - Repeat both hosted jobs when Actions capacity is available. Preserve branch protections.
 - Verify the complete packaged candidate in a clean environment with Docker and a working Jupyter kernel.
-- Inspect the full recovery log with the same cycle count used at launch. An initial pass through healthy, outage and recovered phases is insufficient.
+- Complete the interrupted 24-hour recovery run with 720 cycles per mode. Verify the entire log with the same cycle count.
 - Resolve unexpected Kotlin counts before using wide results for capacity planning.
 - Review dependency advisories and full history separately. Offline file signatures and dependency pins provide limited coverage.
 
@@ -33,3 +33,21 @@ history before RC2. The complete upstream history remains unverified.
 The Kotlin driver records the first mismatch by key, operation, expected count,
 observed count, previous-read gap and operation duration. Timing includes this
 instrumentation and is not directly comparable with the earlier trial.
+
+## RC3 through RC9
+
+| Snapshot | Evidence | Scope |
+| --- | --- | --- |
+| RC3 | [Retention and recovery](../study/README.md) | All six passed the memory guard. Ten minutes of Spring traffic included 15,000 requests in each of healthy, Redis outage and restored phases. Zero errors, timeouts and source calls. Used earlier JVM binaries before RC8 dependency changes. |
+| RC4 | [Load comparison](../study/rc4-load.csv) | All 24 cells passed the regression screen. The six consumers agreed on the deterministic trace. |
+| RC5 | [Working sets](../study/working-set.csv) | Warm hits on earlier JVM libraries, four readers and four working sets. |
+| RC6 | [Optional cautious policy](probability-prefetch.md) | Compared eight windows. Prior replay rows were unchanged. |
+| RC7 | [Independent replay](../validation/journey.txt) | Both frequency and logistic had more hits at equal load. |
+| RC8 | [Pilot](../deploy/README.md) | Helm lint and both renders passed. Spring, storage, cluster and Lettuce checks passed locally. Live Kubernetes, Prometheus rule evaluation and Grafana display remain open. |
+| RC9 | [Technical white paper](white-paper.md) | Consolidated the measured trade-offs and limits of each experiment. |
+
+The instrumented Kotlin run completed 960,000 reads at 128 to 1,024 workers
+with 96,000 source loads. The original mismatch did not recur. Its cause is open.
+After the RC8 JDBC, Micrometer and OpenTelemetry updates the local Maven check
+found zero explicit version matches among 25 external coordinates. See
+[security scope](../SECURITY.md) for omissions.

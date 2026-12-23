@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC9 (private development)
+
+- Document the architecture, measured trade-offs and remaining verification gates.
+
 ## v3.0.0-RC8 (private development)
 
 - Add a private Helm chart, opt-in storage telemetry and recovery alerts.
