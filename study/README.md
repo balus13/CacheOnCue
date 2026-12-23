@@ -144,3 +144,13 @@ covering exact expiry, a one-second overrun, backward time, explicit refresh
 and invalidation at an unchanged timestamp. Each expected generation is
 checked, with 1,250 and 1,024 loads respectively. These are deterministic
 single-key semantics, independent of throughput.
+
+## RC23 trial analysis
+
+From the newer checkout run `python3 integration/analyze_trial.py "$HOME/CacheOnCue-RC22.example"`
+with the actual trial directory. The JSON report includes progress, source calls,
+timeouts and the worst interval p99 per phase. Exit 2 means incomplete, including
+an interrupted run whose marker still says started. It does not imply liveness.
+Exit 1 indicates a failure or inconsistent evidence. Exit 0 requires a complete
+snapshot accepted by the recovery validator. For the Mac launcher the checksum and
+mode must also agree. Only 720 cycles per mode count as the day trial.

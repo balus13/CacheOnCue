@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC23 (private development)
+
+- Analyze partial and verified recovery trials without changing a running test.
+
 ## v3.0.0-RC22 (private development)
 
 - Add opt-in window timing after selection and paired checks for 84 months across 20 input orderings.
