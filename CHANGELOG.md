@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC36 (private development)
+
+- Validate paired history decisions with chronological replay and regression checks.
+
 ## v3.0.0-RC35 (private development)
 
 - Gate recent-history selection using completed paired observations.

@@ -329,3 +329,21 @@ git diff --exit-code -- validation/windows.csv validation/window-orders.csv
 Without arguments, `python3 validation/check_windows.py` checks the stored
 tables against RC22, including cold-start coverage, cost nesting, paired
 gains and losses, and ordering totals.
+
+## RC36 history selection
+
+The RC35 candidate switched from regular to recent history after two winning
+months and a net gain of at least two over the last three closed months.
+Both paths use the same activity center and budget. Shadow scores require a
+complete event stream, including unused candidates. This is a retrospective
+test on the existing 17 panels, not a new production sample.
+
+For seed 212, 9,510 loads produced 7,200 useful matches on regular history,
+7,200 on recent history and 7,193 with switching. Across the 20 orderings
+the switch lost two to seven matches each time. Do not promote the gate.
+The 20 orderings are dependent. RC34 reproduced all RC28 WINDOWS rows.
+
+Run the same 17 replays as above with MONTHLY_PAIRS=yes. Then run
+`python3 validation/check_gate.py "$logs"` to regenerate gate.csv, or omit
+the directory to audit the stored results. The checker reconstructs each
+choice from earlier months only and checks budgets and old hits against RC28.

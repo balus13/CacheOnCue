@@ -188,13 +188,8 @@ Otherwise veto only if the Wilson upper bound (z=1.645) is below the break-even
 probability. The bound is a heuristic because pooled observations can be dependent.
 No released slot is refilled. Disable this rule if business costs are unknown.
 
-## Experimental history selection
+## History selection experiment
 
-Use HistoryGate.preferRecent once per forecast month and source. If true,
-select planByRecentHistory, otherwise use planByHistory. Record both plans
-before observing demand. Score both on the same complete events, budget,
-candidate set and timing rule, including misses. A HistoryComparison counts
-hits at equal load. Do not infer the unserved plan's performance from cache
-hits alone. Keep different budgets and sources separate. Two winning months
-and at least two net extra hits over the previous three months are required.
-The choice is opt-in and does not change probabilities or defaults.
+The RC35 gate lost hits in every tested ordering. RC36 confines it to
+validation/Replay.kt. Keep the existing SDK policy. See the
+[paired replay](../validation/README.md#rc36-history-selection).

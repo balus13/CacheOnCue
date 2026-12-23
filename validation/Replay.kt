@@ -75,6 +75,7 @@ private class Loads {
 private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed: Int, cold: Map<YearMonth, List<Triple<Int, Int, Int>>>) {
     val totals = linkedMapOf<String, Loads>()
     val ranker = OnlineRanker()
+    val comparisons = mutableListOf<HistoryComparison>()
     val past = mutableListOf<PrefetchOutcome>()
     for ((month, trials) in months.toSortedMap()) {
         val rows = trials.shuffled(kotlin.random.Random(seed))
@@ -129,6 +130,7 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                 check(byHistory.size == selected.size)
                 check(byHistory.all { plans[it].reason in setOf(PrefetchReason.SELECTED, PrefetchReason.BUDGET) })
                 record("by-history", byHistory)
+                val prefer = HistoryGate.preferRecent(month, ZoneOffset.UTC, comparisons)
                 val windows = AdaptiveWindows(month, ZoneOffset.UTC, past)
                 if (seed == 212 && System.getenv("MONTHLY_PAIRS") == "yes") {
                     var issued = 0
@@ -210,6 +212,19 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                 check(recentKeys.size == byHistory.size)
                 check(recentKeys.all { plans[it].reason in setOf(PrefetchReason.SELECTED, PrefetchReason.BUDGET) })
                 record("recent-history", recentKeys)
+                fun scored(key: Int): Boolean {
+                    val row = rows[key]
+                    val original = checkNotNull(row.estimate.date)
+                    val center = windows.activityCenter(original, model.suggestedCenter(original), row.frequency)
+                    return row.actual > 0 && kotlin.math.abs(row.actual - center.dayOfMonth) <= 3
+                }
+                val recentHits = recentKeys.count(::scored)
+                val chosenHits = if (prefer) recentHits else activityHits
+                if (System.getenv("MONTHLY_PAIRS") == "yes") {
+                    println("GATE $seed $month ${byHistory.size} $activityHits $recentHits $prefer $chosenHits")
+                }
+                val known = month.plusMonths(1).atDay(1).atStartOfDay(ZoneOffset.UTC).toInstant()
+                comparisons.add(HistoryComparison(month, known, byHistory.size, activityHits, recentHits))
                 if (seed == 212) {
                     val reduced = byHistory.size * 3 / 4
                     val shortlist = model.planByHistory(candidates, reduced, keys.associateWith { rows[it].days })
@@ -442,4 +457,41 @@ fun main() {
     check(lost == 0 && centered.near == all.near + gained)
     check(centered.issued == all.issued && centered.realized == all.realized)
     println("PAIRED shifted=$shifted gained=$gained lost=$lost")
+}
+
+
+/** One finalized comparison on identical candidates, load budget and timing policy. */
+private class HistoryComparison(
+    val month: YearMonth,
+    val knownAt: Instant,
+    val loads: Int,
+    val regularHits: Int,
+    val recentHits: Int,
+) {
+    init {
+        require(regularHits in 0..loads && recentHits in 0..loads)
+    }
+}
+
+/** Opt-in choice between planByHistory and planByRecentHistory for one source and zone. */
+private object HistoryGate {
+    fun preferRecent(
+        month: YearMonth,
+        zone: ZoneId,
+        comparisons: Iterable<HistoryComparison>,
+    ): Boolean {
+        val cutoff = month.atDay(1).atStartOfDay(zone).toInstant()
+        val periods = month.minusMonths(3)..month.minusMonths(1)
+        val seen = mutableSetOf<YearMonth>()
+        var gain = 0L
+        var wins = 0
+        for (row in comparisons) {
+            if (row.month !in periods || row.knownAt > cutoff) continue
+            require(row.knownAt >= row.month.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant())
+            require(seen.add(row.month)) { "Duplicate comparison month" }
+            gain += row.recentHits - row.regularHits
+            if (row.recentHits > row.regularHits) wins++
+        }
+        return wins >= 2 && gain >= 2
+    }
 }
