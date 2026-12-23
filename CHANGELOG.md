@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC34 (private development)
+
+- Use rolling sums for adaptive timing and avoid repeated calendar allocation.
+
 ## v3.0.0-RC33 (private development)
 
 - Separate expiry and clock effects in Kotlin stress measurements.

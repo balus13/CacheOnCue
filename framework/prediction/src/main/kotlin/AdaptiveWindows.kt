@@ -21,17 +21,18 @@ class AdaptiveWindows(
 
     init {
         val cutoff = month.atDay(1).atStartOfDay(zone).toInstant()
+        val previous = month.minusMonths(1)
+        val history = month.minusMonths(3)..previous
         for (row in outcomes) {
             val period = YearMonth.from(row.forecast)
-            if (period !in month.minusMonths(3)..month.minusMonths(1) || row.knownAt > cutoff)
-                continue
+            if (period !in history || row.knownAt > cutoff) continue
             require(row.knownAt >= period.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant())
             val actual = row.firstEvent?.dayOfMonth ?: 0
             val day = row.forecast.dayOfMonth
             for (target in maxOf(1, day - 3)..minOf(last, day + 3)) {
                 pooled[target][actual]++
                 if ((row.activeMonths ?: 0) in 1..5) sparse[target][actual]++
-                if (period == month.minusMonths(1)) recent[target][actual]++
+                if (period == previous) recent[target][actual]++
             }
         }
     }
@@ -52,11 +53,17 @@ class AdaptiveWindows(
         val support = (1..last).sumOf { counts[it] }
         if (support < 20) return baseline
         val current = hits(counts, baseline.dayOfMonth)
-        val best =
-            (maxOf(4, day - 3)..minOf(last - 3, day + 3)).maxWith(
-                compareBy<Int> { hits(counts, it) }.thenBy { -abs(it - day) }
-            )
-        val gain = hits(counts, best) - current
+        var best = maxOf(4, day - 3)
+        var total = hits(counts, best)
+        var peak = total
+        for (center in best + 1..minOf(last - 3, day + 3)) {
+            total += counts[center + 3] - counts[center - 4]
+            if (total > peak || (total == peak && abs(center - day) < abs(best - day))) {
+                best = center
+                peak = total
+            }
+        }
+        val gain = peak - current
         return if (gain >= 2 && gain * 20 >= support) month.atDay(best) else baseline
     }
 

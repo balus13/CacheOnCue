@@ -182,3 +182,14 @@ Both runs with a 256 MiB Java heap cap and four active processors passed at
 source calls. The core and API used the unchanged RC32 binaries. This
 bounds the heap for the trial, not total process memory. The old count
 discrepancy did not recur and its cause remains unknown.
+
+## RC34 timing
+
+Timing.kt exercises activityCenter on 25 dates with 3,000 synthetic outcomes.
+Use JDK 21, two active processors and a fixed 96 MiB heap. Run baseline,
+candidate, candidate, baseline in fresh JVMs. Each reports three samples of
+100,000 calls after four warmups. Columns are checksum, p95 ns, p99 ns and
+allocated bytes per call. The baseline used the unchanged RC31 predictor.
+Median sample p95 went from 330 to 256 ns and p99 from 460.5 to 315.5 ns.
+Both allocated 20 bytes per call and produced checksum 1,764,000.
+These are local microbenchmarks, not HTTP latencies or capacity estimates.
