@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import csv
 import http.client
 import json
+import os
 from math import ceil
 from pathlib import Path
 import socket
@@ -96,6 +97,9 @@ def measure(env, phase, rate, seconds, log):
 
 
 def run(env, log, process, stop, restart, check, full, soak=False):
+    cycles = int(os.getenv("CACHEONCUE_SOAK_CYCLES", "5")) if soak else 1
+    if not 1 <= cycles <= 2160:
+        raise ValueError("Expected 1 to 2160 recovery cycles per mode")
     Path("build").mkdir(exist_ok=True)
     Path("build/stack.csv").unlink(missing_ok=True)
     for reuse in ("0s", "250ms"):
@@ -103,7 +107,7 @@ def run(env, log, process, stop, restart, check, full, soak=False):
         with process() as app:
             try:
                 check("live")
-                for phase in ("healthy", "outage", "recovered") * (5 if soak else 1):
+                for phase in ("healthy", "outage", "recovered") * cycles:
                     if phase == "outage":
                         stop()
                         check("degraded")

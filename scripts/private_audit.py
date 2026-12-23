@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 import tomllib
+import xml.etree.ElementTree as ET
 
 root = Path(__file__).resolve().parents[1]
 
@@ -28,11 +29,22 @@ for name in files:
             path.suffix.lower() not in {".key", ".p12", ".jks", ".jfr", ".pem"}, "Private file type")
     require(not signatures.search(path.read_bytes()), "Review credential pattern in " + name)
     if name.startswith(".github/workflows/"):
+        workflow = path.read_text()
+        require("permissions:\n  contents: read" in workflow and
+                not re.search(r"(?m)^\s*[\w-]+:\s*write(?:-all)?\s*$", workflow),
+                "Review workflow permissions in " + name)
+        require("persist-credentials: false" in workflow and "pull_request_target" not in workflow,
+                "Review checkout trust boundary in " + name)
         for action in re.findall(r"(?m)^\s*-?\s*uses:\s*(\S+)", path.read_text()):
             require(re.fullmatch(r"[^@]+@[0-9a-f]{40}", action), "Unpinned action in " + name)
 
 require(hashlib.sha256((root / "gradle/wrapper/gradle-wrapper.jar").read_bytes()).hexdigest()
         == "2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046", "Gradle wrapper")
+wrapper = (root / "gradle/wrapper/gradle-wrapper.properties").read_text().splitlines()
+require("distributionSha256Sum=8d97a97984f6cbd2b85fe4c60a743440a347544bf18818048e611f5288d46c94" in wrapper
+        and "validateDistributionUrl=true" in wrapper, "Gradle distribution pin")
+sdk = ET.parse(root / "dotnet/CacheOnCue/CacheOnCue.csproj")
+require(not sdk.findall(".//PackageReference"), "Review new NuGet dependencies")
 inventory = {}
 for folder in ("typescript", "examples/nestjs"):
     lock = json.loads((root / folder / "package-lock.json").read_text())

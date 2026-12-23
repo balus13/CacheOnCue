@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.29.0 (private development)
+
+- Check private build settings and support a bounded 24-hour recovery run.
+
 ## v2.28.0 (private development)
 
 - Compare admission with a walk-forward logistic baseline at matched load counts.

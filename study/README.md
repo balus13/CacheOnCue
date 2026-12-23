@@ -28,3 +28,16 @@ Each trial requires exactly 960,000 reads and 96,000 source calls per SDK.
 Java uses virtual threads for these levels. Do not combine this with the
 platform-thread baseline. The CSV checkpoint is refreshed for each invocation.
 Timing includes queueing and runtime overhead.
+
+The [single wide trial](wide.csv) was run on a shared host using JDK 21 and the
+unchanged JVM implementation from 2.20.1. An earlier Kotlin attempt failed the
+exact source-call check at 512 workers. Its cause is unresolved. A complete retry
+passed with 5,760,000 reads and 576,000 source calls. Do not use these numbers for
+capacity commitments. Zero .NET timings are below timer resolution.
+
+For a separate Spring, PostgreSQL and Redis recovery test, build the Spring demo
+as in Verify and run `export CACHEONCUE_SOAK_CYCLES=720`, then
+`python3 integration/probe.py --soak && python3 integration/verify_soak.py`.
+Each mode uses 720 cycles of six ten-second windows. This yields 24 hours of
+offered traffic plus setup and recovery overhead. The default remains ten minutes.
+Keep build/stack.csv on the test host. An interrupted run is incomplete.
