@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.17.0 (private development)
+
+- Size striped memory from expected parallel readers and add 8–32 thread hit benchmarks.
+
 ## v2.16.0 (private development)
 
 - Use direct tier inspection and maintain backing recency independently of diagnostic reads.

@@ -3,6 +3,27 @@ package io.github.balus13.cacheoncue
 /** Fixed per-stripe budgets. An eviction never borrows space from another stripe. */
 class StripedMemoryStorage<K : Any, V : Any>(capacity: Int, hotCapacity: Int, stripes: Int) :
     CacheStorage<K, V> {
+    companion object {
+        /**
+         * A starting point for balanced traffic. Never divides a nonempty tier into empty stripes.
+         */
+        @JvmStatic
+        fun stripeCount(capacity: Int, hotCapacity: Int, readers: Int): Int {
+            require(capacity > 0 && hotCapacity in 0..capacity && readers > 0)
+            val limit = if (hotCapacity == 0) capacity else hotCapacity
+            val target = minOf(128, readers.coerceAtMost(32) * 4)
+            return minOf(limit, target, maxOf(1, capacity / 16)).takeHighestOneBit()
+        }
+
+        @JvmStatic
+        fun <K : Any, V : Any> forReaders(
+            capacity: Int,
+            hotCapacity: Int,
+            readers: Int,
+        ): StripedMemoryStorage<K, V> =
+            StripedMemoryStorage(capacity, hotCapacity, stripeCount(capacity, hotCapacity, readers))
+    }
+
     init {
         require(stripes in 1..capacity && stripes.countOneBits() == 1)
         require(hotCapacity == 0 || hotCapacity in stripes..capacity)
