@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.15.0 (private development)
+
+- Reuse resident entries for striped hits and maintain both LRU orders with a single key lookup.
+
 ## v2.14.0 (private development)
 
 - Add opt-in striped JVM memory storage for concurrent reads with per-stripe LRU eviction.
