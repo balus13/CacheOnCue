@@ -148,3 +148,13 @@ and the scheduled response p99 was 5,556.254 ms. The interval recorded
 host was also building software. The counters cannot attribute the stall
 to a specific component. Retain the five-second request timeout and repeat
 the full trial with the RC12 driver. No 24-hour pass is claimed.
+
+## RC13
+
+The RC12 day trial ended without a completion record after 40 intervals
+and 30,000 offered reads. No timeouts, errors or source calls were recorded
+in those intervals. Its cause is unknown. The [new runner](../study/README.md)
+keeps one trial per checkout, separates scheduling delays and checks read
+counts. Validator controls reject truncation, timeouts, unexpected loads,
+missing reads and invalid latencies. A legacy complete two-minute fixture
+also passed. No shortened test closes the 24-hour requirement.

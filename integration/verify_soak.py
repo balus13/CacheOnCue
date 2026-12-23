@@ -12,7 +12,14 @@ if not 1 <= cycles <= 2160 or not __debug__:
     raise ValueError("Invalid cycles or disabled validation")
 expected = list(itertools.product(("0s", "250ms"), range(cycles), ("healthy", "outage", "recovered"), (30, 120)))
 assert len(rows) == len(expected)
-for row, (reuse, cycle, phase, rate) in zip(rows, expected):
+for index, (row, (reuse, cycle, phase, rate)) in enumerate(zip(rows, expected), 1):
+    assert None not in row and None not in row.values(), index
+    timings = ("dispatch_p99_ms", "worker_p99_ms", "http_p99_ms")
+    if any(k in row for k in (*timings, "reads")):
+        assert int(row["reads"]) == rate * 10, index
+        for key in timings:
+            limit = "scheduled_p99_ms" if key == "http_p99_ms" else "queue_p99_ms"
+            assert 0 <= float(row[key]) <= float(row[limit]), (index, key)
     assert (row["reuse"], row["phase"], int(row["rps"])) == (reuse, phase, rate)
     assert int(row["offered"]) == rate * 10
     assert all(int(row[k]) == 0 for k in ("timeouts", "errors", "source"))

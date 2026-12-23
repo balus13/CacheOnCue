@@ -40,7 +40,7 @@ def measure(env, phase, rate, seconds, log, expected, origin):
     def counts():
         return request(env, "/cacheoncue/v1/stats")["counts"]
 
-    def fetch(due):
+    def fetch(due, submitted):
         started = time.monotonic_ns()
         try:
             status = "ok" if request(env, "/demo/inventory") == expected else "changed"
@@ -52,7 +52,9 @@ def measure(env, phase, rate, seconds, log, expected, origin):
             status = "http_status"
         except (OSError, http.client.HTTPException):
             status = "transport"
-        return started - due, time.monotonic_ns() - due, status
+        finished = time.monotonic_ns()
+        return (started - due, finished - due, status, submitted - due,
+                started - submitted, finished - started)
 
     before = counts()
     if before["SOURCE_CALL"] != origin:
@@ -65,7 +67,7 @@ def measure(env, phase, rate, seconds, log, expected, origin):
         for i in range(rate * seconds):
             due = start + i * 10**9 // rate
             time.sleep(max(0, due - time.monotonic_ns()) / 1e9)
-            futures.append(workers.submit(fetch, due))
+            futures.append(workers.submit(fetch, due, time.monotonic_ns()))
     samples = [f.result() for f in futures]
     elapsed = (time.monotonic_ns() - start) / 1e9
     sockets = connections(env) - initial - 1 if live else 0
@@ -84,13 +86,15 @@ def measure(env, phase, rate, seconds, log, expected, origin):
     reused = delta("REUSED_HEAD")
     row = [env["REVISION_REUSE"], phase, rate, len(samples), round(elapsed, 3),
            p99(0), p99(1), timeouts, errors, delta("HOT_HIT"), delta("BACKING_HIT"),
-           reused, delta("SOURCE_CALL"), sockets, log.read_text().count("connection authorized:"), *breakdown]
+           reused, delta("SOURCE_CALL"), sockets, log.read_text().count("connection authorized:"), *breakdown,
+           p99(3), p99(4), p99(5), delta("READ")]
     target = Path("build/stack.csv")
     first = not target.exists()
     with target.open("a", newline="") as output:
         writer = csv.writer(output, lineterminator="\n")
         if first:
-            writer.writerow("reuse phase rps offered seconds queue_p99_ms scheduled_p99_ms timeouts errors hot backing reused source redis_connections pg_sessions_cumulative".split() + list(categories))
+            writer.writerow("reuse phase rps offered seconds queue_p99_ms scheduled_p99_ms timeouts errors hot backing reused source redis_connections pg_sessions_cumulative".split() + list(categories) +
+                            ["dispatch_p99_ms", "worker_p99_ms", "http_p99_ms", "reads"])
         writer.writerow(row)
     print("STACK", *row, flush=True)
     if timeouts or errors or delta("SOURCE_CALL") or delta("READ") != len(samples):

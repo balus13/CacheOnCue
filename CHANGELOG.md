@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC13 (private development)
+
+- Separate scheduling, queue and HTTP delays and detect interrupted recovery trials.
+
 ## v3.0.0-RC12 (private development)
 
 - Add optional per-key window ranking and compare eleven replay windows.

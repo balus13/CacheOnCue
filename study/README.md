@@ -119,3 +119,18 @@ runs reset their reference value for each interval.
 See the [RC12 aggregate intervals](../verification/refresh-rc12.csv).
 To verify the recorded run from the repository root, use
 `CACHEONCUE_REFRESH_CYCLES=32 python3 integration/verify_refresh.py verification/refresh-rc12.csv`.
+
+### Uninterrupted recovery trial
+
+Run `python3 integration/soak.py` on a dedicated host with a fresh demo
+installation for a full day of measured traffic plus setup and transitions.
+The default is 720 cycles per mode. Set CACHEONCUE_SOAK_CYCLES=1 for a smoke
+test. Preserve build/stack.csv and build/soak.status. Only a verified marker
+and a matching full log demonstrate completion. A started marker alone can
+survive a killed worker. Never concatenate partial trials. The wrapper refuses
+to overwrite evidence. Use a separate checkout for concurrent probes.
+
+Dispatch measures lateness at submission, worker measures executor wait and
+HTTP measures time in the request. Each p99 is computed separately, so
+percentiles cannot be summed. The original scheduled and queue columns stay
+comparable with earlier runs. HTTP includes local scheduling and transport.
