@@ -9,8 +9,8 @@ import os
 from zipfile import ZipFile
 
 source, archive, output = sys.argv[1:]
-movie_year = 2008 if source == "movielens2008" else 2007
-if source == "movielens2008":
+movie_year = {"movielens2006": 2006, "movielens2008": 2008}.get(source, 2007)
+if source in ("movielens2006", "movielens2008"):
     source = "movielens"
 data = Path(archive).read_bytes()
 print("INPUT", sys.argv[1], len(data), sha256(data).hexdigest())
@@ -43,7 +43,7 @@ with ZipFile(BytesIO(data)) as z:
         book.close()
     elif source == "movielens":
         start = movie_year * 12 + 5
-        begin = datetime(movie_year - 1, 12, 1, tzinfo=timezone.utc).timestamp()
+        begin = datetime(movie_year - 3, 12, 1, tzinfo=timezone.utc).timestamp()
         end = datetime(movie_year, 12, 1, tzinfo=timezone.utc).timestamp()
         with z.open("ml-10M100K/ratings.dat") as stream:
             for line in stream:
@@ -73,5 +73,7 @@ with open(output, "w") as out:
         for history in events.values():
             past = [history.get(m, 0) for m in range(month-3, month)]
             if any(past):
-                print(f"{month//12}-{month%12+1:02d}", *past, history.get(month, 0), file=out)
+                first = max(month - 24, min(history))
+                personal = [history.get(m, 0) for m in range(first, month)]
+                print(f"{month//12}-{month%12+1:02d}", *past, *personal, history.get(month, 0), file=out)
 print("COHORT", sys.argv[1], len(events))
