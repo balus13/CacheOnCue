@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.11.0 (private development)
+
+- Add optional personal date adjustments and monthly return probability estimates with chronological evaluation.
+
 ## v2.10.0 (private development)
 
 - Add per-cohort monthly model selection and empirical prediction intervals. Keep existing scheduling and SDK defaults unchanged.

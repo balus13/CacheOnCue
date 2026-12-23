@@ -20,3 +20,9 @@ Run `bash validation/run.sh` with one dataset argument. The six-month path also 
 For research under the [MovieLens 10M terms](https://grouplens.org/datasets/movielens/10m/), use `movielens` or `movielens2008`. Read the archive terms first. No redistribution or commercial use without permission. Each rating counts as an event regardless of its value. Use the first rating per user per UTC month. The targets are June through November of 2007 or 2008. F. Maxwell Harper and Joseph A. Konstan, The MovieLens Datasets: History and Context, ACM TiiS 5(4), 2015, [DOI 10.1145/2827872](https://doi.org/10.1145/2827872).
 
 RULE reports the target month, selected rule, training returns and prior logged errors. SCORE calibrated and SCORE selected use identical eligible rows. INTERVAL reports the number of scored returns with ranges, the number inside those ranges and the sum of inclusive widths. See [evaluation and interpretation](../docs/monthly-selection.md).
+
+## Personal forecast replay
+
+Use the six-month runs above and `bash validation/run.sh movielens2006` for the additional research period. The MovieLens terms and attribution above apply to all three years. The 2006 targets use June through November 2006. Retain up to 24 preceding months per active key in temporary files. Each line contains the target month, the original three history days, the available contiguous personal history in chronological order, then the observed first day or zero. Older five-field inputs still support the original comparisons. No account identifiers are written to the replay files.
+
+SCORE personal uses the same eligibility and return counts as SCORE selected. BRIER compares weighted cohort frequency and personal probability across all active rows. It also prints expected return count, changed dates, annual matches and detected timing shifts. See [model details and evaluation](../docs/personal-forecast.md).

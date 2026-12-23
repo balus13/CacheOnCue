@@ -53,6 +53,15 @@ fun main() {
     val prior = mutableListOf<LocalDate>()
     var model: MonthlyCalibration? = null
     val adaptive = Scores()
+    val personal = Scores()
+    val outcomes = mutableListOf<PersonalOutcome>()
+    var personalized: PersonalForecast? = null
+    var priorLoss = 0.0
+    var modelLoss = 0.0
+    var predicted = 0.0
+    var changed = 0
+    var seasonal = 0
+    var shiftedHistory = 0
     val feedback = mutableListOf<MonthlyReturn>()
     var selector: MonthlySelection? = null
     var ranges = 0
@@ -76,8 +85,18 @@ fun main() {
         check((day != null) == (0 !in history && history.max() - history.min() <= 7))
         val center = MonthlyWindow.center(prediction, start, 3)?.dayOfMonth
         val closed = month.plusMonths(1).atDay(1).atStartOfDay().toInstant(zone)
+        val individual = if (row.size > 5) {
+            val days = row.subList(4, row.lastIndex).map(String::toInt)
+            check((listOf(0, 0) + days).takeLast(3) == history)
+            PersonalHistory(month, days)
+        } else null
+        fun logOutcome(actual: Int) {
+            if (individual != null) outcomes.add(PersonalOutcome(individual,
+                if (actual == 0) null else month.atDay(actual), closed))
+        }
         if (training) {
             val observed = row.last().toInt()
+            logOutcome(observed)
             if (center != null && observed > 0) {
                 prior.add(month.atDay(observed))
                 feedback.add(MonthlyReturn(month.atDay(center), month.atDay(observed), closed))
@@ -93,6 +112,8 @@ fun main() {
             feedback.removeAll { it.actual < month.minusMonths(3).atDay(1) }
             val fitted = MonthlySelection.fit(month, zone, checkNotNull(model), feedback)
             selector = fitted
+            outcomes.removeAll { it.history.target < month.minusMonths(3) }
+            if (individual != null) personalized = PersonalForecast.fit(month, zone, outcomes)
             println("RULE $month ${fitted.rule} ${fitted.sampleSize} ${fitted.errorCount}")
         }
         val chosen = selector?.estimate(prediction, start)
@@ -102,7 +123,23 @@ fun main() {
         val candidate = Cadence.predict(month.atDay(1), dates).orElse(null)?.date
         val proposed = candidate?.takeIf { YearMonth.from(it) == month }?.dayOfMonth
         check((day == null) == (center == null))
+        val decision = individual?.let { personalized?.estimate(it, chosen) }
         val actual = row.last().toInt()
+        if (decision != null) {
+            val p = checkNotNull(decision.probability)
+            val priorRate = checkNotNull(decision.pooledProbability)
+            check(p in 0.0..1.0 && priorRate in 0.0..1.0)
+            val label = if (actual > 0) 1.0 else 0.0
+            modelLoss += (p-label)*(p-label)
+            priorLoss += (priorRate-label)*(priorRate-label)
+            predicted += p
+            check((decision.date == null) == (chosen == null))
+            if (decision.date != chosen?.date) changed++
+            if (individual.seasonal) seasonal++
+            if (individual.shifted) shiftedHistory++
+            personal.record(history, decision.date?.dayOfMonth, actual, month.lengthOfMonth())
+            logOutcome(actual)
+        }
         if (model != null) {
             check((estimate == null) == (center == null))
             check((chosen == null) == (center == null))
@@ -150,6 +187,12 @@ fun main() {
         calibrated.report("calibrated")
         check(adaptive.issued == centered.issued && adaptive.realized == centered.realized)
         adaptive.report("selected")
+        if (personal.active > 0) {
+            check(personal.active == adaptive.active && personal.issued == adaptive.issued)
+            check(personal.realized == adaptive.realized && personal.returned == adaptive.returned)
+            personal.report("personal")
+            println("BRIER pooled=${priorLoss/personal.active} personal=${modelLoss/personal.active} predicted=$predicted changed=$changed seasonal=$seasonal shifted=$shiftedHistory")
+        }
         println("INTERVAL eligible=$ranges covered=$inside totalDays=$width")
         println("CALIBRATION n=${prior.size} median=${it.medianDay} improved=$improved worse=$worse")
     }
