@@ -29,8 +29,9 @@ class StripedMemoryStorage<K : Any, V : Any>(capacity: Int, hotCapacity: Int, st
         require(hotCapacity == 0 || hotCapacity in stripes..capacity)
     }
 
-    // Only the immutable fields are read outside the stripe monitor.
-    private class Entry<K : Any, V : Any>(val key: K, val snapshot: Snapshot<V>) {
+    // A resident key never changes. Readers can observe only whole immutable snapshots.
+    // A removed entry is never reused for a different key or generation.
+    private class Entry<K : Any, V : Any>(val key: K, @Volatile var snapshot: Snapshot<V>) {
         var prior: Entry<K, V>? = null
         var next: Entry<K, V>? = null
         var hot = false
@@ -39,7 +40,7 @@ class StripedMemoryStorage<K : Any, V : Any>(capacity: Int, hotCapacity: Int, st
     }
 
     private class Stripe<K : Any, V : Any>(val capacity: Int, val hotCapacity: Int) {
-        private val backing = HashMap<K, Entry<K, V>>()
+        private var backing: HashMap<K, Entry<K, V>>? = null
         private var first: Entry<K, V>? = null
         private var last: Entry<K, V>? = null
         private var oldest: Entry<K, V>? = null
@@ -96,7 +97,7 @@ class StripedMemoryStorage<K : Any, V : Any>(capacity: Int, hotCapacity: Int, st
             recent?.let { if (it.key === key) return it.snapshot }
             return synchronized(this) {
                 if (recent != null) recent = null
-                val entry = backing[key]
+                val entry = backing?.get(key)
                 if (entry != null) {
                     if (entry !== last) {
                         detach(entry)
@@ -114,14 +115,22 @@ class StripedMemoryStorage<K : Any, V : Any>(capacity: Int, hotCapacity: Int, st
         fun write(key: K, snapshot: Snapshot<V>, tier: Tier): K? {
             recent = null
             previous = null
-            val entry = Entry(key, snapshot)
-            backing.put(key, entry)?.let { discard(it) }
+            val index = backing ?: HashMap<K, Entry<K, V>>().also { backing = it }
+            val resident = index[key]
+            val entry =
+                if (resident == null) {
+                    Entry(key, snapshot).also { index[key] = it }
+                } else {
+                    discard(resident)
+                    resident.snapshot = snapshot
+                    resident
+                }
             append(entry)
             var victim: K? = null
-            if (backing.size > capacity) {
+            if (index.size > capacity) {
                 val eldest = checkNotNull(first)
                 victim = eldest.key
-                backing.remove(eldest.key)
+                index.remove(eldest.key)
                 discard(eldest)
             }
             if (tier == Tier.HOT && hotCapacity > 0) touch(entry)
@@ -132,12 +141,14 @@ class StripedMemoryStorage<K : Any, V : Any>(capacity: Int, hotCapacity: Int, st
         fun remove(key: K) {
             recent = null
             previous = null
-            backing.remove(key)?.let { discard(it) }
+            val index = backing ?: return
+            index.remove(key)?.let { discard(it) }
+            if (index.isEmpty()) backing = null
         }
 
         @Synchronized
         fun tierOf(key: K): Tier? {
-            val entry = backing[key] ?: return null
+            val entry = backing?.get(key) ?: return null
             return if (entry.hot) Tier.HOT else Tier.BACKING
         }
     }
