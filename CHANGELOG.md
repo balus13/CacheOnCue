@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC15 (private development)
+
+- Add opt-in ranking for changes in recent behavior and a bounded window recommendation.
+
 ## v3.0.0-RC14 (private development)
 
 - Default the demo to Boot 4 and detect new dependency matches on either Spring line.

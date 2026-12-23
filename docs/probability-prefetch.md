@@ -116,3 +116,23 @@ reordering changes the number admitted or promotes a rejected key.
 The [paired evaluation](../validation/history.csv) includes regressions.
 Validate on local closed history before enabling this option. Keep raw
 per-key histories in the caller's environment.
+
+## Experimental recent-history ordering
+
+`planByRecentHistory(candidates, budget, histories)` uses the same inputs and
+admission checks as `planByHistory`. It changes only the order within the
+eligible population. With fewer than three closed months it uses the
+calendar score. With at least six, compare the last three months with
+the preceding months in the trailing year. If their observed window hit
+rates differ by at least 50 percentage points, count the last three months
+twice in the history term. Otherwise use the original history score.
+This rule reacts to both increases and decreases. Zero is a confirmed
+absence and missing months must never be imputed as zero.
+
+`suggestedRadius(date, days)` is separate advice for scheduling. With six
+consecutive returns, cap the current radius at the largest absolute deviation
+from the proposed day over those months plus one day. With shorter or
+interrupted history keep the configured radius. The decision's useful
+probability still applies to the original window. Refit at the proposed
+radius before using it for admission. Multiple groups must share the
+original total budget. Neither experimental option is enabled by default.

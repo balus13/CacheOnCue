@@ -129,6 +129,27 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                 check(byHistory.size == selected.size)
                 check(byHistory.all { plans[it].reason in setOf(PrefetchReason.SELECTED, PrefetchReason.BUDGET) })
                 record("by-history", byHistory)
+                val responsive = model.planByRecentHistory(candidates, budget, keys.associateWith { rows[it].days })
+                check(responsive.map { it.usefulProbability } == plans.map { it.usefulProbability })
+                val recentKeys = responsive.filter { it.reason == PrefetchReason.SELECTED }.map { it.key }
+                check(recentKeys.size == byHistory.size)
+                check(recentKeys.all { plans[it].reason in setOf(PrefetchReason.SELECTED, PrefetchReason.BUDGET) })
+                record("recent-history", recentKeys)
+                if (seed == 212 && System.getenv("MONTHLY_PAIRS") == "yes") {
+                    var daysSaved = 0
+                    var missed = 0
+                    for (key in byHistory) {
+                        val trial = rows[key]
+                        val center = checkNotNull(trial.estimate.date)
+                        val radius = model.suggestedRadius(center, trial.days)
+                        fun width(r: Int) = minOf(month.lengthOfMonth(), center.dayOfMonth + r) -
+                            maxOf(1, center.dayOfMonth - r) + 1
+                        daysSaved += width(3) - width(radius)
+                        val distance = kotlin.math.abs(trial.actual - center.dayOfMonth)
+                        if (trial.actual > 0 && distance in (radius + 1)..3) missed++
+                    }
+                    println("WIDTH $month $daysSaved $missed")
+                }
                 if (seed == 212) {
                     val cautious = ProbabilityPrefetch.fitCautious(month, ZoneOffset.UTC, past, 2.0, 1.0)
                     val safeKeys = cautious.plan(candidates, budget, activity)
@@ -161,6 +182,7 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
     val day = totals.getValue("by-day")
     val history = totals.getValue("by-history")
     check(day.loads == policy.loads && history.loads == policy.loads)
+    println("RECENT_TIES $seed ${history.loads} ${history.hits} ${totals.getValue("recent-history").hits}")
     println("HISTORY_TIES $seed ${day.loads} ${day.hits} ${history.hits}")
     println("TIES $seed ${policy.loads} ${policy.hits} ${frequent.hits}")
 }

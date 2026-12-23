@@ -251,4 +251,34 @@ class ProbabilityPrefetchTest {
         val missing = listOf("a" to estimate(null, null))
         assertEquals(PrefetchReason.NO_DATE, model().planByHistory(missing, 1, emptyMap()).single().reason)
     }
+
+    @Test
+    fun recentReversalBreaksHistoryTieWithoutAdmittingIneligibleKeys() {
+        val keys = listOf("a" to estimate(12, 1.0), "b" to estimate(12, 1.0), "c" to estimate(12, .01))
+        val days = mapOf("a" to listOf(12,12,12,22,22,22), "b" to listOf(22,22,22,12,12,12), "c" to List(6) { 12 })
+        val base = model().planByHistory(keys,1,days)
+        val ranked = model().planByRecentHistory(keys,1,days)
+        assertEquals(PrefetchReason.SELECTED, base.first().reason)
+        assertEquals(PrefetchReason.SELECTED, ranked[1].reason)
+        assertEquals(PrefetchReason.LOW_VALUE, ranked[2].reason)
+        assertEquals(base.map { it.usefulProbability }, ranked.map { it.usefulProbability })
+    }
+
+    @Test
+    fun shortHistoryFallsBackToCalendarOrdering() {
+        val keys = listOf(1 to estimate(12, .99), 2 to estimate(12, .95))
+        val days = mapOf(1 to listOf(22,22),2 to listOf(12,12))
+        assertEquals(PrefetchReason.SELECTED, model().planByRecentHistory(keys,1,days).first().reason)
+    }
+
+    @Test
+    fun radiusAdviceIsBoundedAndRequiresSixObservedReturns() {
+        val date = month.atDay(12)
+        assertEquals(1,model().suggestedRadius(date,List(6) { 12 }))
+        assertEquals(2,model().suggestedRadius(date,List(6) { 11 }))
+        assertEquals(3,model().suggestedRadius(date,List(5) { 12 }))
+        assertEquals(3,model().suggestedRadius(date,listOf(0,12,12,12,12,12)))
+        assertEquals(0,model(radius=0).suggestedRadius(date,List(6) { 12 }))
+        assertThrows(IllegalArgumentException::class.java) { model().suggestedRadius(date,listOf(32)) }
+    }
 }

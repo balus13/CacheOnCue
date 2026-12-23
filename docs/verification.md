@@ -165,3 +165,11 @@ Both isolated Spring demo lines passed. The default demo and final CI
 fixture use Boot 4. The [combined dependency check](../SECURITY.md)
 correctly failed on the Boot 3 graph. The reconstructed local history
 scan found no signature matches, with full upstream history still open.
+
+## RC15
+
+The prediction tests passed, including recent reversals, sparse histories,
+calendar bounds and disabled radius. The JVM API change is additive on
+ProbabilityPrefetch only. The exploratory recent-history ordering lost seven
+hits at equal budget on the eleven RC12 slices. It remains opt-in. Keep
+the RC12 ranking as the comparison point for fresh time periods.

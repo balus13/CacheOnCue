@@ -185,19 +185,55 @@ private constructor(
         budget: Int,
         histories: Map<K, List<Int>>,
     ): List<PrefetchDecision<K>> {
+        return historyPlan(candidates, budget, histories, false)
+    }
+
+    /** Experimental. Reweight a recent reversal only after six observed months. */
+    fun <K : Any> planByRecentHistory(
+        candidates: List<Pair<K, PersonalEstimate>>,
+        budget: Int,
+        histories: Map<K, List<Int>>,
+    ): List<PrefetchDecision<K>> = historyPlan(candidates, budget, histories, true)
+
+    private fun recentDays(days: List<Int>): List<Int> {
+        require(days.size in 1..24)
+        days.asReversed().forEachIndexed { i, day ->
+            require(day in 0..month.minusMonths(i + 1L).lengthOfMonth())
+        }
+        return days.takeLast(12)
+    }
+
+    /**
+     * Suggest a tighter scheduling radius only for six consecutive clustered returns. Fit a
+     * separate model at that radius before making any admission decision.
+     */
+    fun suggestedRadius(date: LocalDate, days: List<Int>): Int {
+        require(YearMonth.from(date) == month)
+        val last = recentDays(days).takeLast(6)
+        if (last.size < 6 || 0 in last) return radius
+        return minOf(radius, last.maxOf { abs(it - date.dayOfMonth) } + 1)
+    }
+
+    private fun <K : Any> historyPlan(
+        candidates: List<Pair<K, PersonalEstimate>>,
+        budget: Int,
+        histories: Map<K, List<Int>>,
+        adaptive: Boolean,
+    ): List<PrefetchDecision<K>> {
         val activity = mutableMapOf<K, Int>()
         val coverage = mutableMapOf<K, Pair<Int, Int>>()
         for ((key, estimate) in candidates) {
             val date = estimate.date ?: continue
-            val days = histories.getValue(key)
-            require(days.size in 1..24)
-            days.asReversed().forEachIndexed { i, day ->
-                require(day in 0..month.minusMonths(i + 1L).lengthOfMonth())
-            }
-            val recent = days.takeLast(12)
+            val recent = recentDays(histories.getValue(key))
             activity[key] = recent.count { it > 0 }
-            val hits = recent.count { it > 0 && abs(it - date.dayOfMonth) <= radius }
-            coverage[key] = hits to recent.size
+            if (adaptive && recent.size < 3) continue
+            val matches = recent.map { it > 0 && abs(it - date.dayOfMonth) <= radius }
+            val hits = matches.count { it }
+            val latest = matches.takeLast(3).count { it }
+            val older = recent.size - 3
+            val shift =
+                adaptive && older >= 3 && abs(latest * older - 3 * (hits - latest)) * 2 >= 3 * older
+            coverage[key] = if (shift) (hits + latest) to (recent.size + 3) else hits to recent.size
         }
         return rank(candidates, budget, activity, true, coverage)
     }
