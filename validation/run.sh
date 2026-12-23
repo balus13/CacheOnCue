@@ -20,6 +20,10 @@ if [[ "$source_name" == retail ]]; then
 fi
 export CASES="$tmp/cases.txt"
 env/bin/python validation/prepare.py "$source_name" data.zip "$CASES"
+if [[ "${PERIODS:-6}" == 6 ]]; then
+  export PRIOR_CASES="$tmp/prior.txt"
+  PERIODS=3 env/bin/python validation/prepare.py "$source_name" data.zip "$PRIOR_CASES"
+fi
 cp validation/Replay.kt examples/consumer/src/forecast/kotlin/Forecast.kt
 bash gradlew :cacheoncue-api:publish :cacheoncue-prediction:publish :cacheoncue-cohorts:publish :cacheoncue-billing:publish
 bash gradlew -p examples/consumer forecast

@@ -1,4 +1,4 @@
-# Prediction Engine v2.8.0
+# Prediction Engine v2.9.0
 
 The optional cacheoncue-engine module runs the monthly predictor, cohort timing model and traffic guard behind two interfaces. The application still owns authorization, payloads, storage, invalidation, demand reads and the actual source call. It can run without the engine.
 
@@ -85,7 +85,7 @@ The [Python SDK](python.md) uses the HTTP endpoints. The installed wheel is test
 
 ## JVM worker
 
-Use `io.github.balus13.cacheoncue:cacheoncue-engine:2.8.0` for the generated stubs and [RemotePlanner](../framework/engine/src/main/kotlin/RemotePlanner.kt). The caller owns the channel. Supply an authenticated blocking stub on a worker thread. Never call the planner on the demand read path.
+Use `io.github.balus13.cacheoncue:cacheoncue-engine:2.9.0` for the generated stubs and [RemotePlanner](../framework/engine/src/main/kotlin/RemotePlanner.kt). The caller owns the channel. Supply an authenticated blocking stub on a worker thread. Never call the planner on the demand read path.
 
 ```kotlin
 val planner = RemotePlanner(authenticatedStub, 2_000)
@@ -98,7 +98,7 @@ for (job in plan.jobsList) {
 }
 ```
 
-Here schedule is an application-provided scheduler accepting a suspending task. Check local authorization and generation before fetching. A timeout, unavailable server, exhausted transport or obsolete revision yields null. Configuration and authentication errors propagate to the worker. Stop speculative work on any failure. Keep cache reads, manual refresh and invalidations independent.
+Here schedule is an application-provided scheduler accepting a suspending task. Check local authorization and generation before fetching. A timeout, unavailable server, exhausted transport or obsolete revision yields null. A cancelled RPC also yields null when the peer resets a stream. A cancelled local gRPC context or an interrupted worker propagates the cancellation. Configuration and authentication errors propagate to the worker. Stop speculative work on any failure. Keep cache reads, manual refresh and invalidations independent.
 
 ## Operational limits
 
