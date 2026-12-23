@@ -1,6 +1,6 @@
 # Security policy
 
-CacheOnCue v3.0.0-RC1 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
+CacheOnCue v3.0.0-RC2 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
 
 ## Report a suspected vulnerability
 
@@ -19,3 +19,12 @@ The FastAPI, NestJS and ASP.NET Core inventory examples have no user authenticat
 Run `python3 scripts/private_audit.py` from a full checkout. Inspect build/audit.json for npm lock entries, literal Gradle coordinates and Python extras. Checks cover tracked files, selected credential signatures, action references, the wrapper, npm registry and integrity fields, Python and Go runtime dependency policy. They do not resolve all transitive JVM dependencies, query vulnerability feeds or certify the absence of secrets. Run a separate advisory and full-history scan before any public distribution.
 
 Use `python3 scripts/private_audit.py --public-check` to block distribution on incomplete history or author and committer addresses outside GitHub noreply. No addresses appear in the log. Review identities with contributors before any export. Never rewrite shared history automatically.
+
+Run `python3 scripts/history_audit.py` from a complete, non-shallow mirror
+containing all intended refs. The scanner examines reachable Git blobs and commit
+messages for selected credential formats, reports object IDs only and fails on a
+match. A reconstructed development checkout covers only its local history.
+Run `npm audit` independently in typescript and examples/nestjs. The example
+has separate dependencies. A clean report is specific to the advisory data at
+execution time. Never submit project source, private credentials or repository
+history to a public scanner.

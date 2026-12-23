@@ -32,10 +32,18 @@ fun main() = runBlocking {
         for (n in levels) {
             val calls = AtomicInteger()
             val times = LongArray(500*n)
+            val counts = java.util.concurrent.atomic.AtomicIntegerArray(n)
+            val previous = java.util.concurrent.atomic.AtomicLongArray(n)
+            val unexpected = java.util.concurrent.atomic.AtomicReference<String?>()
             CacheOnCue.create<String,String> {
                 maxAge = Duration.ofSeconds(60)
                 refreshAfter = null
-                source { key -> calls.incrementAndGet(); delay(2); key }
+                source { key ->
+                    calls.incrementAndGet()
+                    counts.incrementAndGet(key.toInt())
+                    delay(2)
+                    key
+                }
             }.use { cache ->
                 val start = System.nanoTime()
                 coroutineScope {
@@ -46,14 +54,24 @@ fun main() = runBlocking {
                                 val t = System.nanoTime()
                                 if (i%10 == 0) cache.invalidate(key)
                                 check(cache.get(key) == key)
-                                times[id*500+i] = System.nanoTime()-t
+                                val end = System.nanoTime()
+                                times[id*500+i] = end-t
+                                val expected = i / 10 + 1
+                                val actual = counts.get(id)
+                                val last = previous.getAndSet(id, end)
+                                if (actual != expected) {
+                                    unexpected.compareAndSet(null,
+                                        "key=$id read=$i expected=$expected actual=$actual gapNs=${t-last} durationNs=${end-t}")
+                                }
                             }
                         }
                     }
                 }
                 val elapsed = System.nanoTime()-start
                 times.sort()
-                check(calls.get() == n*50) { "workers=$n expected=${n*50} actual=${calls.get()} elapsedNs=$elapsed" }
+                check(calls.get() == n*50 && unexpected.get() == null) {
+                    "workers=$n expected=${n*50} actual=${calls.get()} elapsedNs=$elapsed first=${unexpected.get()}"
+                }
                 println("LOAD Kotlin $n $calls $elapsed ${times[n*250-1]} ${times[n*475-1]} ${times[n*495-1]}")
             }
         }

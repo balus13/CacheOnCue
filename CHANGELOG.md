@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC2 (private development)
+
+- Add per-key Kotlin diagnostics and strengthen dependency and history checks.
+
 ## v3.0.0-RC1 (private development)
 
 - Keep the Go SDK at 2.29.0 on /v2 while staging the other five SDKs for private evaluation.

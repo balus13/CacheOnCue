@@ -18,4 +18,5 @@ jobs:
           export JAVA_HOME="$JAVA_HOME_21_X64"
           export PATH="$JAVA_HOME/bin:$PATH"
           python3 scripts/private_audit.py
+          python3 scripts/history_audit.py
           python3 scripts/check_v2.py

@@ -22,3 +22,14 @@ readiness is claimed. Use clean clones for each verification step.
 - Inspect the full recovery log with the same cycle count used at launch. An initial pass through healthy, outage and recovered phases is insufficient.
 - Resolve unexpected Kotlin counts before using wide results for capacity planning.
 - Review dependency advisories and full history separately. Offline file signatures and dependency pins provide limited coverage.
+
+## RC2 checks
+
+The NestJS demo now pins 11.2.15. Its npm audit count fell from four high and
+two moderate findings to zero. The SDK lockfile also returned zero. The HTTP
+example passed. Compose configuration validation passed without starting Docker.
+The local history check covered 968 objects in the reconstructed development
+history before RC2. The complete upstream history remains unverified.
+The Kotlin driver records the first mismatch by key, operation, expected count,
+observed count, previous-read gap and operation duration. Timing includes this
+instrumentation and is not directly comparable with the earlier trial.
