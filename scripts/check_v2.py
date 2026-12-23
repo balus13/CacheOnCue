@@ -2,6 +2,7 @@
 import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tarfile
@@ -23,7 +24,11 @@ def read(name):
 
 
 def verify_sources():
-    require(version.startswith("2."), "Expected v2")
+    require(re.fullmatch(r"3\.\d+\.\d+(?:-RC[1-9]\d*)?", version), "Unexpected candidate version")
+    go_version = read("go/VERSION").strip()
+    require(re.fullmatch(r"2\.\d+\.\d+", go_version), "Expected a Go v2 version")
+    require(f"go/v2@v{go_version}" in read("docs/go.md"), "Go consumer guide")
+    require(f"Go SDK {go_version}" in read("RELEASE.md"), "Go release metadata")
     baseline = json.loads(read("verification/sdk-v2.json"))
     for name, expected in baseline.items():
         actual = subprocess.check_output(["git", "hash-object", name], cwd=root, text=True).strip()
@@ -48,7 +53,8 @@ def verify_sources():
 
 
 def verify_packages():
-    wheel = root / f"build/python/cacheoncue-{version}-py3-none-any.whl"
+    python_version = version.replace("-RC", "rc")
+    wheel = root / f"build/python/cacheoncue-{python_version}-py3-none-any.whl"
     nupkg = root / f"dotnet/bin/CacheOnCue.{version}.nupkg"
     npm = root / f"typescript/build/cacheoncue-{version}.tgz"
     with zipfile.ZipFile(wheel) as z:

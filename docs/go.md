@@ -1,5 +1,7 @@
 # CacheOnCue for Go 2.29.0
 
+The SDK version comes from [go/VERSION](../go/VERSION) independently of the repository release.
+
 The [Go module](../go/go.mod) requires Go 1.22 or later and uses only the standard library. Read the [inventory example](../go/example_test.go) to see two reads share a snapshot. The module lives in a private checkout. To use it in a separate application, point a local replace directive at the absolute path to the go directory.
 
 ```sh

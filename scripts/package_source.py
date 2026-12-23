@@ -45,7 +45,7 @@ def main():
                                ".html", ".cjs", ".cff", ".sha256", ".yml"} and name not in {
                 ".gitignore", ".gitattributes", "LICENSE", "NOTICE", "VERSION", "checksums",
                 "deps", "integration/pins", "gradlew", "gradlew.bat", "gradle.properties",
-                "python/pyproject.toml", "go/go.mod",
+                "python/pyproject.toml", "go/go.mod", "go/VERSION",
                 "gradle/wrapper/gradle-wrapper.properties", "build.gradle", "settings.gradle",
                 "examples/spring/build.gradle", "examples/spring/settings.gradle",
                 "quality/build.gradle", "quality/settings.gradle",
