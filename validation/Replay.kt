@@ -43,6 +43,7 @@ fun main() {
     val predictor = MonthlyPredictor()
     val zone = ZoneOffset.UTC
     val all = Scores()
+    val alternative = Scores()
     val byMonth = sortedMapOf<String, Scores>()
     File(System.getenv("CASES")).forEachLine { line ->
         val row = line.split(' ')
@@ -58,11 +59,18 @@ fun main() {
         val prediction = predictor.predict("anonymous", events, ForecastWindow(start, month, zone))
         val day = (prediction as? Prediction.Expected)?.date?.dayOfMonth
         check((day != null) == (0 !in history && history.max() - history.min() <= 7))
+        val dates = history.mapIndexedNotNull { i, d ->
+            if (d == 0) null else month.minusMonths(3L - i).atDay(d)
+        }
+        val candidate = Cadence.predict(month.atDay(1), dates).orElse(null)?.date
+        val proposed = candidate?.takeIf { YearMonth.from(it) == month }?.dayOfMonth
         val actual = row.last().toInt()
         byMonth.getOrPut(row.first()) { Scores() }.record(history, day, actual, month.lengthOfMonth())
+        alternative.record(history, proposed, actual, month.lengthOfMonth())
         all.record(history, day, actual, month.lengthOfMonth())
     }
     check(byMonth.size == 6 && all.realized > 0)
     byMonth.forEach { (key, score) -> score.report(key) }
     all.report("all")
+    alternative.report("cadence")
 }

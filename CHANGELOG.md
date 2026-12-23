@@ -1,5 +1,29 @@
 # Changelog
 
+## v2.6.0 (private development)
+
+- Add local SDK launch instructions to the site and assemble an offline private kit with SHA-256 verification.
+
+## v2.5.0 (private development)
+
+- Add six local quickstarts, a Python smoke example and JVM model selection guidance.
+
+## v2.4.0 (private development)
+
+- Add offline dependency, workflow, attribution privacy and credential-pattern checks.
+
+## v2.3.0 (private development)
+
+- Exercise ten Redis outages and recoveries under scheduled loopback traffic.
+
+## v2.2.0 (private development)
+
+- Compare single-key Java reads with Caffeine, Guava and a separate Redis loopback path.
+
+## v2.1.0 (private development)
+
+- Add an opt-in JVM cadence predictor and compare it with the monthly estimator on both rolling holdouts.
+
 ## v2.0.0 (private development)
 
 - Pin the reviewed SDK sources and verify local package inventories.

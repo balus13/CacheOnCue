@@ -1,0 +1,67 @@
+"""Offline distribution audit. Never print matched content or Git addresses."""
+from pathlib import Path
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import tomllib
+
+root = Path(__file__).resolve().parents[1]
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=root)
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit(message)
+
+
+files = git("ls-files", "-z").decode().strip("\0").split("\0")
+signatures = re.compile(rb"-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----|gh[pousr]_[a-zA-Z0-9]{36,}|AKIA[A-Z0-9]{16}")
+for name in files:
+    path = root / name
+    require(not path.is_symlink(), "Unexpected symlink")
+    require(path.name not in {".env", ".npmrc", ".pypirc", "id_rsa"} and
+            path.suffix.lower() not in {".key", ".p12", ".jks", ".jfr", ".pem"}, "Private file type")
+    require(not signatures.search(path.read_bytes()), "Review credential pattern in " + name)
+    if name.startswith(".github/workflows/"):
+        for action in re.findall(r"(?m)^\s*-?\s*uses:\s*(\S+)", path.read_text()):
+            require(re.fullmatch(r"[^@]+@[0-9a-f]{40}", action), "Unpinned action in " + name)
+
+require(hashlib.sha256((root / "gradle/wrapper/gradle-wrapper.jar").read_bytes()).hexdigest()
+        == "2db75c40782f5e8ba1fc278a5574bab070adccb2d21ca5a6e5ed840888448046", "Gradle wrapper")
+inventory = {}
+for folder in ("typescript", "examples/nestjs"):
+    lock = json.loads((root / folder / "package-lock.json").read_text())
+    for name, entry in lock["packages"].items():
+        if not name:
+            continue
+        if folder == "examples/nestjs" and name == "node_modules/cacheoncue":
+            require(entry["resolved"] == "file:../../typescript", "Local SDK link")
+            continue
+        require(entry["resolved"].startswith("https://registry.npmjs.org/") and
+                entry["integrity"].startswith("sha512-"), "Review npm dependency " + name)
+        inventory[folder + "/" + name] = entry["version"]
+
+project = tomllib.loads((root / "python/pyproject.toml").read_text())["project"]
+require(not project.get("dependencies"), "Review new Python runtime dependencies")
+require(not re.search(r"(?m)^\s*(?:require|replace)\b", (root / "go/go.mod").read_text()), "Review Go dependencies")
+coordinates = set()
+for name in files:
+    if name.endswith(".gradle"):
+        coordinates.update(re.findall(r"""['"]([\w.-]+:[\w.-]+:[\w.+-]+)['"]""", (root / name).read_text()))
+require(all("+" not in c and "SNAPSHOT" not in c for c in coordinates), "Dynamic JVM dependency")
+output = root / "build/audit.json"
+output.parent.mkdir(exist_ok=True)
+output.write_text(json.dumps({"npm": inventory, "declared_gradle": sorted(coordinates),
+                              "python_extras": project.get("optional-dependencies", {})}, indent=2, sort_keys=True))
+print("AUDIT tracked", len(files), "locked npm entries", len(inventory), "literal Gradle coordinates", len(coordinates))
+addresses = git("log", "HEAD", "--format=%ae%n%ce").lower().splitlines()
+outside = [a for a in addresses if not a.endswith(b"@users.noreply.github.com")]
+shallow = git("rev-parse", "--is-shallow-repository").strip() != b"false"
+print("PRIVACY non-noreply fields", len(outside), "of", len(addresses), "distinct", len(set(outside)), "shallow", shallow)
+if "--public-check" in sys.argv:
+    require(not shallow and not outside, "Hold public distribution for history review")
