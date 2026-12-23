@@ -24,6 +24,52 @@ private class TestClock : Clock() {
 }
 
 class EngineTest {
+    private fun failingPlanner(status: Status): RemotePlanner {
+        val channel =
+            object : Channel() {
+                override fun authority() = "test"
+
+                override fun <ReqT, RespT> newCall(
+                    methodDescriptor: MethodDescriptor<ReqT, RespT>,
+                    callOptions: CallOptions,
+                ): ClientCall<ReqT, RespT> = throw status.asRuntimeException()
+            }
+        return RemotePlanner(PredictionGrpc.newBlockingStub(channel), 2000)
+    }
+
+    @Test
+    fun peerCancellationStopsSpeculation() {
+        val planner = failingPlanner(Status.CANCELLED)
+        assertNull(planner.plan(request()))
+        val job = Job.getDefaultInstance()
+        assertNull(planner.claim(PlanReply.newBuilder().addJobs(job).build(), job))
+        val denied =
+            assertThrows(StatusRuntimeException::class.java) {
+                failingPlanner(Status.PERMISSION_DENIED).plan(request())
+            }
+        assertEquals(Status.Code.PERMISSION_DENIED, denied.status.code)
+    }
+
+    @Test
+    fun callerCancellationPropagates() {
+        val planner = failingPlanner(Status.CANCELLED)
+        Context.current().withCancellation().use { context ->
+            context.cancel(null)
+            context.run {
+                val failure =
+                    assertThrows(StatusRuntimeException::class.java) { planner.plan(request()) }
+                assertEquals(Status.Code.CANCELLED, failure.status.code)
+            }
+        }
+        try {
+            Thread.currentThread().interrupt()
+            assertThrows(StatusRuntimeException::class.java) { planner.plan(request()) }
+            assertTrue(Thread.currentThread().isInterrupted)
+        } finally {
+            Thread.interrupted()
+        }
+    }
+
     private val clock = TestClock()
     private val config =
         EngineConfig("demo", "west", YearMonth.of(2028, 5), ZoneOffset.UTC, 1, 1, 500)

@@ -98,7 +98,7 @@ for (job in plan.jobsList) {
 }
 ```
 
-Here schedule is an application-provided scheduler accepting a suspending task. Check local authorization and generation before fetching. A timeout, unavailable server, exhausted transport or obsolete revision yields null. Configuration and authentication errors propagate to the worker. Stop speculative work on any failure. Keep cache reads, manual refresh and invalidations independent.
+Here schedule is an application-provided scheduler accepting a suspending task. Check local authorization and generation before fetching. A timeout, unavailable server, exhausted transport or obsolete revision yields null. A cancelled RPC also yields null when the peer resets a stream. A cancelled local gRPC context or an interrupted worker propagates the cancellation. Configuration and authentication errors propagate to the worker. Stop speculative work on any failure. Keep cache reads, manual refresh and invalidations independent.
 
 ## Operational limits
 

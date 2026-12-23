@@ -3,6 +3,7 @@ package io.github.balus13.cacheoncue.engine
 import io.github.balus13.cacheoncue.Preparation
 import io.github.balus13.cacheoncue.Tier
 import io.github.balus13.cacheoncue.protocol.*
+import io.grpc.Context
 import io.grpc.StatusRuntimeException
 import java.time.Instant
 import java.util.concurrent.TimeUnit
@@ -21,6 +22,13 @@ class RemotePlanner(
             call(stub.withDeadlineAfter(timeoutMillis, TimeUnit.MILLISECONDS))
         } catch (failure: StatusRuntimeException) {
             when (failure.status.code) {
+                io.grpc.Status.Code.CANCELLED -> {
+                    // A peer can reset a stream during shutdown. Preserve local cancellation.
+                    if (Context.current().isCancelled || Thread.currentThread().isInterrupted) {
+                        throw failure
+                    }
+                    null
+                }
                 io.grpc.Status.Code.UNAVAILABLE,
                 io.grpc.Status.Code.DEADLINE_EXCEEDED,
                 io.grpc.Status.Code.FAILED_PRECONDITION,
