@@ -72,7 +72,7 @@ private class Loads {
     }
 }
 
-private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed: Int) {
+private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed: Int, cold: Map<YearMonth, List<Triple<Int, Int, Int>>>) {
     val totals = linkedMapOf<String, Loads>()
     val ranker = OnlineRanker()
     val past = mutableListOf<PrefetchOutcome>()
@@ -130,8 +130,22 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                 check(byHistory.all { plans[it].reason in setOf(PrefetchReason.SELECTED, PrefetchReason.BUDGET) })
                 record("by-history", byHistory)
                 val windows = AdaptiveWindows(month, ZoneOffset.UTC, past)
+                if (seed == 212 && System.getenv("MONTHLY_PAIRS") == "yes") {
+                    var issued = 0
+                    var priorHits = 0
+                    var proposedHits = 0
+                    val sparseRows = cold[month].orEmpty()
+                    for ((first, second, observed) in sparseRows) {
+                        val provisional = windows.provisionalCenter(listOf(first, second)) ?: continue
+                        issued++
+                        if (observed > 0 && kotlin.math.abs(observed - minOf(second, month.lengthOfMonth())) <= 3) priorHits++
+                        if (observed > 0 && kotlin.math.abs(observed - provisional.dayOfMonth) <= 3) proposedHits++
+                    }
+                    println("COLD $month ${sparseRows.size} $issued $priorHits $proposedHits")
+                }
                 var pooledHits = 0
                 var driftHits = 0
+                var activityHits = 0
                 var moved = 0
                 var gained = 0
                 var lost = 0
@@ -146,6 +160,8 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     fun useful(date: LocalDate) = actual > 0 && kotlin.math.abs(date.dayOfMonth - actual) <= 3
                     val pooled = windows.pooledCenter(original, advised)
                     val drift = windows.driftCenter(original, advised)
+                    val segmented = windows.activityCenter(original, advised, rows[key].frequency)
+                    if (useful(segmented)) activityHits++
                     if (useful(drift)) driftHits++
                     if (useful(pooled)) pooledHits++
                     if (original != advised) moved++
@@ -154,7 +170,7 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     if (useful(original) && !useful(advised)) lost++
                 }
                 if (System.getenv("MONTHLY_PAIRS") == "yes") {
-                    println("WINDOWS $seed $month ${byHistory.size} $hits $pooledHits $driftHits")
+                    println("WINDOWS $seed $month ${byHistory.size} $hits $pooledHits $driftHits $activityHits")
                     println("CENTER $seed $month ${byHistory.size} ${hits - gained + lost} $hits $moved $gained $lost")
                 }
                 val responsive = model.planByRecentHistory(candidates, budget, keys.associateWith { rows[it].days })
@@ -225,6 +241,7 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
 }
 
 fun main() {
+    val cold = mutableMapOf<YearMonth, MutableList<Triple<Int, Int, Int>>>()
     val trials = sortedMapOf<YearMonth, MutableList<Trial>>()
     val predictor = MonthlyPredictor()
     val zone = ZoneOffset.UTC
@@ -311,6 +328,9 @@ fun main() {
         check((day == null) == (center == null))
         val decision = individual?.let { personalized?.estimate(it, chosen) }
         val actual = row.last().toInt()
+        if (row.size == 7 && history[0] == 0 && history[1] > 0 && history[2] > 0) {
+            cold.getOrPut(month) { mutableListOf() }.add(Triple(history[1], history[2], actual))
+        }
         if (decision != null) {
             val p = checkNotNull(decision.probability)
             val priorRate = checkNotNull(decision.pooledProbability)
@@ -382,7 +402,7 @@ fun main() {
             check(personal.realized == adaptive.realized && personal.returned == adaptive.returned)
             personal.report("personal")
             check(trials.values.sumOf { it.size } == personal.issued)
-            for (seed in 212..231) compareLoads(trials, personal.returned, seed)
+            for (seed in 212..231) compareLoads(trials, personal.returned, seed, cold)
             println("BRIER pooled=${priorLoss/personal.active} personal=${modelLoss/personal.active} predicted=$predicted changed=$changed seasonal=$seasonal shifted=$shiftedHistory")
         }
         println("INTERVAL eligible=$ranges covered=$inside totalDays=$width")

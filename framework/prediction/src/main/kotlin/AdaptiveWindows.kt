@@ -17,6 +17,8 @@ class AdaptiveWindows(
 
     private val recent = Array(32) { LongArray(32) }
 
+    private val sparse = Array(32) { LongArray(32) }
+
     init {
         val cutoff = month.atDay(1).atStartOfDay(zone).toInstant()
         for (row in outcomes) {
@@ -28,6 +30,7 @@ class AdaptiveWindows(
             val day = row.forecast.dayOfMonth
             for (target in maxOf(1, day - 3)..minOf(last, day + 3)) {
                 pooled[target][actual]++
+                if ((row.activeMonths ?: 0) in 1..5) sparse[target][actual]++
                 if (period == month.minusMonths(1)) recent[target][actual]++
             }
         }
@@ -75,5 +78,25 @@ class AdaptiveWindows(
         val before = hits(all, incumbent.dayOfMonth) - now
         val drop = before.toDouble() / prior - now.toDouble() / n
         return if (drop >= 0.20) choose(day, incumbent, fresh) else incumbent
+    }
+
+    /** Use a separate pool for keys active in at most five of the last twelve months. */
+    fun activityCenter(original: LocalDate, baseline: LocalDate, activeMonths: Int): LocalDate {
+        require(activeMonths in 1..12)
+        val incumbent = driftCenter(original, baseline)
+        return if (activeMonths <= 5)
+            choose(original.dayOfMonth, incumbent, sparse[original.dayOfMonth])
+        else incumbent
+    }
+
+    /** Provisional advice for two consistent recent observations. This never authorizes a load. */
+    fun provisionalCenter(days: List<Int>): LocalDate? {
+        require(days.size == 2)
+        days.forEachIndexed { i, d -> require(d in 0..month.minusMonths(2L - i).lengthOfMonth()) }
+        if (0 in days || abs(days[0] - days[1]) > 3) return null
+        val anchor = month.atDay(minOf(last, (days.sum() + 1) / 2))
+        val counts = sparse[anchor.dayOfMonth]
+        if ((1..last).sumOf { counts[it] } < 20) return null
+        return choose(anchor.dayOfMonth, anchor, counts)
     }
 }

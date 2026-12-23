@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC26 (private development)
+
+- Separate sparse activity and offer provisional dates for two consistent months.
+
 ## v3.0.0-RC25 (private development)
 
 - Detect a decline in timing coverage between closed cohorts.

@@ -172,3 +172,11 @@ closed month against the preceding two. Require at least 20 returns in each
 sample and a drop of 20 percentage points before trying a recent-only center.
 A volume change alone is insufficient. This tests timing drift conditional
 on a return, not a change in overall demand.
+
+RC26 adds `activityCenter` for existing forecasts. Supply the number of
+active months over the last twelve. For counts up to five, a smaller peer
+group may override the drift rule under the same support and gain tests.
+For cold starts, `provisionalCenter` accepts exactly the preceding two months
+(oldest first). It abstains on a gap, disagreement above three days or fewer
+than 20 peer returns. It does not estimate return probability. Keep provisional
+advice outside the load plan unless an independent admission rule approves it.

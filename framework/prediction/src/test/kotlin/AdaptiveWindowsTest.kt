@@ -44,4 +44,17 @@ class AdaptiveWindowsTest {
         assertEquals(day.plusDays(2), fit(past + recent).driftCenter(day, day))
         assertEquals(day, fit(past + List(20) { row(7) }).driftCenter(day, day))
     }
+
+    @Test fun sparsePoolDoesNotChangeMatureKeys() {
+        val sparse = List(20) { row(15) }
+        val model = fit(sparse + List(60) { row(7, activity=9) })
+        assertEquals(day.plusDays(2), model.activityCenter(day, day, 5))
+        assertEquals(day, model.activityCenter(day, day, 6))
+        assertThrows(IllegalArgumentException::class.java) { model.activityCenter(day, day, 0) }
+        assertNull(fit(sparse.drop(1)).provisionalCenter(listOf(9, 10)))
+        assertEquals(day.plusDays(2), model.provisionalCenter(listOf(9, 10)))
+        assertNull(model.provisionalCenter(listOf(0, 10)))
+        assertNull(model.provisionalCenter(listOf(6, 10)))
+        assertThrows(IllegalArgumentException::class.java) { model.provisionalCenter(listOf(32, 10)) }
+    }
 }
