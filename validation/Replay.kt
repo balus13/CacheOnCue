@@ -41,6 +41,28 @@ private class Scores {
 
 private class Trial(val estimate: PersonalEstimate, val last: Int, val frequency: Int, val actual: Int)
 
+// Learn only from closed months. Use the same forecast window as the other selectors.
+private class OnlineRanker {
+    private val weights = DoubleArray(4)
+
+    private fun features(row: Trial) = doubleArrayOf(
+        1.0, row.frequency / 24.0, row.last / 31.0, row.estimate.probability ?: 0.0
+    )
+
+    fun score(row: Trial): Double {
+        val x = features(row)
+        return weights.indices.sumOf { weights[it] * x[it] }
+    }
+
+    fun update(row: Trial) {
+        val center = checkNotNull(row.estimate.date).dayOfMonth
+        val hit = if (row.actual > 0 && kotlin.math.abs(row.actual - center) <= 3) 1.0 else 0.0
+        val error = hit - 1.0 / (1.0 + kotlin.math.exp(-score(row)))
+        val x = features(row)
+        for (i in weights.indices) weights[i] += 0.05 * error * x[i]
+    }
+}
+
 private class Loads {
     var loads = 0
     var hits = 0
@@ -52,6 +74,7 @@ private class Loads {
 
 private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed: Int) {
     val totals = linkedMapOf<String, Loads>()
+    val ranker = OnlineRanker()
     val past = mutableListOf<PrefetchOutcome>()
     for ((month, trials) in months.toSortedMap()) {
         val rows = trials.shuffled(kotlin.random.Random(seed))
@@ -91,6 +114,10 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     plan.endInclusive == month.atDay(minOf(month.lengthOfMonth(), date.dayOfMonth + 3))
             })
             if (benefit == 2) {
+                if (seed == 212) {
+                    val ranked = keys.sortedByDescending { ranker.score(rows[it]) }
+                    record("matched-logistic", ranked.take(selected.size))
+                }
                 record("matched-recent", recent.take(selected.size))
                 record("matched-frequent", frequent.take(selected.size))
                 record("matched-probability", probability.take(selected.size))
@@ -98,6 +125,7 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     .filter { it.reason == PrefetchReason.SELECTED }.map { it.key }, rows.size)
             }
         }
+        if (seed == 212) rows.forEach(ranker::update)
         val closed = month.plusMonths(1).atDay(1).atStartOfDay().toInstant(ZoneOffset.UTC)
         rows.forEach {
             past.add(PrefetchOutcome(checkNotNull(it.estimate.date),

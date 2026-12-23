@@ -1,5 +1,9 @@
 # Changelog
 
+## v2.28.0 (private development)
+
+- Compare admission with a walk-forward logistic baseline at matched load counts.
+
 ## v2.27.0 (private development)
 
 - Extend chronological evaluation to a held-out MovieLens 2004 period.

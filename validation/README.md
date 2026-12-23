@@ -44,3 +44,34 @@ At seed 212, automatic admission with benefit 2 recorded 392 simulated hits
 for 587 loads compared with 389 for frequency, 342 for probability and 258
 for recency. Demand alone made 5,303 calls. Automatic preparation made 5,498
 including 195 unused loads. This is a latency versus traffic tradeoff.
+
+### Equal-budget comparison
+
+Save each six-month replay log as `build/run-NAME.out` where NAME is the argument
+to validation/run.sh. Run `python3 validation/compare.py build/run-`. The added
+online logistic baseline predicts a hit within the same date window using an
+intercept, active months in the last year divided by 24, previous day divided by
+31 and return probability. Start at zero, resolve ties by the same seeded order
+and update once per candidate at learning rate 0.05 only after each month closes.
+This compares ranking under a common budget, not independent end-to-end predictors.
+
+| Period | Loads | Automatic | Frequency | Recency | Probability | Logistic |
+|---|---:|---:|---:|---:|---:|---:|
+| cdnow | 72 | 32 | 30 | 8 | 28 | 19 |
+| retail | 190 | 107 | 105 | 48 | 78 | 98 |
+| retail2010 | 176 | 96 | 94 | 45 | 66 | 79 |
+| movielens | 622 | 399 | 399 | 264 | 329 | 396 |
+| movielens2004 | 587 | 392 | 389 | 258 | 342 | 384 |
+| movielens2005 | 646 | 399 | 401 | 274 | 359 | 398 |
+| movielens2006 | 649 | 417 | 404 | 262 | 345 | 400 |
+| movielens2008 | 594 | 409 | 405 | 278 | 341 | 389 |
+| Total | 3536 | 2251 | 2227 | 1437 | 1888 | 2163 |
+
+Family differences against matched-frequent are [2, 4, 18]. Two-sided sign-flip p = 0.25.
+
+Family differences against matched-logistic are [13, 26, 49]. Two-sided sign-flip p = 0.25.
+
+The sensitivity check flips the sign of the pooled difference within each of
+CDNOW, UCI Retail and MovieLens, keeping related windows together. It assumes
+independent, sign-symmetric family differences under the null. With three families
+the smallest possible two-sided p is 0.25. Neither result establishes superiority.
