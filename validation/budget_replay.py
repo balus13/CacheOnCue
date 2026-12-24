@@ -35,8 +35,28 @@ def score(plans, outcomes, last):
     return counts
 
 
+def resize(inputs, base, last):
+    # Exchange two days only between distinct keys in the same month.
+    donors, recipients = [], []
+    for i, ((_, days), ((start, end),)) in enumerate(zip(inputs, base)):
+        recent = days[-6:]
+        if len(recent) == 6 and all(start <= d <= end - 3 for d in recent):
+            donors.append(i)
+        elif end + 2 <= last:
+            count = sum(end < d <= end + 2 for d in days)
+            if count:
+                recipients.append((-count / len(days), i))
+    result = base.copy()
+    for donor, (_, recipient) in zip(donors, sorted(recipients)):
+        a, b = base[donor][0]
+        c, d = base[recipient][0]
+        result[donor] = ((a, b - 2),)
+        result[recipient] = ((c, d + 2),)
+    return result
+
+
 def strategies(inputs, base, last, state):
-    return {"base": base, "absence": skip(inputs, base)}
+    return {"base": base, "absence": skip(inputs, base), "width": resize(inputs, base, last)}
 
 
 def replay(folder, name):

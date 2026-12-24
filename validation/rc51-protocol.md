@@ -26,3 +26,10 @@ change require positive utility gain without a hit loss or more source
 calls across all 20 orders on both development and the new holdout,
 and no regression on either recheck. Results for these correlated
 orders are sensitivity checks. All policies remain replay-only.
+
+RC51 skips a shortlisted key only at posterior nonreturn probability at
+least one half, using a uniform Beta prior and up to twelve closed months.
+RC52 exchanges two trailing days between distinct keys in a month. Donors
+have six consecutive events at least three days before their window end
+and within the window. Recipients are ordered by historical frequency in
+the two days immediately after their window. End dates never cross months.
