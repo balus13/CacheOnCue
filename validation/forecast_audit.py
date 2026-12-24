@@ -115,5 +115,38 @@ def segments(folder, names):
             print(name, label, *(buckets[label][f] for f in ("loads", "hits", "absent", "inside", "outside")), sep=",")
 
 
+
+def ensemble(original, center, history, last):
+    low, high = bounds(original, last)
+    require(low <= center <= high, "incumbent")
+    if low == high:
+        return center
+
+    def vote(days):
+        def score(candidate):
+            return sum(hit(candidate, d) for d in days), -abs(candidate - center), -candidate
+        return max(range(low, high + 1), key=score)
+    return sorted((center, vote(history), vote(history[-3:])))[1]
+
+
+def comparisons(folder, names):
+    print("dataset,seed,loads,hits,moved,gains,losses")
+    for name in names:
+        sums = defaultdict(Counter)
+        for seed, month, rows in load(folder, name):
+            total = sums[seed]
+            last = month_length(month)
+            for original, center, history, actual in rows:
+                proposal = ensemble(original, center, history, last)
+                before, after = hit(center, actual), hit(proposal, actual)
+                total["loads"] += 1
+                total["hits"] += before
+                total["moved"] += proposal != center
+                total["gains"] += after > before
+                total["losses"] += after < before
+        for seed, total in sums.items():
+            print(name, seed, *(total[k] for k in ("loads", "hits", "moved", "gains", "losses")), sep=",")
+
+
 if __name__ == "__main__":
-    {"misses": summary, "segments": segments}[sys.argv[1]](Path(sys.argv[2]), DEVELOPMENT)
+    {"misses": summary, "segments": segments, "ensemble": comparisons}[sys.argv[1]](Path(sys.argv[2]), DEVELOPMENT)

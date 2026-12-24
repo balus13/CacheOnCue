@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC47 (private development)
+
+- Evaluate a constrained median vote at unchanged load budgets.
+
 ## v3.0.0-RC46 (private development)
 
 - Segment planned loads using only closed-month activity and coverage.

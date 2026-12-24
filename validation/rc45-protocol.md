@@ -19,3 +19,16 @@ under all seeds 212 to 231 before considering promotion. Check Super User
 for regressions. These orders reuse observations. Keep replay experiments
 outside the runtime. Utility at equal benefit and waste cost is twice the
 number of hits minus loads. Independent users across sites are not assumed.
+
+RC46 segments use at most twelve preceding calendar months. Limited means
+fewer than six active months. For the rest, regular requires 75% coverage
+by the incumbent across the available calendar months, including zeros.
+The remainder is variable. These labels apply to individual forecasts.
+They are not persistent categories of people.
+
+RC47 takes the median of three votes. The incumbent, the best legal center
+over the available history and the best over the latest three calendar
+months each have one vote. Historical ties prefer the incumbent's vicinity
+and then the earlier date. RC48 may use the ensemble only when it earned
+a positive net gain in the same segment and source over the three preceding
+closed evaluation months. Otherwise retain the incumbent. Never pool seeds.
