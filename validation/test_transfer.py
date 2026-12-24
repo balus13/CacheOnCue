@@ -1,0 +1,38 @@
+from itertools import permutations
+import unittest
+
+from transfer import Guard, adaptive, audit, stable
+
+
+class Tests(unittest.TestCase):
+    def test_feedback(self):
+        gate = Guard()
+        for month, enabled, gain in [
+            ("2015-12", False, 5), ("2016-01", True, -1), ("2016-02", False, 0),
+            ("2016-03", True, 0), ("2016-04", False, 1), ("2016-06", False, 2)
+        ]:
+            self.assertEqual(gate.enabled(212, month), enabled)
+            gate.close(gain)
+        self.assertFalse(gate.enabled(213, "2016-07"))
+
+    def test_order(self):
+        a, b = (10, (9,)*6), (10, (14,)*6)
+        inputs = [a, b, (10, (15,)*6)]
+        base = [(7, 13)]*3
+        for plan in (stable, adaptive):
+            expected = plan(inputs, base, 28)
+            self.assertEqual(audit(base, expected, [9, 14, 15], 28)[0], 2)
+            for order in permutations(range(3)):
+                self.assertEqual(plan([inputs[i] for i in order], base, 28),
+                                 [expected[i] for i in order])
+            self.assertEqual(plan([a, a, b], base, 28), base)
+        self.assertEqual(adaptive([a,b], base[:2], 28), [(7,12), (7,14)])
+
+    def test_invalid(self):
+        for plan in [[(7,14)], [(7,15), (7,11)]]:
+            with self.assertRaises(ValueError):
+                audit([(7,13)]*len(plan), plan, [9]*len(plan), 14)
+
+
+if __name__ == "__main__":
+    unittest.main()

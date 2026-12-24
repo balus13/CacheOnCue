@@ -72,7 +72,25 @@ def audit(base, candidate, actual, last):
     return moves, days, wins, losses
 
 
-def experiment(folder, name):
+class Guard:
+    def __init__(self):
+        self.previous = None
+        self.gains = []
+
+    def enabled(self, seed, month):
+        year, m = map(int, month.split("-"))
+        index = year * 12 + m
+        if self.previous != (seed, index - 1):
+            self.gains.clear()
+        self.previous = seed, index
+        return sum(self.gains) > 0 and self.gains[-1] >= 0
+
+    def close(self, gain):
+        self.gains = self.gains[-2:] + [gain]
+
+
+def experiment(folder, name, trace):
+    guard = Guard()
     for seed, month, cases in load(folder, name):
         inputs = [(c, h) for _, c, h, _ in cases]
         actual = [y for _, _, _, y in cases]
@@ -85,19 +103,25 @@ def experiment(folder, name):
         require(fixed == stable(inputs[::-1], base[::-1], last)[::-1], "permutation")
         flex = adaptive(inputs, base, last)
         require(flex == adaptive(inputs[::-1], base[::-1], last)[::-1], "adaptive order")
+        enabled = guard.enabled(seed, month)
+        shadow = audit(base, flex, actual, last)
+        guard.close(shadow[2] - shadow[3])
+        print(name, seed, month, int(enabled), *shadow, sep=",", file=trace)
         yield seed, month, len(base), sum(a <= y <= b for (a,b), y in zip(base, actual)), sum(
             b-a+1 for a,b in base), sum(x != y for x,y in zip(old, rev)), {
             "rc52": audit(base, old, actual, last),
-            "adaptive": audit(base, flex, actual, last),
+            "adaptive": shadow,
+            "guarded": shadow if enabled else (0, 0, 0, 0),
             "stable": audit(base, fixed, actual, last),
         }
 
 
-def report(folder, names):
+def report(folder, names, trace):
+    print("dataset,seed,month,enabled,moved,days,wins,losses", file=trace)
     print("dataset,seed,policy,loads,hits,exposure,reversed_changes,moved,days,wins,losses")
     for name in names:
         groups = {}
-        for seed, _, n, hits, exposure, changes, trials in experiment(folder, name):
+        for seed, _, n, hits, exposure, changes, trials in experiment(folder, name, trace):
             for label, values in trials.items():
                 total = groups.setdefault((seed, label), Counter())
                 total.update(dict(enumerate((n, hits, exposure, changes, *values))))
@@ -106,4 +130,5 @@ def report(folder, names):
 
 
 if __name__ == "__main__":
-    report(Path(sys.argv[1]), PANELS)
+    with open(sys.argv[2] if len(sys.argv) > 2 else "/dev/null", "w") as trace:
+        report(Path(sys.argv[1]), PANELS, trace)

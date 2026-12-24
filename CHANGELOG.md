@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC59 (private development)
+
+- Gate adaptive transfers on preceding closed months only.
+
 ## v3.0.0-RC58 (private development)
 
 - Choose transfer width from historical coverage with exact tie handling.
