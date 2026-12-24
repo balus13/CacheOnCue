@@ -14,6 +14,7 @@ case "$source_name" in
   math) fetch https://snap.stanford.edu/data/sx-mathoverflow.txt.gz ;;
   ubuntu) fetch https://snap.stanford.edu/data/sx-askubuntu.txt.gz ;;
   superuser) fetch https://snap.stanford.edu/data/sx-superuser.txt.gz ;;
+  stack) curl -fsSL --proto "=https" --proto-redir "=https" --retry 2 --max-time 300 --max-filesize 650000000 https://snap.stanford.edu/data/sx-stackoverflow.txt.gz -o data.zip ;;
   titles) curl -fsSL --proto "=https" --proto-redir "=https" --retry 2 --max-time 300 --max-filesize 650000000 https://snap.stanford.edu/data/soc-redditHyperlinks-title.tsv -o data.zip ;;
   wiki) fetch https://snap.stanford.edu/data/wiki-talk-temporal.txt.gz ;;
   cdnow) fetch https://www.brucehardie.com/datasets/CDNOW_master.zip || fetch https://brucehardie.com/datasets/CDNOW_master.zip ;;
@@ -29,7 +30,7 @@ fi
 if [[ "$source_name" == titles ]]; then
   env/bin/python validation/title_cases.py data.zip "$tmp"
   export PERIODS=6 CASES="$tmp/titles-6" PRIOR_CASES="$tmp/titles-3"
-elif [[ "$source_name" =~ ^(email|math|ubuntu|superuser|wiki)$ ]]; then
+elif [[ "$source_name" =~ ^(email|math|ubuntu|superuser|stack|wiki)$ ]]; then
   env/bin/python validation/snap_cases.py "$source_name" data.zip "$tmp"
   export PERIODS=6 CASES="$tmp/$source_name-6" PRIOR_CASES="$tmp/$source_name-3"
 else

@@ -7,6 +7,8 @@ import gzip
 import sys
 
 sources = {
+    "stack": ("sx-stackoverflow", 2015, 0,
+              "fc04264de1652bbf91c10eb8ec2465df082fc0aec2012e5f4a8edc6400f0d7a3"),
     "wiki": ("wiki-talk-temporal", 2007, 0,
              "2053b1f5bb3c46320f8e4da91aa6d7d79ec8d78e2c8cc99cede609c0c375f33e"),
     "superuser": ("sx-superuser", 2015, 0,
@@ -29,6 +31,8 @@ def prepare(dataset, archive, out):
     with gzip.open(archive, "rt") as stream:
         for line in stream:
             key, _, timestamp = line.split()
+            if dataset == "stack" and (int(key) <= 0 or int(key) % 50):
+                continue
             date = datetime.fromtimestamp(int(timestamp) + offset, timezone.utc)
             month = date.year * 12 + date.month - 1
             if start - 27 <= month < start + 6:

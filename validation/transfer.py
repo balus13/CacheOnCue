@@ -6,7 +6,7 @@ import sys
 from budget_replay import baseline, resize
 from forecast_audit import DEVELOPMENT, load, month_length, require
 
-PANELS = DEVELOPMENT + ["superuser", "wiki", "titles"]
+PANELS = DEVELOPMENT + ["superuser", "wiki", "titles", "stack"]
 
 
 def endpoints(inputs, plans, last, width):
