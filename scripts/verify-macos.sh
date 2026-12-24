@@ -14,7 +14,7 @@ case "$mode" in
 esac
 [[ $(uname -s) == Darwin && $(uname -m) == arm64 && $EUID != 0 ]] ||
   die "Run in a native Apple Silicon terminal as a regular user."
-[[ $(git show "$pin:VERSION") == 3.0.0-RC41 ]] || die "Check out the approved RC41 revision."
+[[ $(git show "$pin:VERSION") == 3.0.0-RC42 ]] || die "Check out the approved RC42 revision."
 command -v brew >/dev/null || die "Homebrew required. See docs/macos.md."
 python_prefix="$(brew --prefix python@3.12)"
 py="$python_prefix/bin/python3.12"
@@ -42,13 +42,13 @@ elif [[ $mode != --notebook ]]; then
   "$redis" --version
 fi
 [[ $mode != --check ]] || { echo "PASS native prerequisites"; exit 0; }
-run=$(mktemp -d "$HOME/CacheOnCue-RC41.XXXXXXXX")
+run=$(mktemp -d "$HOME/CacheOnCue-RC42.XXXXXXXX")
 echo "Private trial: $run"
 echo started >"$run/status"
 trap 'code=$?; if ((code)); then echo failed >"$run/status"; fi' EXIT
 git archive "$pin" | tar -xf - -C "$run"
 cd "$run"
-[[ $(cat VERSION) == 3.0.0-RC41 ]] || die "Unexpected candidate"
+[[ $(cat VERSION) == 3.0.0-RC42 ]] || die "Unexpected candidate"
 # Prevent idle sleep while this shell lives. Do not alter system settings.
 /usr/bin/caffeinate -i -w $$ &
 {

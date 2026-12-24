@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC42 (private development)
+
+- Measure an equal-cost veto without refilling budgets.
+
 ## v3.0.0-RC41 (private development)
 
 - Measure two-observation calendar coverage without dispatch.

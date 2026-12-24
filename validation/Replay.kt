@@ -173,6 +173,8 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                 var equalHits = 0
                 var expensiveLoads = 0
                 var expensiveHits = 0
+                var vetoed = 0
+                var missed = 0
                 val shift = PairedWindow()
                 val weekday = PairedWindow()
                 var personalMoves = 0
@@ -197,6 +199,10 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     val pooled = windows.pooledCenter(original, advised)
                     val drift = windows.driftCenter(original, advised)
                     val segmented = windows.activityCenter(original, advised, rows[key].frequency)
+                    if (costVeto(segmented, rows[key].days)) {
+                        vetoed++
+                        if (useful(segmented)) missed++
+                    }
                     shift.record(original, segmented, driftMedian(original, segmented, rows[key].days), actual)
                     weekday.record(original, segmented, weekdayCenter(original, segmented, rows[key].days), actual)
                     val local = personalCenter(original, segmented, rows[key].days)
@@ -233,6 +239,8 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     if (seed == 212) {
                         println("AUDIT $month $movedPool $movedDrift $movedActivity $equalLoads $equalHits $expensiveLoads $expensiveHits")
                     }
+                    check(missed <= vetoed && missed <= activityHits && vetoed - missed <= byHistory.size - activityHits)
+                    println("SHADOW veto $seed $month ${byHistory.size} $activityHits $vetoed $missed")
                     shift.report("shift", seed, month, byHistory.size, activityHits)
                     weekday.report("weekday", seed, month, byHistory.size, activityHits)
                     println("LOCAL $seed $month ${byHistory.size} $activityHits $personalMoves $personalWins $personalLosses")
@@ -357,6 +365,9 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
 
 fun main() {
     val anchor = LocalDate.of(2024, 3, 14)
+    check(!costVeto(anchor, listOf(0, 0, 0, 14, 14, 14)))
+    check(!costVeto(anchor, listOf(0, 0, 0, 0, 3, 3)))
+    check(costVeto(anchor, listOf(0, 0, 0, 14, 14, 3)))
     check(shortCenter(YearMonth.of(2024, 2), 30, 31) == 29)
     check(shortCenter(YearMonth.of(2023, 2), 30, 31) == 28)
     check(shortCenter(YearMonth.of(2024, 3), 1, 4) == 3)
@@ -647,4 +658,11 @@ private fun shortCenter(month: YearMonth, first: Int, second: Int): Int? {
     require(second in 1..month.minusMonths(1).lengthOfMonth())
     if (kotlin.math.abs(first - second) > 3) return null
     return minOf(month.lengthOfMonth(), (first + second + 1) / 2)
+}
+
+private fun costVeto(center: LocalDate, days: List<Int>): Boolean {
+    val history = days.takeLast(6)
+    if (history.count { it > 0 } < 3) return false
+    val hits = history.count { it > 0 && kotlin.math.abs(it - center.dayOfMonth) <= 3 }
+    return hits * 2 < history.size
 }

@@ -1,6 +1,6 @@
 {
   "name": "cacheoncue-inventory",
-  "version": "3.0.0-RC41",
+  "version": "3.0.0-RC42",
   "private": true,
   "type": "module",
   "scripts": {
