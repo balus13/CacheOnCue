@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC58 (private development)
+
+- Choose transfer width from historical coverage with exact tie handling.
+
 ## v3.0.0-RC57 (private development)
 
 - Make paired window transfers invariant to shortlist order.

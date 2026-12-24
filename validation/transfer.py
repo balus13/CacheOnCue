@@ -43,6 +43,21 @@ def stable(inputs, plans, last, width=2):
     return result
 
 
+def adaptive(inputs, plans, last):
+    # All history lengths 1..12 divide 27720. Integer sums keep ties exact.
+    best, gain = plans, 0
+    for width in (1, 2):
+        proposal = stable(inputs, plans, last, width)
+        total = 0
+        for (_, days), (_, before), (_, after) in zip(inputs, plans, proposal):
+            require(1 <= len(days) <= 12, "history length")
+            if before != after:
+                total += sum(int(d <= after) - int(d <= before) for d in days) * (27720 // len(days))
+        if total > gain:
+            best, gain = proposal, total
+    return best
+
+
 def audit(base, candidate, actual, last):
     require(len(base) == len(candidate) == len(actual), "key count")
     delta = wins = losses = moves = days = 0
@@ -68,9 +83,12 @@ def experiment(folder, name):
         rev = [p[0] for p in resize(inputs[::-1], original[::-1], last)][::-1]
         fixed = stable(inputs, base, last)
         require(fixed == stable(inputs[::-1], base[::-1], last)[::-1], "permutation")
+        flex = adaptive(inputs, base, last)
+        require(flex == adaptive(inputs[::-1], base[::-1], last)[::-1], "adaptive order")
         yield seed, month, len(base), sum(a <= y <= b for (a,b), y in zip(base, actual)), sum(
             b-a+1 for a,b in base), sum(x != y for x,y in zip(old, rev)), {
             "rc52": audit(base, old, actual, last),
+            "adaptive": audit(base, flex, actual, last),
             "stable": audit(base, fixed, actual, last),
         }
 
