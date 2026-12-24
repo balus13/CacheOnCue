@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC89 (private development)
+
+- Recompute changed groups using immutable monthly strategy snapshots.
+
 ## v3.0.0-RC88 (private development)
 
 - Reuse monthly dates and remove transient history slices from planning.
