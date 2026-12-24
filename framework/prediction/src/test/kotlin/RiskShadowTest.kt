@@ -22,6 +22,14 @@ class RiskShadowTest {
         }
     }
 
+    @Test fun adaptiveIsExplicitAndAllowsShortRecipientHistory() {
+        val rows = listOf(a, listOf(14)).map { PairedWindows.Input(month.atDay(10), it) }
+        val adaptive = RiskShadow("g", month, ZoneOffset.UTC, rows, RiskShadow.Mode.ADAPTIVE)
+        assertEquals(1, adaptive.width)
+        assertEquals(1, adaptive.score(listOf(9,14), closed).wins)
+        assertEquals(0, plan(a, listOf(14)).width)
+    }
+
     @Test fun avoidsWeakSupportAndTies() {
         assertEquals(0, plan(a, listOf(14, 10, 10, 10, 10, 10)).width)
         assertEquals(0, plan(a, listOf(14, 14, 14, 14, 14, 0)).width)

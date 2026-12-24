@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC81 (private development)
+
+- Port adaptive transfer margins to JVM with explicit shadow mode.
+
 ## v3.0.0-RC80 (private development)
 
 - Verify risk shadow parity and retain baseline scheduling after holdout evaluation.

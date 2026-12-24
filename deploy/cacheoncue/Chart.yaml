@@ -2,5 +2,5 @@ apiVersion: v2
 name: cacheoncue
 description: Private, synthetic CacheOnCue inventory evaluation
 version: 0.1.0
-appVersion: "3.0.0-RC80"
+appVersion: "3.0.0-RC81"
 type: application

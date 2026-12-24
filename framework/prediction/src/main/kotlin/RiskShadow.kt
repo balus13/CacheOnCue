@@ -5,9 +5,12 @@ import java.time.YearMonth
 import java.time.ZoneId
 
 /** Experimental margin comparison. Only the original dates are exposed for serving. */
-class RiskShadow(
+class RiskShadow @JvmOverloads constructor(
     val group: String, val month: YearMonth, val zone: ZoneId, inputs: List<PairedWindows.Input>,
+    val mode: Mode = Mode.GUARDED,
 ) {
+    enum class Mode { GUARDED, ADAPTIVE }
+
     val baseline: List<PairedWindows.Window> = PeakWindows.original(month, inputs)
     val width: Int
     val moved: Int
@@ -40,7 +43,7 @@ class RiskShadow(
         val last = month.lengthOfMonth()
         var support = 0
         var singles = 0
-        if (center > 0 && center + 5 <= last) {
+        if (mode == Mode.GUARDED && center > 0 && center + 5 <= last) {
             for (row in inputs) {
                 if (row.center.dayOfMonth != center) continue
                 val days = row.history
@@ -53,7 +56,7 @@ class RiskShadow(
         var best = baseline
         var margin = 0L
         var chosen = 0
-        if (center < 0 || (support > 0 && singles <= support / 2)) {
+        if (mode == Mode.ADAPTIVE || center < 0 || (support > 0 && singles <= support / 2)) {
             for (w in 1..2) {
                 val (candidate, score) = propose(inputs, w)
                 if (score > margin) {
@@ -73,19 +76,19 @@ class RiskShadow(
         val right = ArrayList<Row>()
         for ((i, input) in inputs.withIndex()) {
             val days = input.history
-            if (days.size < 6) continue
+            if (mode == Mode.GUARDED && days.size < 6) continue
             val recent = days.takeLast(6)
-            if (0 in recent) continue
+            if (mode == Mode.GUARDED && 0 in recent) continue
             val start = baseline[i].start.dayOfMonth
             val end = baseline[i].endInclusive.dayOfMonth
             // lcm(1..14) keeps all comparisons exact for up to twelve observations.
             val scale = 360360 / (days.size + 2)
-            if (recent.all { it in start..end-3 }) {
+            if (recent.size == 6 && recent.all { it in start..end-3 }) {
                 val cost = (w + days.count { it in end-w+1..end }) * scale
                 left.add(Row(cost, recent.max(), input, i))
             } else if (end + w <= month.lengthOfMonth()) {
                 val gain = days.count { it in end+1..end+w }
-                if (gain >= 2) right.add(Row(-gain * scale, 0, input, i))
+                if (gain >= 2 || (mode == Mode.ADAPTIVE && gain > 0)) right.add(Row(-gain * scale, 0, input, i))
             }
         }
         left.sort()
