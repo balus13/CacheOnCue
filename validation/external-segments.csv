@@ -1,0 +1,7 @@
+dataset,segment,loads,hits,absent,inside,outside
+superuser,limited,29,17,7,1,4
+superuser,regular,446,387,9,22,28
+superuser,variable,100,59,10,12,19
+wiki,limited,295,184,43,1,67
+wiki,regular,6853,5548,299,31,975
+wiki,variable,466,313,37,4,112

@@ -7,6 +7,8 @@ import gzip
 import sys
 
 sources = {
+    "wiki": ("wiki-talk-temporal", 2007, 0,
+             "2053b1f5bb3c46320f8e4da91aa6d7d79ec8d78e2c8cc99cede609c0c375f33e"),
     "superuser": ("sx-superuser", 2015, 0,
                   "35367fa1357d28ba92b06f75a2616cdf983e0c5b70b9560f36440e39648cc928"),
     "ubuntu": ("sx-askubuntu", 2015, 0,
@@ -22,7 +24,7 @@ def prepare(dataset, archive, out):
     name, year, offset, digest = sources[dataset]
     if sha256(archive.read_bytes()).hexdigest() != digest:
         raise ValueError("Unexpected SNAP archive: " + name)
-    start = year * 12 + (11 if dataset == "email" else 8)
+    start = year * 12 + {"email": 11, "wiki": 6}.get(dataset, 8)
     events = defaultdict(dict)
     with gzip.open(archive, "rt") as stream:
         for line in stream:

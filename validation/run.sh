@@ -14,6 +14,7 @@ case "$source_name" in
   math) fetch https://snap.stanford.edu/data/sx-mathoverflow.txt.gz ;;
   ubuntu) fetch https://snap.stanford.edu/data/sx-askubuntu.txt.gz ;;
   superuser) fetch https://snap.stanford.edu/data/sx-superuser.txt.gz ;;
+  wiki) fetch https://snap.stanford.edu/data/wiki-talk-temporal.txt.gz ;;
   cdnow) fetch https://www.brucehardie.com/datasets/CDNOW_master.zip || fetch https://brucehardie.com/datasets/CDNOW_master.zip ;;
   retail) fetch https://archive.ics.uci.edu/static/public/352/online+retail.zip || fetch https://archive.ics.uci.edu/static/public/352/online%2Bretail.zip ;;
   retail2010) fetch https://archive.ics.uci.edu/static/public/502/online+retail+ii.zip ;;
@@ -24,7 +25,7 @@ python3 -m venv env
 if [[ "$source_name" == retail* ]]; then
   env/bin/pip install --quiet openpyxl==3.1.5 et-xmlfile==2.0.0
 fi
-if [[ "$source_name" =~ ^(email|math|ubuntu|superuser)$ ]]; then
+if [[ "$source_name" =~ ^(email|math|ubuntu|superuser|wiki)$ ]]; then
   env/bin/python validation/snap_cases.py "$source_name" data.zip "$tmp"
   export PERIODS=6 CASES="$tmp/$source_name-6" PRIOR_CASES="$tmp/$source_name-3"
 else

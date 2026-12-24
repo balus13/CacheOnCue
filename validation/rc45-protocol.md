@@ -32,3 +32,11 @@ months each have one vote. Historical ties prefer the incumbent's vicinity
 and then the earlier date. RC48 may use the ensemble only when it earned
 a positive net gain in the same segment and source over the three preceding
 closed evaluation months. Otherwise retain the incumbent. Never pool seeds.
+
+## RC49 date amendment before scoring
+
+The pinned stream ends on 2008-01-06 UTC (maximum timestamp 1199614728).
+The coverage guard rejected the intended interval before any cases were
+written or scored. Use the six latest complete calendar months instead,
+July through December 2007, with April through June for calibration.
+Keep every threshold and the same sender population definition.

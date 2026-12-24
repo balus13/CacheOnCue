@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC49 (private development)
+
+- Validate frozen policies on Wikipedia talk and recheck Super User.
+
 ## v3.0.0-RC48 (private development)
 
 - Select the ensemble only from prior segment outcomes.

@@ -39,6 +39,10 @@ def load(folder, name):
     expected = {(s, m): v for (d, s, m), v in REFERENCE.items() if d == name}
     if expected:
         require(totals == expected, name)
+    elif name == "wiki":
+        require(set(totals) == {(seed, f"2007-{m:02}") for seed in range(212, 232) for m in range(7, 13)}, name)
+    else:
+        raise ValueError("Unexpected panel")
     require(set(events) <= set(totals) and len(totals) == 120, name)
     for (seed, month), (n, hits) in sorted(totals.items()):
         rows = events[seed, month]
@@ -182,4 +186,6 @@ def adaptive(folder, names):
 
 if __name__ == "__main__":
     actions = {"misses": summary, "segments": segments, "ensemble": comparisons, "adaptive": adaptive}
-    actions[sys.argv[1]](Path(sys.argv[2]), DEVELOPMENT)
+    require(len(sys.argv) in (3, 4) and (len(sys.argv) == 3 or sys.argv[3] == "--external"), "arguments")
+    names = ["superuser", "wiki"] if len(sys.argv) == 4 else DEVELOPMENT
+    actions[sys.argv[1]](Path(sys.argv[2]), names)

@@ -12,7 +12,7 @@ repositories {
 }
 
 dependencies {
-    implementation 'io.github.balus13.cacheoncue:cacheoncue-core:3.0.0-RC48'
+    implementation 'io.github.balus13.cacheoncue:cacheoncue-core:3.0.0-RC49'
 }
 
 application { mainClass = 'InventoryKt' }
@@ -20,7 +20,7 @@ application { mainClass = 'InventoryKt' }
 // Resolve prediction and billing from Maven metadata in a separate source set.
 sourceSets { forecast }
 dependencies {
-    forecastImplementation 'io.github.balus13.cacheoncue:cacheoncue-billing:3.0.0-RC48'
+    forecastImplementation 'io.github.balus13.cacheoncue:cacheoncue-billing:3.0.0-RC49'
 }
 tasks.register('forecast', JavaExec) {
     dependsOn forecastClasses
@@ -30,7 +30,7 @@ tasks.register('forecast', JavaExec) {
 
 sourceSets { adaptive }
 dependencies {
-    adaptiveImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:3.0.0-RC48'
+    adaptiveImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:3.0.0-RC49'
 }
 tasks.register('adaptive', JavaExec) {
     dependsOn adaptiveClasses
@@ -40,8 +40,8 @@ tasks.register('adaptive', JavaExec) {
 
 sourceSets { schedule }
 dependencies {
-    scheduleImplementation 'io.github.balus13.cacheoncue:cacheoncue-scheduler:3.0.0-RC48'
-    scheduleImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:3.0.0-RC48'
+    scheduleImplementation 'io.github.balus13.cacheoncue:cacheoncue-scheduler:3.0.0-RC49'
+    scheduleImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:3.0.0-RC49'
 }
 tasks.register('schedule', JavaExec) {
     dependsOn scheduleClasses
@@ -51,8 +51,8 @@ tasks.register('schedule', JavaExec) {
 
 sourceSets { telemetry }
 dependencies {
-    telemetryImplementation 'io.github.balus13.cacheoncue:cacheoncue-core:3.0.0-RC48'
-    telemetryImplementation 'io.github.balus13.cacheoncue:cacheoncue-observability:3.0.0-RC48'
+    telemetryImplementation 'io.github.balus13.cacheoncue:cacheoncue-core:3.0.0-RC49'
+    telemetryImplementation 'io.github.balus13.cacheoncue:cacheoncue-observability:3.0.0-RC49'
     telemetryImplementation 'io.micrometer:micrometer-registry-prometheus:1.15.12'
 }
 tasks.register('telemetry', JavaExec) {
@@ -66,7 +66,7 @@ tasks.register('telemetry', JavaExec) {
 
 sourceSets { timing }
 dependencies {
-    timingImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:3.0.0-RC48'
+    timingImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:3.0.0-RC49'
 }
 tasks.register('timing', JavaExec) {
     dependsOn timingClasses
@@ -76,7 +76,7 @@ tasks.register('timing', JavaExec) {
 
 sourceSets { guarded }
 dependencies {
-    guardedImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:3.0.0-RC48'
+    guardedImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:3.0.0-RC49'
 }
 tasks.register('guarded', JavaExec) {
     dependsOn guardedClasses
@@ -86,7 +86,7 @@ tasks.register('guarded', JavaExec) {
 
 sourceSets { replay }
 dependencies {
-    replayImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:3.0.0-RC48'
+    replayImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:3.0.0-RC49'
 }
 tasks.register('replay', JavaExec) {
     dependsOn replayClasses
@@ -96,8 +96,8 @@ tasks.register('replay', JavaExec) {
 
 sourceSets { automatic }
 dependencies {
-    automaticImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:3.0.0-RC48'
-    automaticImplementation 'io.github.balus13.cacheoncue:cacheoncue-core:3.0.0-RC48'
+    automaticImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:3.0.0-RC49'
+    automaticImplementation 'io.github.balus13.cacheoncue:cacheoncue-core:3.0.0-RC49'
 }
 tasks.register('automatic', JavaExec) {
     dependsOn automaticClasses
@@ -107,7 +107,7 @@ tasks.register('automatic', JavaExec) {
 
 sourceSets { distributed }
 dependencies {
-    distributedImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:3.0.0-RC48'
+    distributedImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:3.0.0-RC49'
 }
 tasks.register('distributed', JavaExec) {
     dependsOn distributedClasses
@@ -117,8 +117,8 @@ tasks.register('distributed', JavaExec) {
 
 sourceSets { budget }
 dependencies {
-    budgetImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:3.0.0-RC48'
-    budgetImplementation 'io.github.balus13.cacheoncue:cacheoncue-core:3.0.0-RC48'
+    budgetImplementation 'io.github.balus13.cacheoncue:cacheoncue-adaptive:3.0.0-RC49'
+    budgetImplementation 'io.github.balus13.cacheoncue:cacheoncue-core:3.0.0-RC49'
 }
 tasks.register('budget', JavaExec) {
     dependsOn budgetClasses
