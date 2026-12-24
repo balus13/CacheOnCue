@@ -184,7 +184,7 @@ project(':cacheoncue-storage') {
 
 // Both lines define the same CacheOnCue classes. Retain each module's own
 // capability and reject a mixed classpath for consumers of Gradle metadata.
-configure([project(':cacheoncue-spring-boot-starter'), project(':cacheoncue-spring-boot4-starter')]) { module ->
+configure(subprojects.findAll { it.name in ['cacheoncue-spring-boot-starter', 'cacheoncue-spring-boot4-starter'] }) { module ->
     ['apiElements', 'runtimeElements'].each { variant ->
         module.configurations.named(variant) {
             outgoing.capability("${module.group}:${module.name}:${module.version}")
@@ -216,7 +216,7 @@ project(':cacheoncue-spring-boot4-starter') {
     }
 }
 
-project(':cacheoncue-spring-boot-starter') {
+findProject(':cacheoncue-spring-boot-starter')?.with {
     kotlin.sourceSets.main.kotlin.srcDir('src/boot3/kotlin')
     dependencies {
         api project(':cacheoncue-storage')

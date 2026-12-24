@@ -398,8 +398,11 @@ Run `bash scripts/local-ci.sh --source` on a trusted checkout for the shared
 source tests. For the local JVM matrix set JAVA_HOME_17_X64 and JAVA_HOME_21_X64
 to the corresponding JDK homes and run `bash scripts/local-ci.sh --jvm`.
 Set OFFLINE=yes only with populated Gradle caches. These commands test committed
-HEAD in disposable clones. The JVM mode also builds both demos on both JDKs,
-expects the precise Boot 3 version hold and requires Boot 4 fixes. Gradle writes
+HEAD in disposable clones. The JVM mode and GitHub Actions use the Boot 4 demo
+on both JDKs. They exclude the experimental Boot 3 module from Gradle,
+API comparison and binary packaging. Use CACHEONCUE_BOOT4_ONLY=1 to reproduce
+the 14-module profile locally, including private kit verification. Source
+archives retain shared code and manual compatibility checks. Gradle writes
 to the clone's local repository. This subset excludes hosted CI, external SDK
 builds and live service checks.
 

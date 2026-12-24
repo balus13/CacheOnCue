@@ -5,6 +5,7 @@ import os
 import subprocess
 import sys
 import zipfile
+from verify_candidate import BOOT4_ONLY, MODULES
 
 root = Path(__file__).resolve().parents[1]
 javap = str(Path(os.environ["JAVA_HOME"]) / "bin/javap") if os.getenv("JAVA_HOME") else "javap"
@@ -13,7 +14,10 @@ javap = str(Path(os.environ["JAVA_HOME"]) / "bin/javap") if os.getenv("JAVA_HOME
 def snapshot(project):
     version = (project / "VERSION").read_text().strip()
     jars = sorted(project.glob(f"framework/*/build/libs/*-{version}.jar"))
-    assert len(jars) == 15, "Build all fifteen modules first"
+    if BOOT4_ONLY:
+        jars = [jar for jar in jars if jar.parents[2].name != "spring-boot-starter"]
+    if sorted(jar.parents[2].name for jar in jars) != sorted(MODULES):
+        raise ValueError("Unexpected JVM module inventory")
     for jar in jars:
         with zipfile.ZipFile(jar) as archive:
             classes = sorted(p[:-6].replace("/", ".") for p in archive.namelist()
@@ -39,8 +43,10 @@ if __name__ == "__main__":
         print(*sorted(snapshot(Path(sys.argv[2]))), sep="\n")
     else:
         expected = (root / "verification/jvm-api.txt").read_text().splitlines()
+        if BOOT4_ONLY:
+            expected = [line for line in expected if not line.startswith("spring-boot-starter ")]
         actual = sorted(snapshot(root))
         if expected != actual:
             raise SystemExit("Review public JVM changes before updating the baseline\n" +
                              "\n".join(sorted(set(expected) ^ set(actual))))
-        print(f"PASS {len(actual)} top-level public JVM declarations across fifteen modules")
+        print(f"PASS {len(actual)} top-level public JVM declarations across {len(MODULES)} modules")

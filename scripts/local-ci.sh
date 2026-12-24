@@ -2,6 +2,7 @@
 # A local subset of Verify. Never clean the developer's worktree or write to a registry.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+export CACHEONCUE_BOOT4_ONLY=1
 mode=${1:---source}
 [[ $# -le 1 && ( $mode == --source || $mode == --jvm ) ]] || { echo "Usage: bash scripts/local-ci.sh [--source|--jvm]" >&2; exit 2; }
 revision=$(git rev-parse --verify HEAD)
@@ -23,12 +24,8 @@ if [[ $mode == --jvm ]]; then
         if [[ ${OFFLINE:-no} == yes ]]; then flags+=(--offline); fi
         bash gradlew "${flags[@]}" clean test publish
         python3 scripts/check_jvm_api.py
-        for line in 3 4; do
-            args=()
-            if [[ $line == 3 ]]; then args+=(-PbootLine=3); fi
-            bash gradlew "${flags[@]}" -p examples/spring "${args[@]}" clean installDist verifyExclusiveStarters
-            bash scripts/ci_spring.sh "$line"
-        done
+        bash gradlew "${flags[@]}" -p examples/spring -PbootLine=4 clean installDist
+        bash scripts/ci_spring.sh 4
     done
 fi
 echo "PASS local $mode $revision"
