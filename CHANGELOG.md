@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC75 (private development)
+
+- Diagnose transfer losses and reserve two departure panels.
+
 ## v3.0.0-RC74 (private development)
 
 - Document private shadow evaluation and keep scheduling defaults unchanged.
