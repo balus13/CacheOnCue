@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+python3 scripts/check_v2.py
+python3 scripts/private_audit.py
+python3 scripts/history_audit.py
+python3 validation/check_calendar.py
+python3 validation/history_ties.py
+python3 validation/check_recent.py
+python3 validation/rolling_choice.py
+python3 validation/check_center.py
+python3 validation/check_windows.py
+python3 validation/check_gate.py
+python3 integration/test_refresh.py
+python3 integration/test_soak.py
+python3 integration/test_latency.py
+python3 integration/test_identity.py
+python3 integration/test_analyze.py
+python3 scripts/test_private_kit.py
+python3 scripts/test_spring_host.py
+python3 scripts/test_advisories.py
+CACHEONCUE_REFRESH_CYCLES=32 python3 integration/verify_refresh.py verification/refresh-rc12.csv
+PYTHONPATH=python/src python3 examples/local_read.py

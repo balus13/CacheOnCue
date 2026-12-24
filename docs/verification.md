@@ -373,6 +373,32 @@ rebuild the kit for the current revision. Use the [Apple Silicon launcher](macos
 in a separate clone after any older trial finishes. Keep the original logs.
 
 The outstanding checks are a continuous matching 24-hour trial, hosted
-JDK 17 and 21 verification, upstream mirror audit, real Compose and Kubernetes
+JDK 17 and 21 verification, a final history refresh, real Compose and Kubernetes
 deployments, the separate TCP notebook kernel and resolution of the [seven Boot 3 advisories](../SECURITY.md#rc37-spring-review). The old Kotlin count discrepancy remains unexplained.
 No local smoke test replaces these checks.
+
+## RC37-A review
+
+The 2026-12-23 GitHub API snapshot through 0c0a993 covered 59 branches,
+21 pull-request refs and no tags. Its 153 commits referenced 132 distinct
+root trees and 3,660 unique file contents. All file object IDs were checked.
+The project's signature scan found no matches in those files or messages.
+One address outside GitHub noreply appeared in 116 commits. Keep the original
+history private pending a disclosure decision. Recheck later commits and
+the intended refs before distribution. A local clone cannot attest remote coverage.
+
+The RC37 build at 62c72d3 added seven Spring review checks. The private kit
+passed 69 payload checks and 61 files matched on rebuild. The checks below
+must be repeated after changes. Boot 3 is experimental and still on hold.
+
+Hosted run 51467371640 failed with no steps on either JDK. Each job reported
+one annotation whose text was unavailable through the connector. The cause
+remains unconfirmed. Check the annotations in the Actions UI before retrying.
+Run `bash scripts/local-ci.sh --source` on a trusted checkout for the shared
+source tests. For the local JVM matrix set JAVA_HOME_17_X64 and JAVA_HOME_21_X64
+to the corresponding JDK homes and run `bash scripts/local-ci.sh --jvm`.
+Set OFFLINE=yes only with populated Gradle caches. These commands test committed
+HEAD in disposable clones. The JVM mode also builds both demos on both JDKs,
+expects the precise Boot 3 version hold and requires Boot 4 fixes. Gradle writes
+to the clone's local repository. This subset excludes hosted CI, external SDK
+builds and live service checks.
