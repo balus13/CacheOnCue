@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC84 (private development)
+
+- Detect shifts in return frequency and forecast dates before selection.
+
 ## v3.0.0-RC83 (private development)
 
 - Choose a shadow strategy using three closed group reports.

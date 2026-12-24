@@ -30,6 +30,19 @@ class StrategyShadowTest {
         assertThrows(IllegalArgumentException::class.java) { pick(old, old) }
     }
 
+    @Test fun detectsDriftAtTheBoundary() {
+        val history = (1L..3L).map { report(it, 2, 1) }
+        fun trial(n: Int, row: PairedWindows.Input) = StrategyShadow(
+            "g", target, zone, rows(target).drop(n) + List(n) { row }, history)
+        for (changed in listOf(rows(target, 20).first(), PairedWindows.Input(target.atDay(10), listOf(0)))) {
+            assertFalse(trial(4, changed).drift)
+            val guarded = trial(5, changed)
+            assertTrue(guarded.drift)
+            assertEquals(StrategyShadow.Strategy.PAIRED, guarded.beforeDrift)
+            assertEquals(StrategyShadow.Strategy.BASELINE, guarded.strategy)
+        }
+    }
+
     @Test fun breaksTiesAndKeepsBaseline() {
         val history = (1L..3L).map { report(it, 1, 1) }
         val trial = StrategyShadow("g", target, zone, rows(target), history)

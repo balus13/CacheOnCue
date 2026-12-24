@@ -38,6 +38,8 @@ class StrategyShadow(
     val baseline: List<PairedWindows.Window> get() = adaptive.baseline
     private val paired = WindowShadow(group, month, zone, inputs, PeakWindows.peak(baseline))
     val strategy: Strategy
+    val beforeDrift: Strategy
+    val drift: Boolean
 
     init {
         val cutoff = month.atDay(1).atStartOfDay(zone).toInstant()
@@ -49,7 +51,25 @@ class StrategyShadow(
             require(prior.put(r.month, report) == null) { "Duplicate group month" }
         }
         val recent = prior.toSortedMap().values.toList()
-        strategy = decide(recent)
+        beforeDrift = decide(recent)
+        drift = recent.size == 3 && profile.size >= 20 && recent.all { it.profile.size >= 20 } &&
+            changed(recent.map { it.profile })
+        strategy = if (drift) Strategy.BASELINE else beforeDrift
+    }
+
+    // Exact cross products keep the 25% boundary deterministic even for large batches.
+    private fun changed(previous: List<CohortProfile>): Boolean {
+        val total = previous.sumOf { it.size.toLong() }.toBigInteger()
+        val current = profile.size.toBigInteger()
+        val denominator = current * total
+        fun difference(value: Int, prior: Long) =
+            (value.toBigInteger() * total - prior.toBigInteger() * current).abs()
+        val complete = difference(profile.complete, previous.sumOf { it.complete.toLong() })
+        if (complete.shiftLeft(2) >= denominator) return true
+        val distance = profile.bins.indices.sumOf { i ->
+            difference(profile.bins[i], previous.sumOf { it.bins[i].toLong() })
+        }
+        return distance.shiftLeft(1) >= denominator
     }
 
     private fun decide(recent: List<Report>): Strategy {
