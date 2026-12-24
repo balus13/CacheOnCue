@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC43 (private development)
+
+- Check frozen alternatives on a held-out Super User interaction stream.
+
 ## v3.0.0-RC42 (private development)
 
 - Measure an equal-cost veto without refilling budgets.

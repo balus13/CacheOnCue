@@ -7,6 +7,8 @@ import gzip
 import sys
 
 sources = {
+    "superuser": ("sx-superuser", 2015, 0,
+                  "35367fa1357d28ba92b06f75a2616cdf983e0c5b70b9560f36440e39648cc928"),
     "ubuntu": ("sx-askubuntu", 2015, 0,
                "54af4be03bf77030e8894e445679c4e20614f0b82d68fc8cb49431f70e07a0f6"),
     "email": ("email-Eu-core-temporal", 2001, 978307200,

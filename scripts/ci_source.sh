@@ -13,6 +13,7 @@ python3 validation/check_windows.py
 python3 validation/check_comparison.py
 python3 validation/check_gate.py
 python3 validation/check_personal.py
+python3 validation/check_shadow.py
 python3 integration/test_refresh.py
 python3 integration/test_soak.py
 python3 integration/test_latency.py
