@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC77 (private development)
+
+- Select one or two days by batch margin with baseline and peak safeguards.
+
 ## v3.0.0-RC76 (private development)
 
 - Charge historical uncertainty before shortening a window.

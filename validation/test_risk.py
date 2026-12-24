@@ -1,6 +1,6 @@
 import unittest
 
-from risk_plan import peak, proposal
+from risk_plan import choose, peak, proposal
 
 
 class RiskTest(unittest.TestCase):
@@ -19,6 +19,14 @@ class RiskTest(unittest.TestCase):
         self.assertEqual([(7, 11), (7, 15)], plan)
         base = self.base + [(7, 13)]
         self.assertEqual(proposal([self.donor, self.donor, self.strong], base, 31), (base, 0))
+
+    def test_choose(self):
+        for history, expected in [((14,)*6, 1), ((15,)*6, 2), ((14,)*3+(15,)+(0,)*2, 1), ((9,)*6, 0)]:
+            rows = [self.donor, (10, history)]
+            plan, width = choose(rows, self.base, 31)
+            self.assertEqual(expected, width)
+            self.assertEqual(plan, choose(rows[::-1], self.base, 31)[0][::-1])
+            self.assertEqual(26, sum(b for _, b in plan))
 
     def test_cap(self):
         base = [(2,8), (11,17), (18,24)]

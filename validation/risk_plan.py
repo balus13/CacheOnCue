@@ -55,3 +55,12 @@ def proposal(inputs, base, last, width=2):
     if peak(result) > peak(base):
         return base, 0
     return result, margin
+
+
+def choose(inputs, base, last):
+    best, margin, selected = base, 0, 0
+    for width in (1, 2):
+        plan, score = proposal(inputs, base, last, width)
+        if score > margin:
+            best, margin, selected = plan, score, width
+    return best, selected
