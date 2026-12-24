@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC78 (private development)
+
+- Add conservative shadow comparison for irregular and concentrated histories.
+
 ## v3.0.0-RC77 (private development)
 
 - Select one or two days by batch margin with baseline and peak safeguards.

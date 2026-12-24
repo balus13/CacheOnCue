@@ -28,6 +28,13 @@ class RiskTest(unittest.TestCase):
             self.assertEqual(plan, choose(rows[::-1], self.base, 31)[0][::-1])
             self.assertEqual(26, sum(b for _, b in plan))
 
+    def test_irregular_and_concentrated(self):
+        for h in [(14,)*5+(0,), (14,)*4, (14,)+(10,)*5]:
+            self.assertEqual(choose([self.donor, (10, h)], self.base, 31, True), (self.base, 0))
+        mixed = [self.donor, self.strong, (10, (10,)*6+(14,)), (10, (10,)*6+(15,))]
+        self.assertEqual(0, choose(mixed, self.base*2, 31, True)[1])
+        self.assertEqual(2, choose(mixed[:2], self.base, 31, True)[1])
+
     def test_cap(self):
         base = [(2,8), (11,17), (18,24)]
         inputs = [(5, (5,)*6), (14, (19,)*6), (21, (0,))]
