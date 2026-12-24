@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC76 (private development)
+
+- Charge historical uncertainty before shortening a window.
+
 ## v3.0.0-RC75 (private development)
 
 - Diagnose transfer losses and reserve two departure panels.
