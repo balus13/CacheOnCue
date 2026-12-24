@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC39 (private development)
+
+- Test weekday recurrence with fixed monthly budgets.
+
 ## v3.0.0-RC38 (private development)
 
 - Evaluate personal timing and eligible-key ordering against RC37. Retain the incumbent after both trials lost useful matches.

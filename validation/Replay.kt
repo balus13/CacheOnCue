@@ -156,6 +156,7 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                 var equalHits = 0
                 var expensiveLoads = 0
                 var expensiveHits = 0
+                val weekday = PairedWindow()
                 var personalMoves = 0
                 var personalWins = 0
                 var personalLosses = 0
@@ -178,6 +179,7 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     val pooled = windows.pooledCenter(original, advised)
                     val drift = windows.driftCenter(original, advised)
                     val segmented = windows.activityCenter(original, advised, rows[key].frequency)
+                    weekday.record(original, segmented, weekdayCenter(original, segmented, rows[key].days), actual)
                     val local = personalCenter(original, segmented, rows[key].days)
                     check(width(local.dayOfMonth) == width(original.dayOfMonth))
                     if (local != segmented) personalMoves++
@@ -212,6 +214,7 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     if (seed == 212) {
                         println("AUDIT $month $movedPool $movedDrift $movedActivity $equalLoads $equalHits $expensiveLoads $expensiveHits")
                     }
+                    weekday.report("weekday", seed, month, byHistory.size, activityHits)
                     println("LOCAL $seed $month ${byHistory.size} $activityHits $personalMoves $personalWins $personalLosses")
                     println("WINDOWS $seed $month ${byHistory.size} $hits $pooledHits $driftHits $activityHits $retained $retainedHits $wins $losses")
                     println("CENTER $seed $month ${byHistory.size} ${hits - gained + lost} $hits $moved $gained $lost")
@@ -333,6 +336,10 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
 }
 
 fun main() {
+    val anchor = LocalDate.of(2024, 3, 14)
+    check(weekdayCenter(anchor, anchor, listOf(4, 2, 6, 4, 1, 5)) == anchor.minusDays(3))
+    check(weekdayCenter(anchor, anchor, listOf(0, 0, 0, 4, 1, 5)) == anchor)
+    check(weekdayCenter(anchor.withDayOfMonth(1), anchor.withDayOfMonth(1), listOf(4, 2, 6, 4, 1, 5)).dayOfMonth == 1)
     val cold = mutableMapOf<YearMonth, MutableList<Triple<Int, Int, Int>>>()
     val trials = sortedMapOf<YearMonth, MutableList<Trial>>()
     val predictor = MonthlyPredictor()
@@ -554,4 +561,45 @@ private fun personalCenter(original: LocalDate, incumbent: LocalDate, days: List
         compareBy<Int> { hits(it) }.thenBy { -kotlin.math.abs(it - current) }
     )
     return if (hits(best) >= maxOf(3, hits(current) + 2)) original.withDayOfMonth(best) else incumbent
+}
+
+private fun allowed(original: LocalDate, incumbent: LocalDate, candidate: Int): LocalDate {
+    val full = 4..original.lengthOfMonth() - 3
+    return if (original.dayOfMonth in full && candidate in full &&
+        kotlin.math.abs(candidate - original.dayOfMonth) <= 3) original.withDayOfMonth(candidate) else incumbent
+}
+
+private fun weekdayCenter(original: LocalDate, incumbent: LocalDate, days: List<Int>): LocalDate {
+    val counts = IntArray(7)
+    days.takeLast(6).asReversed().forEachIndexed { index, day ->
+        if (day > 0) counts[original.minusMonths(index + 1L).withDayOfMonth(day).dayOfWeek.ordinal]++
+    }
+    val target = counts.indexOfFirst { it >= 4 }
+    if (target < 0) return incumbent
+    val delta = Math.floorMod(target - original.dayOfWeek.ordinal + 3, 7) - 3
+    return allowed(original, incumbent, original.dayOfMonth + delta)
+}
+
+private class PairedWindow {
+    private var count = 0
+    private var old = 0
+    private var changed = 0
+    private var gained = 0
+    private var lost = 0
+
+    fun record(original: LocalDate, incumbent: LocalDate, candidate: LocalDate, actual: Int) {
+        check(YearMonth.from(candidate) == YearMonth.from(original))
+        check(candidate == incumbent || allowed(original, incumbent, candidate.dayOfMonth) == candidate)
+        fun hit(date: LocalDate) = actual > 0 && kotlin.math.abs(date.dayOfMonth - actual) <= 3
+        count++
+        if (hit(incumbent)) old++
+        if (candidate != incumbent) changed++
+        if (hit(candidate) && !hit(incumbent)) gained++
+        if (!hit(candidate) && hit(incumbent)) lost++
+    }
+
+    fun report(policy: String, seed: Int, month: YearMonth, loads: Int, hits: Int) {
+        check(count == loads && old == hits)
+        println("SHADOW $policy $seed $month $loads $hits $changed $gained $lost")
+    }
 }
