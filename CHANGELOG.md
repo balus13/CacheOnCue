@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC55 (private development)
+
+- Fit chronological logistic and decision stump admission models.
+
 ## v3.0.0-RC54 (private development)
 
 - Price useful hits, wasted preparations and scheduled days explicitly.

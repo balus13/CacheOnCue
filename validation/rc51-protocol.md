@@ -45,3 +45,11 @@ or trimming one or two days off the right endpoint. No backfill. Use eight
 pseudo-months with six expected hits and 0.03 expected hits removed per
 trimmed day across that prior. These are assumptions, not measured costs.
 All replay alternatives are independent comparisons with RC50.
+
+RC55 fits a decision stump and regularized logistic regression on whether
+the original window was useful. Use the three most recent closed evaluation
+months, never the current labels. Fall back to RC50 below 30 examples.
+Each model can veto a load when expected utility falls below zero. Model
+feedback assumes that demand outcomes are available for skipped keys too.
+No tuning on the new source. The binary absence estimator and these
+window-usefulness classifiers have different targets.
