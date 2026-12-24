@@ -412,3 +412,15 @@ RC37 does not establish a continuous RC38 run. Keep the hosted JDK matrix,
 live Compose and Kubernetes checks, independent notebook kernel and
 [Boot 3 hold](../SECURITY.md#rc37-spring-review) open until verified.
 Keep the Git history private and refresh the target refs before any release.
+
+## RC44 readiness
+
+The [forecast audit](../validation/README.md#rc44-forecast-audit) retains
+the RC38 runtime. Use the [Mac procedure](macos.md) in a separate clone
+after an older run finishes. Require evidence tied to the exact revision.
+A short Linux recovery test cannot establish 24-hour Apple Silicon behavior.
+
+Keep hosted verification, live Compose and Kubernetes, a separate notebook
+kernel and the [Boot 3 hold](../SECURITY.md#rc37-spring-review) open.
+Keep the original Git history private. Review current refs and metadata
+before any distribution decision. No tag or external package is required.

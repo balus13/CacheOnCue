@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC44 (private development)
+
+- Audit forecast quality and preserve the RC38 runtime after external validation.
+
 ## v3.0.0-RC43 (private development)
 
 - Check frozen alternatives on a held-out Super User interaction stream.

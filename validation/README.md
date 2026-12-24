@@ -385,3 +385,56 @@ Run `python3 validation/check_personal.py "$logs"` to verify reference hits
 and load counts against gate.csv before writing [personal.csv](personal.csv).
 Run `git diff --exit-code -- validation/personal.csv` to detect changed results.
 Without arguments the checker validates all 2,040 stored pairs and totals.
+
+## RC44 forecast audit
+
+The [protocol](rc39-protocol.md) was committed in RC39. The [paired
+results](shadow.csv) cover 17 development panels and one held-out site.
+Every alternative failed the requirement of a strictly positive effect on
+both groups for every tested input order. Keep RC38 unchanged. The four
+rules are diagnostics in Replay.kt only.
+
+| Seed 212 | Development | Held-out Super User |
+| --- | ---: | ---: |
+| Useful / planned RC38 loads | 7200 / 9510 | 463 / 575 |
+| Weekday changes, gains, losses | 302, 13, 115 | 8, 1, 2 |
+| Useful after weekday changes | 7098 | 462 |
+| Median shifts, gains, losses | 69, 4, 19 | 2, 0, 0 |
+| Useful after median shifts | 7185 | 463 |
+| Vetoed loads, missed hits | 59, 35 | 1, 0 |
+| Retained useful / planned | 7165 / 9451 | 463 / 574 |
+| Change in equal-cost utility | -11 | +1 |
+
+Across seeds 212 to 231, weekday changes lost 98 to 104 hits on the
+development panels and one externally. The median lost 13 to 16 and tied
+externally. The veto lost 11 to 15 utility units and gained one externally.
+For the veto each avoided waste saves one unit and each lost hit costs one.
+An improved share among retained loads can hide lost utility.
+
+Two-observation advice uses a separate population and never enters the
+load budget. Of 5,973 development cases, 978 qualified. Repeating the
+last day hit 129 times and the midpoint hit 140 times (25 gains, 14 losses).
+On Super User, 203 of 1,321 qualified. Both methods hit 11 times, with
+two gains and two losses. The midpoint also used 112 and 21 additional
+calendar days respectively due to boundary clipping. This comparison
+runs once because it never ranks keys. Only seed 212 carries these fields.
+
+### Reproduce the paired audit
+
+Use the RC28 reproduction above for the original 17 logs. In addition run
+
+```bash
+MONTHLY_PAIRS=yes PERIODS=6 bash validation/run.sh superuser > "$logs/superuser.out"
+python3 validation/check_shadow.py "$logs"
+git diff --exit-code -- validation/shadow.csv
+python3 validation/test_shadow.py
+```
+
+The [Stanford SNAP Super User stream](https://snap.stanford.edu/data/sx-superuser.html)
+is prepared locally. No raw interactions or account identifiers are stored
+in the report. The new site is a separate dataset, with no guarantee of
+disjoint people. The 2,160 rows are month and permutation pairs, not
+independent observations. The forum time periods overlap. Without
+arguments the checker audits the saved table, historical budgets, monthly
+accounting and published ranges. Raw logs are required to verify the
+new site's reference counts against the corresponding GATE records.
