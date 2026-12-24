@@ -198,3 +198,35 @@ RC37 uses rolling scores on all ranges. With JVM assertions enabled, each
 choice and score is checked against the original comparator. This retains
 the compiler-generated classes without allocating comparators in the normal
 path. Benchmark with assertions disabled and validate replay with -ea.
+
+## RC37 clock and GC controls
+
+Run `bash build.sh setup`, `bash gradlew assemble` and then
+`bash study/profile-timing.sh` on JDK 21. ClockControl checks a read at
+exactly 60 seconds, one nanosecond beyond expiry, a backward clock step,
+a repeat read and invalidation against exact loader counts.
+
+Each GC_SAMPLE row records round, collection count delta, compilation time
+delta in ms, p95, p99 and maximum in ns, and allocated bytes per call.
+Four fresh G1 processes each discard four rounds and measure 40 rounds of
+100,000 calls. Results from one local run follow.
+
+| Heap MiB | Collection observed | Rounds | Median p99 ns | Highest p99 ns | Median maximum ns |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 16 | No | 55 | 270 | 1632 | 167158 |
+| 16 | Yes | 25 | 270 | 2273 | 921515 |
+| 96 | No | 77 | 300 | 671 | 197052 |
+| 96 | Yes | 3 | 291 | 431 | 931170 |
+
+Every round allocated 20 bytes per call and matched the expected checksum.
+Collections coincided with higher median maxima. Slow p99 rounds also
+occurred without a collection. Compilation time advanced in 48 rounds.
+These counters cannot attribute an individual delay to GC or JIT.
+
+For each RC33 clock mode we ran 2.20.0, RC37, RC37, 2.20.0 in separate
+JVMs using the same InventoryKt and Kotlin runtime. Core and API source
+files were identical. All 32 worker levels combined yielded 7,680,000
+reads and 768,000 source calls. At 1024 workers, system-clock p99 ranged
+from 157.3 to 178.0 ms on 2.20.0 and 160.1 to 169.3 ms on RC37.
+Other builds shared the host. These overlapping samples establish no
+speedup. The historical count discrepancy remains unexplained.
