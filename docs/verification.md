@@ -466,3 +466,10 @@ The [shadow evaluation](window-shadow.md) found a repeatable loss on
 departures. Keep the baseline for serving. The [prior checks](#rc68-readiness)
 still apply. An allocation that fits a daily window limit may still exceed
 an instantaneous loader or memory limit.
+
+## RC80 readiness
+
+The [risk comparison](risk-shadow.md) missed its adoption threshold.
+Keep baseline scheduling and continue the [RC74 checks](#rc74-readiness).
+Neither the positive Houston result nor a zero change after abstention
+is sufficient to enable transfers by default.

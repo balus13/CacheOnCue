@@ -35,6 +35,16 @@ class RiskTest(unittest.TestCase):
         self.assertEqual(0, choose(mixed, self.base*2, 31, True)[1])
         self.assertEqual(2, choose(mixed[:2], self.base, 31, True)[1])
 
+    def test_evidence(self):
+        from check_risk import check, tables
+        totals, months = tables("risk-totals.csv"), tables("risk-months.csv")
+        with self.assertRaises(ValueError):
+            check(totals, months[1:])
+        with self.assertRaises(ValueError):
+            check(totals, [dict(months[0], days="0")] + months[1:])
+        with self.assertRaises(ValueError):
+            check([dict(totals[0], wins="1234")] + totals[1:], months)
+
     def test_cap(self):
         base = [(2,8), (11,17), (18,24)]
         inputs = [(5, (5,)*6), (14, (19,)*6), (21, (0,))]
