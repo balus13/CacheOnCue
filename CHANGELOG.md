@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC82 (private development)
+
+- Classify shortlist patterns from pre-cutoff histories and centers.
+
 ## v3.0.0-RC81 (private development)
 
 - Port adaptive transfer margins to JVM with explicit shadow mode.

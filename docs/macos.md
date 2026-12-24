@@ -1,8 +1,8 @@
-# RC81 on Apple Silicon
+# RC82 on Apple Silicon
 
 Use a regular account in a native arm64 Terminal with Git, Xcode command
-line tools and Homebrew. Check out the reviewed RC81 revision in a separate clone. The launcher
-extracts the exact RC81 commit into a new private directory under your home
+line tools and Homebrew. Check out the reviewed RC82 revision in a separate clone. The launcher
+extracts the exact RC82 commit into a new private directory under your home
 folder. It ignores local changes and never starts a GitHub runner.
 
 ```bash
@@ -56,7 +56,7 @@ launcher does not run Kubernetes, the full multi-SDK matrix or hosted CI.
 
 Keep earlier runs intact. Finish the active run before starting another load test on the
 same machine. Earlier logs are historical evidence only. For independent comparison
-run the RC81 analyzer from a trusted RC81 checkout with the matching demo
+run the RC82 analyzer from a trusted RC82 checkout with the matching demo
 installed and supply the trial directory instead of a dot. Keep the installation
 for comparison. File hashes detect differences but do not attest the machine.
 
