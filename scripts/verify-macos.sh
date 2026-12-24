@@ -73,7 +73,7 @@ cd "$run"
       :cacheoncue-api:publish :cacheoncue-core:publish :cacheoncue-storage:publish \
       :cacheoncue-spring-boot4-starter:publish
     bash gradlew --no-daemon --max-workers=2 -p examples/spring installDist
-    "$py" scripts/check_spring.py 4
+    "$py" scripts/check_spring.py 4 --require-fixes
     if [[ $mode == --compose ]]; then
       bash examples/spring/verify-compose.sh
     else

@@ -59,3 +59,31 @@ same machine. Earlier logs are historical evidence only. For independent compari
 run the RC37 analyzer from a trusted RC37 checkout with the matching demo
 installed and supply the trial directory instead of a dot. Keep the installation
 for comparison. File hashes detect differences but do not attest the machine.
+
+## One-command suite
+
+Finish older load trials first. In a clean private checkout at the intended
+commit, install the prerequisites above and start Docker Desktop. Keep the
+computer powered, awake and connected for more than 24 hours. Reserve 18080.
+
+```bash
+"$(brew --prefix python@3.12)/bin/python3.12" scripts/mac_suite.py --run
+```
+
+The suite prints a private directory under HOME. It runs smoke, notebook,
+Compose and day serially. A failed smoke check blocks the day. Other failures
+are recorded and allow independent stages to continue. Each run creates
+fresh directories. Do not switch revisions. The suite writes summary.json
+atomically and keeps private logs. An interruption leaves a partial report.
+
+To check the result again on the same Mac, from the original trusted checkout:
+
+```bash
+"$(brew --prefix python@3.12)/bin/python3.12" scripts/mac_suite.py --review /path/to/suite
+```
+
+Keep the four original trial directories in place. Review reads local evidence
+only. It rejects missing stages, stale revisions, failed recoveries, changed
+log digests and invalid load reports. The gate assumes a trusted machine and
+is not a signed attestation. Even success covers macOS only. It cannot clear
+Kubernetes, hosted CI, advisory or publication requirements.

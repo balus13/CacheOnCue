@@ -16,6 +16,7 @@ python3 integration/test_soak.py
 python3 integration/test_latency.py
 python3 integration/test_identity.py
 python3 integration/test_analyze.py
+python3 scripts/test_mac_suite.py
 python3 scripts/test_private_kit.py
 python3 scripts/test_spring_host.py
 python3 scripts/test_advisories.py
