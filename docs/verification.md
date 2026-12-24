@@ -452,3 +452,10 @@ rules for further opt-in trials. Neither changes SDK behavior. Start with
 the stable rule in shadow mode to measure cohort losses before deployment.
 Keep the [RC56 open checks](#rc56-readiness) in force. Retain Go /v2.
 No trial receipt is implied by a source check or private package build.
+
+## RC68 readiness
+
+See [paired windows](paired-windows.md) for new JVM declarations, replay
+evidence and performance. Use the [RC63 protocol](../validation/rc63-protocol.md)
+and preserve the [open checks](#rc56-readiness). Evaluate in shadow mode
+before applying dates. A private candidate does not establish host readiness.

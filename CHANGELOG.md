@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC68 (private development)
+
+- Document paired window evaluation and verify private JVM candidate.
+
 ## v3.0.0-RC67 (private development)
 
 - Enforce monthly accounting and sender group thresholds in source checks.
