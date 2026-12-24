@@ -13,6 +13,15 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check(rows[:-1], trace)
 
+    def test_extra_panels(self):
+        from check_extra_pairs import check, tables
+        rows = tables("extra-pairs.csv")
+        for change in (dict(days="-1"), dict(month="2016-04"), dict(loads="-2")):
+            with self.assertRaises(ValueError):
+                check([dict(rows[0], **change)] + rows[1:])
+        with self.assertRaises(ValueError):
+            check(rows[:-1])
+
     def test_feedback(self):
         gate = Guard()
         for month, enabled, gain in [

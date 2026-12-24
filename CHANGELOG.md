@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC67 (private development)
+
+- Enforce monthly accounting and sender group thresholds in source checks.
+
 ## v3.0.0-RC66 (private development)
 
 - Score four reserved sender groups on the frozen monthly windows.

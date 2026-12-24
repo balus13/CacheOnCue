@@ -1,7 +1,7 @@
 """Prepare local anonymous monthly cases from pinned SNAP interaction streams."""
 from collections import defaultdict
 from datetime import datetime, timezone
-from hashlib import file_digest
+from hashlib import sha256
 from pathlib import Path
 import gzip
 import sys
@@ -26,7 +26,10 @@ def prepare(dataset, archive, out):
     extra = dataset == "stack-extra"
     name, year, offset, digest = sources["stack" if extra else dataset]
     with archive.open("rb") as source:
-        actual = file_digest(source, "sha256").hexdigest()
+        checksum = sha256()
+        for block in iter(lambda: source.read(1048576), b""):
+            checksum.update(block)
+        actual = checksum.hexdigest()
     if actual != digest:
         raise ValueError("Unexpected SNAP archive: " + name)
     start = year * 12 + {"email": 11, "wiki": 6}.get(dataset, 8)

@@ -20,6 +20,7 @@ python3 validation/test_forecast_audit.py
 python3 validation/check_budgets.py
 python3 validation/test_budgets.py
 python3 validation/check_transfers.py
+python3 validation/check_extra_pairs.py
 python3 validation/test_transfer.py
 python3 integration/test_refresh.py
 python3 integration/test_soak.py
