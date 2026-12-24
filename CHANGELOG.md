@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC90 (private development)
+
+- Cap potential lost hits per group before outcomes are known.
+
 ## v3.0.0-RC89 (private development)
 
 - Recompute changed groups using immutable monthly strategy snapshots.

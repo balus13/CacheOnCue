@@ -88,6 +88,24 @@ class StrategyShadow(
         }
     }
 
+    /** Conservative bound on gross first-event losses in this group and month. */
+    val lossBound: Int get() = when (strategy) {
+        Strategy.BASELINE -> 0
+        Strategy.PAIRED -> paired.shortened
+        Strategy.ADAPTIVE -> adaptive.moved / 2
+    }
+
+    /** Fall back as a whole before outcomes. Do not spend anticipated gains. */
+    fun strategyWithin(maxLosses: Int): Strategy {
+        require(maxLosses >= 0)
+        return if (lossBound > maxLosses) Strategy.BASELINE else strategy
+    }
+
+    fun scoreWithin(actualDays: List<Int>, knownAt: Instant, maxLosses: Int): Report {
+        val allowed = strategyWithin(maxLosses)
+        return Report(profile, paired.score(actualDays, knownAt), adaptive.score(actualDays, knownAt), allowed)
+    }
+
     /** One finalized report per month, including months without a recommendation. */
     fun score(actualDays: List<Int>, knownAt: Instant): Report = Report(
         profile, paired.score(actualDays, knownAt), adaptive.score(actualDays, knownAt), strategy,

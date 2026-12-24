@@ -1,8 +1,8 @@
-# CacheOnCue v3.0.0-RC89
+# CacheOnCue v3.0.0-RC90
 
 [Upgrade from 2.20.0](docs/migration-v3.md) · [Technical white paper](docs/white-paper.md) · [Verification and open checks](docs/verification.md)
 
-RC89 remains private and on hold. See the [Apple Silicon trial](docs/macos.md)
+RC90 remains private and on hold. See the [Apple Silicon trial](docs/macos.md)
 and [remaining checks](docs/verification.md#rc86-readiness).
 See the [strategy comparison](docs/strategy-shadow.md). Scheduling defaults are unchanged. Leave optional historical diagnostics off outside private evaluations.
 
@@ -26,7 +26,7 @@ not approve public distribution.
 
 The Go module has its own version in [go/VERSION](go/VERSION). Retain
 `github.com/balus13/CacheOnCue/go/v2` and the [local replacement](docs/go.md).
-For Python, the normalized wheel version is `3.0.0rc89`. No registry tag is required.
+For Python, the normalized wheel version is `3.0.0rc90`. No registry tag is required.
 
 Only consumers coming from v1 need the [2.0 migration checklist](docs/v2.md). Registry publication remains disabled.
 
@@ -34,12 +34,12 @@ Private build for Kotlin, Java, Python, Go, TypeScript and C#. The [.NET 10 SDK]
 
 | Application | Dependency | Entry point |
 | --- | --- | --- |
-| Kotlin | `io.github.balus13.cacheoncue:cacheoncue-core:3.0.0-RC89` | `io.github.balus13.cacheoncue.CacheOnCue.create` |
-| Java | `io.github.balus13.cacheoncue:cacheoncue-java:3.0.0-RC89` | `io.github.balus13.cacheoncue.jdk.CacheOnCue.builder` |
-| Python | Local cacheoncue 3.0.0rc89 wheel | `cacheoncue.AsyncCache`, `cacheoncue.PredictionClient` |
+| Kotlin | `io.github.balus13.cacheoncue:cacheoncue-core:3.0.0-RC90` | `io.github.balus13.cacheoncue.CacheOnCue.create` |
+| Java | `io.github.balus13.cacheoncue:cacheoncue-java:3.0.0-RC90` | `io.github.balus13.cacheoncue.jdk.CacheOnCue.builder` |
+| Python | Local cacheoncue 3.0.0rc90 wheel | `cacheoncue.AsyncCache`, `cacheoncue.PredictionClient` |
 | Go | Go SDK 2.29.0 in `go/` | `cacheoncue.New`, `cacheoncue.NewClient` |
 | TypeScript | Local ESM package in `typescript/` | `AsyncCache`, `PredictionClient` |
-| C# | Local NuGet package `CacheOnCue` 3.0.0-RC89 | `AsyncCache<T>`, `PredictionClient` |
+| C# | Local NuGet package `CacheOnCue` 3.0.0-RC90 | `AsyncCache<T>`, `PredictionClient` |
 
 Build JVM modules with a full JDK 17 or 21. The Gradle publish task writes only to build/repository inside this checkout.
 
@@ -108,14 +108,14 @@ From a clean Git checkout of the reviewed revision, run the following commands w
 
 ```bash
 python3 scripts/package_source.py
-(cd build && sha256sum -c CacheOnCue-3.0.0-RC89-source.zip.sha256)
+(cd build && sha256sum -c CacheOnCue-3.0.0-RC90-source.zip.sha256)
 ```
 
 The digest identifies this specific ZIP. GitHub's automatic source downloads use different archive metadata. To compare them, compare the extracted files.
 
 ## Private kit
 
-The JDK 21 verification job runs scripts/stage_private.py after source reconstruction and a fresh inventory. Look for PRIVATE_KIT in the job log. To retain a local copy, run the same workflow steps in a private checkout. The file build/CacheOnCue-3.0.0-RC89-private.zip contains a relative Maven repository, wheel, NuGet and npm packages, source ZIP including Go and documentation, offline audit inventory, site preview and manifest.json. Check the whole-file digest against your own trusted build log. The manifest is unsigned. No binary is uploaded or retained by the workflow.
+The JDK 21 verification job runs scripts/stage_private.py after source reconstruction and a fresh inventory. Look for PRIVATE_KIT in the job log. To retain a local copy, run the same workflow steps in a private checkout. The file build/CacheOnCue-3.0.0-RC90-private.zip contains a relative Maven repository, wheel, NuGet and npm packages, source ZIP including Go and documentation, offline audit inventory, site preview and manifest.json. Check the whole-file digest against your own trusted build log. The manifest is unsigned. No binary is uploaded or retained by the workflow.
 
 Use the [quickstart](docs/quickstart.md) after extracting the source ZIP. Open site/index.html locally. Before any future external release, review [privacy and audit limits](SECURITY.md), package ownership, credentials, provenance and signing separately. The public privacy check is intentionally independent of private verification.
 

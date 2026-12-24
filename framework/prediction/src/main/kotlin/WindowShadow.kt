@@ -14,6 +14,8 @@ class WindowShadow @JvmOverloads constructor(
 ) {
     val baseline: List<PairedWindows.Window> = PeakWindows.original(month, inputs)
     private val plan = PeakWindows.limit(baseline, PairedWindows.plan(month, inputs), maxActive)
+    /** One first event per key means only shortened windows can lose a hit. */
+    val shortened: Int = baseline.indices.count { plan.windows[it].endInclusive < baseline[it].endInclusive }
     val fallback: Boolean get() = plan.fallback
 
     init {

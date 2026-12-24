@@ -43,6 +43,26 @@ class StrategyShadowTest {
         }
     }
 
+    @Test fun enforcesWorstCaseGrossLossBeforeScoring() {
+        val inputs = List(20) { i ->
+            PairedWindows.Input(target.atDay(10), List(6) { if (i < 10) 9 else 14 })
+        }
+        val actual = List(20) { if (it < 10) 13 else 14 }
+        val close = target.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant()
+        for (p in 1..2) {
+            val trial = StrategyShadow("g", target, zone, inputs, (1L..3L).map { report(it, p, 1) })
+            assertEquals(10, trial.lossBound)
+            assertEquals(StrategyShadow.Strategy.BASELINE, trial.strategyWithin(9))
+            assertEquals(trial.strategy, trial.strategyWithin(10))
+            assertEquals(StrategyShadow.Strategy.BASELINE, trial.scoreWithin(actual, close, 0).strategy)
+            val allowed = trial.scoreWithin(actual, close, 10)
+            assertEquals(10, allowed.adaptive.losses)
+            assertEquals(10, allowed.paired.losses)
+            assertEquals(10, allowed.selectedHits)
+            assertThrows(IllegalArgumentException::class.java) { trial.strategyWithin(-1) }
+        }
+    }
+
     @Test fun breaksTiesAndKeepsBaseline() {
         val history = (1L..3L).map { report(it, 1, 1) }
         val trial = StrategyShadow("g", target, zone, rows(target), history)
