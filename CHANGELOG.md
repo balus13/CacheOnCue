@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC57 (private development)
+
+- Make paired window transfers invariant to shortlist order.
+
 ## v3.0.0-RC56 (private development)
 
 - Audit demand calls, exposure and held-out performance without changing SDK defaults.

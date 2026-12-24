@@ -1,0 +1,91 @@
+"""Replay-only width transfers. Plans use inclusive (start, end) pairs."""
+from collections import Counter
+from pathlib import Path
+import sys
+
+from budget_replay import baseline, resize
+from forecast_audit import DEVELOPMENT, load, month_length, require
+
+PANELS = DEVELOPMENT + ["superuser", "wiki", "titles"]
+
+
+def endpoints(inputs, plans, last, width):
+    donors, takers = [], []
+    for i, ((center, history), (start, end)) in enumerate(zip(inputs, plans)):
+        days = tuple(history)
+        recent = days[-6:]
+        if len(recent) == 6 and all(start <= d <= end - 3 for d in recent):
+            risk = sum(end - width < d <= end for d in days)
+            donors.append(((risk / len(days), max(recent), center, days), i))
+        elif end + width <= last:
+            gain = sum(end < d <= end + width for d in days)
+            if gain:
+                takers.append(((-gain / len(days), center, days), i))
+    return sorted(donors), sorted(takers)
+
+
+def whole_prefix(left, right):
+    # Never select only part of an indistinguishable tie group on either side.
+    n = min(len(left), len(right))
+    while n and any(n < len(side) and side[n-1][0] == side[n][0] for side in (left, right)):
+        n -= 1
+    return n
+
+
+def stable(inputs, plans, last, width=2):
+    donors, takers = endpoints(inputs, plans, last, width)
+    n = whole_prefix(donors, takers)
+    result = plans.copy()
+    for side, delta in ((donors, -width), (takers, width)):
+        for _, index in side[:n]:
+            start, end = plans[index]
+            result[index] = start, end + delta
+    return result
+
+
+def audit(base, candidate, actual, last):
+    require(len(base) == len(candidate) == len(actual), "key count")
+    delta = wins = losses = moves = days = 0
+    for (a, b), (c, d), y in zip(base, candidate, actual):
+        require(1 <= a == c <= d <= last and abs(b-d) <= 2, "interval")
+        delta += d-b
+        moves += b != d
+        days += max(0, d-b)
+        wins += b < y <= d
+        losses += d < y <= b
+    require(delta == 0, "exposure")
+    return moves, days, wins, losses
+
+
+def experiment(folder, name):
+    for seed, month, cases in load(folder, name):
+        inputs = [(c, h) for _, c, h, _ in cases]
+        actual = [y for _, _, _, y in cases]
+        last = month_length(month)
+        original = baseline(inputs, last)
+        base = [p[0] for p in original]
+        old = [p[0] for p in resize(inputs, original, last)]
+        rev = [p[0] for p in resize(inputs[::-1], original[::-1], last)][::-1]
+        fixed = stable(inputs, base, last)
+        require(fixed == stable(inputs[::-1], base[::-1], last)[::-1], "permutation")
+        yield seed, month, len(base), sum(a <= y <= b for (a,b), y in zip(base, actual)), sum(
+            b-a+1 for a,b in base), sum(x != y for x,y in zip(old, rev)), {
+            "rc52": audit(base, old, actual, last),
+            "stable": audit(base, fixed, actual, last),
+        }
+
+
+def report(folder, names):
+    print("dataset,seed,policy,loads,hits,exposure,reversed_changes,moved,days,wins,losses")
+    for name in names:
+        groups = {}
+        for seed, _, n, hits, exposure, changes, trials in experiment(folder, name):
+            for label, values in trials.items():
+                total = groups.setdefault((seed, label), Counter())
+                total.update(dict(enumerate((n, hits, exposure, changes, *values))))
+        for (seed, label), counts in groups.items():
+            print(name, seed, label, *(counts[k] for k in range(8)), sep=",")
+
+
+if __name__ == "__main__":
+    report(Path(sys.argv[1]), PANELS)
