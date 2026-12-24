@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC72 (private development)
+
+- Replay first departures and outgoing trust ratings from three pinned archives.
+
 ## v3.0.0-RC71 (private development)
 
 - Limit daily overlap and reject infeasible baseline plans.

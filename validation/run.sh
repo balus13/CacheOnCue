@@ -10,6 +10,8 @@ fetch() {
   curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 90 --max-filesize 70000000 "$1" -o data.zip
 }
 case "$source_name" in
+  flights) fetch https://raw.githubusercontent.com/tidyverse/nycflights13/main/data/flights.rda ;;
+  alpha|otc) fetch "https://snap.stanford.edu/data/soc-sign-bitcoin${source_name}.csv.gz" ;;
   email) fetch https://snap.stanford.edu/data/email-Eu-core-temporal.txt.gz ;;
   math) fetch https://snap.stanford.edu/data/sx-mathoverflow.txt.gz ;;
   ubuntu) fetch https://snap.stanford.edu/data/sx-askubuntu.txt.gz ;;
@@ -27,7 +29,13 @@ python3 -m venv env
 if [[ "$source_name" == retail* ]]; then
   env/bin/pip install --quiet openpyxl==3.1.5 et-xmlfile==2.0.0
 fi
-if [[ "$source_name" == titles ]]; then
+if [[ "$source_name" =~ ^(flights|alpha|otc)$ ]]; then
+  if [[ "$source_name" == flights ]]; then
+    env/bin/pip install --quiet pyreadr==0.5.9 pandas==2.3.3
+  fi
+  env/bin/python validation/domain_cases.py "$source_name" data.zip "$tmp"
+  export PERIODS=6 CASES="$tmp/$source_name-6" PRIOR_CASES="$tmp/$source_name-3"
+elif [[ "$source_name" == titles ]]; then
   env/bin/python validation/title_cases.py data.zip "$tmp"
   export PERIODS=6 CASES="$tmp/titles-6" PRIOR_CASES="$tmp/titles-3"
 elif [[ "$source_name" =~ ^stack[1-4]$ ]]; then
