@@ -15,6 +15,8 @@ python3 validation/check_gate.py
 python3 validation/check_personal.py
 python3 validation/check_shadow.py
 python3 validation/test_shadow.py
+python3 validation/check_forecast_audit.py
+python3 validation/test_forecast_audit.py
 python3 integration/test_refresh.py
 python3 integration/test_soak.py
 python3 integration/test_latency.py

@@ -438,3 +438,76 @@ independent observations. The forum time periods overlap. Without
 arguments the checker audits the saved table, historical budgets, monthly
 accounting and published ranges. Raw logs are required to verify the
 new site's reference counts against the corresponding GATE records.
+
+## RC50 forecast audit
+
+See the [frozen rules and date amendment](rc45-protocol.md). The runtime
+retains RC44. The ensemble loses on the development panels and Super User.
+The segment rule reduces that loss but produces no gain on Wikipedia.
+
+| Panel at seed 212 | Loads | RC44 hits | Ensemble | Adaptive | Equal-cost utility, RC44 / ensemble / adaptive |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 17 development panels | 9510 | 7200 | 7175 | 7198 | 4890 / 4840 / 4886 |
+| Super User recheck | 575 | 463 | 462 | 462 | 351 / 349 / 349 |
+| Wikipedia holdout | 7614 | 6045 | 6046 | 6045 | 4476 / 4478 / 4476 |
+
+Each useful preparation earns one unit and each waste costs one. No rule
+changes the number of loads or the window width. Across 20 permutations,
+ensemble hit differences range from -25 to -22 on development, -1 on
+Super User and +1 to +3 on Wikipedia. Adaptive differences are -2 to -1,
+-1 and zero respectively. The permutations are correlated. No evidence
+supports promoting either alternative.
+
+Of the 2310 [development misses](misses.csv), 432 had no observed event.
+Another 1185 fell outside every legal window (3 early and 1182 late).
+Only 693 (46 early and 647 late) could have been covered in hindsight
+by a legal change of date. They cannot all be assumed predictable.
+On Wikipedia only 36 of 1569 misses were inside this bound.
+
+| Development segment | Useful / loads | Useful share | Inside misses |
+| --- | ---: | ---: | ---: |
+| Regular | 6213 / 7668 | 81.03% | 479 |
+| Variable | 769 / 1386 | 55.48% | 175 |
+| Limited | 218 / 456 | 47.81% | 39 |
+
+The [segment table](segments.csv) counts preparations, not unique users.
+The [monthly records](adaptive-orders.csv) retain counterfactual counts
+even with the ensemble disabled. Only enabled rows affect adaptive results.
+See the [external checks](external-adaptive.csv) and the
+[Stanford SNAP source](https://snap.stanford.edu/data/wiki-talk-temporal.html).
+The target is the first observed event per sender in UTC. A missing event
+does not establish inactivity outside the dataset.
+
+### Reproduce RC45 through RC50
+
+Use a private checkout and the RC28 prerequisites. CASE rows include
+per-key historical days without identifiers. Keep these logs private and
+outside Git. Only aggregate CSVs belong in the source tree.
+
+```bash
+set -eu
+umask 077
+logs=$(mktemp -d)
+export DIAGNOSTICS=yes MONTHLY_PAIRS=yes PERIODS=6
+for d in cdnow retail retail2010 movielens movielens{1999..2006} movielens2008 email math ubuntu superuser wiki; do
+  bash validation/run.sh "$d" > "$logs/$d.out"
+done
+bash validation/journey.sh
+cp build/journey.out "$logs/journey.out"
+unset DIAGNOSTICS
+for mode in misses segments ensemble adaptive; do
+  file=$mode
+  if [ "$mode" = adaptive ]; then file=adaptive-orders; fi
+  python3 validation/forecast_audit.py "$mode" "$logs" > "validation/$file.csv"
+  python3 validation/forecast_audit.py "$mode" "$logs" --external > "validation/external-$mode.csv"
+done
+git diff --exit-code -- validation
+python3 validation/check_forecast_audit.py
+python3 validation/test_forecast_audit.py
+python3 validation/benchmark_forecast.py "$logs"
+```
+
+The offline Python benchmark times the segment and vote separately on
+9510 selected rows, alternating order and discarding two warmups. It
+excludes log reads, SDK forecasts and network requests. Use
+`bash study/profile-timing.sh` for the separate JVM timing experiment.

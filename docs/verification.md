@@ -424,3 +424,14 @@ Keep hosted verification, live Compose and Kubernetes, a separate notebook
 kernel and the [Boot 3 hold](../SECURITY.md#rc37-spring-review) open.
 Keep the original Git history private. Review current refs and metadata
 before any distribution decision. No tag or external package is required.
+
+## RC50 readiness
+
+The [RC50 comparison](../validation/README.md#rc50-forecast-audit) keeps
+all experiments outside the SDK. The extra evidence checks reconstruct
+each decision using only closed months from the same segment and panel.
+Run the [Mac trial](macos.md) on this exact revision in a fresh checkout
+once earlier trials finish. Keep their reports separate. Confirm 720 cycles
+and a full day before counting the trial. Keep hosted jobs, live Compose
+and Kubernetes, the independent notebook kernel, the Boot 3 advisory hold
+and the final private history review open. Do not distribute this build.

@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC50 (private development)
+
+- Audit segment decisions and reject unsupported timing changes.
+
 ## v3.0.0-RC49 (private development)
 
 - Validate frozen policies on Wikipedia talk and recheck Super User.
