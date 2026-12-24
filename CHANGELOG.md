@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC40 (private development)
+
+- Compare stable recent median shifts with the incumbent window.
+
 ## v3.0.0-RC39 (private development)
 
 - Test weekday recurrence with fixed monthly budgets.

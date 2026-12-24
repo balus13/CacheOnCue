@@ -156,6 +156,7 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                 var equalHits = 0
                 var expensiveLoads = 0
                 var expensiveHits = 0
+                val shift = PairedWindow()
                 val weekday = PairedWindow()
                 var personalMoves = 0
                 var personalWins = 0
@@ -179,6 +180,7 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     val pooled = windows.pooledCenter(original, advised)
                     val drift = windows.driftCenter(original, advised)
                     val segmented = windows.activityCenter(original, advised, rows[key].frequency)
+                    shift.record(original, segmented, driftMedian(original, segmented, rows[key].days), actual)
                     weekday.record(original, segmented, weekdayCenter(original, segmented, rows[key].days), actual)
                     val local = personalCenter(original, segmented, rows[key].days)
                     check(width(local.dayOfMonth) == width(original.dayOfMonth))
@@ -214,6 +216,7 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     if (seed == 212) {
                         println("AUDIT $month $movedPool $movedDrift $movedActivity $equalLoads $equalHits $expensiveLoads $expensiveHits")
                     }
+                    shift.report("shift", seed, month, byHistory.size, activityHits)
                     weekday.report("weekday", seed, month, byHistory.size, activityHits)
                     println("LOCAL $seed $month ${byHistory.size} $activityHits $personalMoves $personalWins $personalLosses")
                     println("WINDOWS $seed $month ${byHistory.size} $hits $pooledHits $driftHits $activityHits $retained $retainedHits $wins $losses")
@@ -337,6 +340,10 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
 
 fun main() {
     val anchor = LocalDate.of(2024, 3, 14)
+    check(driftMedian(anchor, anchor, listOf(10, 11, 10, 15, 16, 17)) == anchor.plusDays(2))
+    check(driftMedian(anchor, anchor, listOf(10, 0, 10, 15, 16, 17)) == anchor)
+    check(driftMedian(anchor, anchor, listOf(10, 11, 10, 14, 16, 17)) == anchor)
+    check(driftMedian(anchor, anchor, listOf(10, 11, 10, 18, 19, 20)) == anchor)
     check(weekdayCenter(anchor, anchor, listOf(4, 2, 6, 4, 1, 5)) == anchor.minusDays(3))
     check(weekdayCenter(anchor, anchor, listOf(0, 0, 0, 4, 1, 5)) == anchor)
     check(weekdayCenter(anchor.withDayOfMonth(1), anchor.withDayOfMonth(1), listOf(4, 2, 6, 4, 1, 5)).dayOfMonth == 1)
@@ -602,4 +609,14 @@ private class PairedWindow {
         check(count == loads && old == hits)
         println("SHADOW $policy $seed $month $loads $hits $changed $gained $lost")
     }
+}
+
+private fun driftMedian(original: LocalDate, incumbent: LocalDate, days: List<Int>): LocalDate {
+    val recent = days.takeLast(6)
+    if (recent.size < 6 || 0 in recent) return incumbent
+    val last = recent.takeLast(3).sorted()
+    if (last[2] - last[0] > 2) return incumbent
+    val previous = recent.take(3).sorted()[1]
+    if (kotlin.math.abs(last[1] - previous) < 3) return incumbent
+    return allowed(original, incumbent, last[1])
 }
