@@ -43,6 +43,9 @@ def main(output=None):
             continue
         if path.suffix not in {".cs", ".csproj", ".ts", ".mjs", ".go", ".md", ".kt", ".java", ".proto", ".ipynb", ".typed", ".py", ".csv", ".json", ".sh", ".txt",
                                ".html", ".cjs", ".cff", ".sha256", ".yml"} and name not in {
+                "docs/brand/banner.svg", "docs/brand/flow.svg", "docs/brand/license.svg",
+                "docs/brand/logo.svg", "docs/brand/results.svg", "docs/brand/sdks.svg",
+                "docs/brand/version.svg",
                 ".gitignore", ".gitattributes", "LICENSE", "NOTICE", "VERSION", "checksums",
                 "deps", "integration/pins", "gradlew", "gradlew.bat", "gradle.properties",
                 "python/pyproject.toml", "go/go.mod", "go/VERSION",
