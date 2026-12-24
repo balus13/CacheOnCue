@@ -16,9 +16,9 @@ dependency tree on Maven or POM-only builds and exclude the other starter.
 Do not resolve the conflict by forcing a Spring major version.
 
 For a Boot 3 host retaining the compatibility line use
-`implementation("io.github.balus13.cacheoncue:cacheoncue-spring-boot-starter:3.0.0-RC37")`.
+`implementation("io.github.balus13.cacheoncue:cacheoncue-spring-boot-starter:3.0.0-RC38")`.
 For an application already using Boot 4, replace the old dependency with
-`implementation("io.github.balus13.cacheoncue:cacheoncue-spring-boot4-starter:3.0.0-RC37")`.
+`implementation("io.github.balus13.cacheoncue:cacheoncue-spring-boot4-starter:3.0.0-RC38")`.
 Remove Boot 3 dependency management before resolving the new graph. Verify
 the host uses the Boot 4 health contributor and JDBC auto-configuration packages.
 Check both the running application and its dependency graph if the host overrides

@@ -75,6 +75,7 @@ private class Loads {
 private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed: Int, cold: Map<YearMonth, List<Triple<Int, Int, Int>>>) {
     val totals = linkedMapOf<String, Loads>()
     val ranker = OnlineRanker()
+    val archive = sortedMapOf<YearMonth, Map<List<Int>, Pair<Int, Int>>>()
     val comparisons = mutableListOf<HistoryComparison>()
     val past = mutableListOf<PrefetchOutcome>()
     for ((month, trials) in months.toSortedMap()) {
@@ -155,6 +156,9 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                 var equalHits = 0
                 var expensiveLoads = 0
                 var expensiveHits = 0
+                var personalMoves = 0
+                var personalWins = 0
+                var personalLosses = 0
                 var movedPool = 0
                 var movedDrift = 0
                 var movedActivity = 0
@@ -174,6 +178,11 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     val pooled = windows.pooledCenter(original, advised)
                     val drift = windows.driftCenter(original, advised)
                     val segmented = windows.activityCenter(original, advised, rows[key].frequency)
+                    val local = personalCenter(original, segmented, rows[key].days)
+                    check(width(local.dayOfMonth) == width(original.dayOfMonth))
+                    if (local != segmented) personalMoves++
+                    if (useful(local) && !useful(segmented)) personalWins++
+                    if (!useful(local) && useful(segmented)) personalLosses++
                     if (windows.retainLoad(original, segmented, rows[key].frequency, 2.0, 1.0)) {
                         retained++
                         if (useful(segmented)) retainedHits++
@@ -203,6 +212,7 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     if (seed == 212) {
                         println("AUDIT $month $movedPool $movedDrift $movedActivity $equalLoads $equalHits $expensiveLoads $expensiveHits")
                     }
+                    println("LOCAL $seed $month ${byHistory.size} $activityHits $personalMoves $personalWins $personalLosses")
                     println("WINDOWS $seed $month ${byHistory.size} $hits $pooledHits $driftHits $activityHits $retained $retainedHits $wins $losses")
                     println("CENTER $seed $month ${byHistory.size} ${hits - gained + lost} $hits $moved $gained $lost")
                 }
@@ -217,6 +227,42 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     val original = checkNotNull(row.estimate.date)
                     val center = windows.activityCenter(original, model.suggestedCenter(original), row.frequency)
                     return row.actual > 0 && kotlin.math.abs(row.actual - center.dayOfMonth) <= 3
+                }
+                // Learn from all eligible keys after each month closes, including unused ones.
+                archive.keys.removeAll { it < month.minusMonths(3) }
+                check(archive.keys.all { it < month })
+                val eligible = keys.filter { plans[it].reason in setOf(PrefetchReason.SELECTED, PrefetchReason.BUDGET) }
+                val groups = mutableMapOf<Int, List<Int>>()
+                val priority = eligible.associateWith { key ->
+                    val row = rows[key]
+                    val original = checkNotNull(row.estimate.date)
+                    val center = windows.activityCenter(original, model.suggestedCenter(original), row.frequency)
+                    val history = row.days.takeLast(12)
+                    val hitsAtCenter = history.count { it > 0 && kotlin.math.abs(it - center.dayOfMonth) <= 3 }
+                    val active = history.takeLast(3).count { it > 0 }
+                    val group = listOf(active, hitsAtCenter, (center.dayOfMonth - 1) / 7)
+                    groups[key] = group
+                    val prior = (6 * checkNotNull(plans[key].usefulProbability) + hitsAtCenter) / (6 + history.size)
+                    val closed = archive.values.mapNotNull { it[group] }
+                    (20 * prior + closed.sumOf { it.first }) / (20 + closed.sumOf { it.second })
+                }
+                val ordered = eligible.sortedWith(
+                    compareByDescending<Int> { priority.getValue(it) }.thenByDescending { rows[it].frequency }
+                ).take(byHistory.size)
+                check(ordered.size == byHistory.size && ordered.distinct().size == ordered.size)
+                val previous = byHistory.toSet()
+                val current = ordered.toSet()
+                val added = current - previous
+                val removed = previous - current
+                check(added.size == removed.size && byHistory.count(::scored) == activityHits)
+                val gainedHits = added.count(::scored)
+                val lostHits = removed.count(::scored)
+                check(ordered.count(::scored) == activityHits + gainedHits - lostHits)
+                archive[month] = eligible.groupBy { groups.getValue(it) }.mapValues { (_, group) ->
+                    group.count(::scored) to group.size
+                }
+                if (System.getenv("MONTHLY_PAIRS") == "yes") {
+                    println("ORDER $seed $month ${byHistory.size} $activityHits ${added.size} $gainedHits $lostHits")
                 }
                 val recentHits = recentKeys.count(::scored)
                 val chosenHits = if (prefer) recentHits else activityHits
@@ -494,4 +540,18 @@ private object HistoryGate {
         }
         return wins >= 2 && gain >= 2
     }
+}
+
+// Shadow only. No target-month outcomes enter the choice.
+private fun personalCenter(original: LocalDate, incumbent: LocalDate, days: List<Int>): LocalDate {
+    val day = original.dayOfMonth
+    val last = original.lengthOfMonth()
+    if (day !in 4..last - 3) return incumbent
+    val prior = days.takeLast(12)
+    fun hits(center: Int) = prior.count { it > 0 && kotlin.math.abs(it - center) <= 3 }
+    val current = incumbent.dayOfMonth
+    val best = (maxOf(4, day - 3)..minOf(last - 3, day + 3)).maxWith(
+        compareBy<Int> { hits(it) }.thenBy { -kotlin.math.abs(it - current) }
+    )
+    return if (hits(best) >= maxOf(3, hits(current) + 2)) original.withDayOfMonth(best) else incumbent
 }

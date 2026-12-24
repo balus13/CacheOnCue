@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC38 (private development)
+
+- Evaluate personal timing and eligible-key ordering against RC37. Retain the incumbent after both trials lost useful matches.
+
 ## v3.0.0-RC37 (private development)
 
 - Preserve the Kotlin hits accessor, audit SDK consumers and check release evidence.

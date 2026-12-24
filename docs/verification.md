@@ -402,3 +402,13 @@ HEAD in disposable clones. The JVM mode also builds both demos on both JDKs,
 expects the precise Boot 3 version hold and requires Boot 4 fixes. Gradle writes
 to the clone's local repository. This subset excludes hosted CI, external SDK
 builds and live service checks.
+
+## RC38 readiness
+
+RC38 adds [paired replay checks](../validation/README.md#rc38-personal-timing-and-ordering).
+Keep both trials outside the SDK. Use the [RC38 Mac procedure](macos.md)
+in a separate checkout after any earlier trial finishes. Evidence from
+RC37 does not establish a continuous RC38 run. Keep the hosted JDK matrix,
+live Compose and Kubernetes checks, independent notebook kernel and
+[Boot 3 hold](../SECURITY.md#rc37-spring-review) open until verified.
+Keep the Git history private and refresh the target refs before any release.

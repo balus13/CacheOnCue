@@ -347,3 +347,41 @@ Run the same 17 replays as above with MONTHLY_PAIRS=yes. Then run
 `python3 validation/check_gate.py "$logs"` to regenerate gate.csv, or omit
 the directory to audit the stored results. The checker reconstructs each
 choice from earlier months only and checks budgets and old hits against RC28.
+
+## RC38 personal timing and ordering
+
+Two independent shadow experiments share the RC37 planByHistory and
+activityCenter reference. Both use the same number of preparations each
+month. Neither changes the SDK. These are retrospective comparisons on
+17 existing panels. The 20 permutations reuse events and only test order
+sensitivity. They do not provide 20 independent samples.
+
+1. Personal timing keeps the same keys. Count matches over the last 12
+   closed months at each full-width center within three days of the
+   original estimate. Break ties by distance to the incumbent, then by
+   earlier date. Require three matches and an improvement of at least two.
+   Leave clipped boundary windows unchanged.
+2. Ordering keeps the activity window for each eligible key. Combine six
+   pseudo-observations at the estimated useful probability with its last
+   12 months of window matches. Give that estimate weight 20 and add the
+   outcomes of the previous three closed months grouped by recent active
+   months (out of three), historical matches and seven-day block of the
+   target center. The simulation needs observations for every eligible key,
+   even if it did not receive a load. The current month enters the archive
+   only after selection. Ties prefer higher activity, then input order.
+
+| Policy at seed 212 | Loads | Changes | Gains | Losses | Useful | Net range across orders |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| RC37 reference | 9510 | 0 | 0 | 0 | 7200 | 0 |
+| Personal timing | 9510 | 170 | 22 | 26 | 7196 | -5 to -3 |
+| Ordering | 9510 | 1106 | 716 | 727 | 7189 | -23 to -4 |
+
+Timing counts changed dates and individual hit transitions. Ordering
+counts replaced keys, hits on added keys and hits on removed keys.
+Both alternatives lose under every ordering. Keep them in replay only.
+
+Use the same 17 MONTHLY_PAIRS runs as the RC28 reproduction above.
+Run `python3 validation/check_personal.py "$logs"` to verify reference hits
+and load counts against gate.csv before writing [personal.csv](personal.csv).
+Run `git diff --exit-code -- validation/personal.csv` to detect changed results.
+Without arguments the checker validates all 2,040 stored pairs and totals.
