@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC48 (private development)
+
+- Select the ensemble only from prior segment outcomes.
+
 ## v3.0.0-RC47 (private development)
 
 - Evaluate a constrained median vote at unchanged load budgets.

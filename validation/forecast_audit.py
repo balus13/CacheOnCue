@@ -148,5 +148,38 @@ def comparisons(folder, names):
             print(name, seed, *(total[k] for k in ("loads", "hits", "moved", "gains", "losses")), sep=",")
 
 
+
+METRICS = ("loads", "hits", "moved", "gains", "losses", "enabled")
+
+
+def adaptive(folder, names):
+    print("dataset", "seed", "month", *(g + "_" + m for g in GROUPS for m in METRICS), sep=",")
+    for name in names:
+        past = defaultdict(list)
+        for seed, month, rows in load(folder, name):
+            last = month_length(month)
+            serial = int(month[:4]) * 12 + int(month[5:])
+            buckets = {}
+            for label in GROUPS:
+                prior = past[seed, label]
+                require(all(t < serial for t, _ in prior), "nonchronological feedback")
+                enabled = sum(net for t, net in prior if serial - t <= 3) > 0
+                buckets[label] = Counter(enabled=int(enabled))
+            for original, center, history, actual in rows:
+                label = segment(center, history)
+                proposal = ensemble(original, center, history, last)
+                target = buckets[label]
+                before, after = hit(center, actual), hit(proposal, actual)
+                target["loads"] += 1
+                target["hits"] += before
+                target["moved"] += proposal != center
+                target["gains"] += after > before
+                target["losses"] += after < before
+            for label, bucket in buckets.items():
+                past[seed, label].append((serial, bucket["gains"] - bucket["losses"]))
+            print(name, seed, month, *(buckets[g][m] for g in GROUPS for m in METRICS), sep=",")
+
+
 if __name__ == "__main__":
-    {"misses": summary, "segments": segments, "ensemble": comparisons}[sys.argv[1]](Path(sys.argv[2]), DEVELOPMENT)
+    actions = {"misses": summary, "segments": segments, "ensemble": comparisons, "adaptive": adaptive}
+    actions[sys.argv[1]](Path(sys.argv[2]), DEVELOPMENT)
