@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC53 (private development)
+
+- Pair each secondary date with one cancelled preparation.
+
 ## v3.0.0-RC52 (private development)
 
 - Trade trailing days between keys without increasing total exposure.

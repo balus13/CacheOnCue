@@ -55,8 +55,42 @@ def resize(inputs, base, last):
     return result
 
 
+def second_window(days, start, end, last):
+    # Restrict the extra interval to three days separated by at least one day.
+    counts = Counter()
+    for day in days:
+        for a in range(max(1, day - 2), min(day, last - 2) + 1):
+            if a + 3 < start or a > end + 1:
+                counts[a] += 1
+    if not counts:
+        return None
+    a = min(counts, key=lambda d: (-counts[d], d))
+    return (counts[a], (a, a + 2)) if counts[a] >= 2 else None
+
+
+def multiple(inputs, base, last):
+    offers, prices = [], []
+    for i, ((_, days), ((start, end),)) in enumerate(zip(inputs, base)):
+        observed = sum(start <= d <= end for d in days)
+        extra = second_window(days, start, end, last)
+        # Require evidence for both dates. A key can fill only one role.
+        if extra and observed >= 2:
+            count, window = extra
+            offers.append((-(count + 1) / (len(days) + 2), i, window))
+        else:
+            prices.append(((observed + 1) / (len(days) + 2), i))
+    result = base.copy()
+    for (negative, i, window), (cost, j) in zip(sorted(offers), sorted(prices)):
+        if -negative <= cost:
+            break
+        result[i] = tuple(sorted((*base[i], window)))
+        result[j] = ()
+    return result
+
+
 def strategies(inputs, base, last, state):
-    return {"base": base, "absence": skip(inputs, base), "width": resize(inputs, base, last)}
+    return {"base": base, "absence": skip(inputs, base), "width": resize(inputs, base, last),
+            "multiple": multiple(inputs, base, last)}
 
 
 def replay(folder, name):

@@ -33,3 +33,9 @@ RC52 exchanges two trailing days between distinct keys in a month. Donors
 have six consecutive events at least three days before their window end
 and within the window. Recipients are ordered by historical frequency in
 the two days immediately after their window. End dates never cross months.
+
+RC53 tests a second three-day interval with a gap of at least one day.
+Each interval must have at least two past hits. Rank additions by smoothed
+historical coverage. Pay for each with one cancellation on a different
+key only if the new interval beats the cancelled one on this measure.
+One missed demand costs one read even if a key had two failed preparations.
