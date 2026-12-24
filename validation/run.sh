@@ -10,6 +10,8 @@ fetch() {
   curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 90 --max-filesize 70000000 "$1" -o data.zip
 }
 case "$source_name" in
+  houston) fetch https://raw.githubusercontent.com/cran/hflights/master/data/hflights.rda ;;
+  nyc23) fetch https://raw.githubusercontent.com/cran/nycflights23/master/data/flights.rda ;;
   flights) fetch https://raw.githubusercontent.com/tidyverse/nycflights13/main/data/flights.rda ;;
   alpha|otc) fetch "https://snap.stanford.edu/data/soc-sign-bitcoin${source_name}.csv.gz" ;;
   email) fetch https://snap.stanford.edu/data/email-Eu-core-temporal.txt.gz ;;
@@ -29,8 +31,8 @@ python3 -m venv env
 if [[ "$source_name" == retail* ]]; then
   env/bin/pip install --quiet openpyxl==3.1.5 et-xmlfile==2.0.0
 fi
-if [[ "$source_name" =~ ^(flights|alpha|otc)$ ]]; then
-  if [[ "$source_name" == flights ]]; then
+if [[ "$source_name" =~ ^(flights|alpha|otc|houston|nyc23)$ ]]; then
+  if [[ "$source_name" =~ ^(flights|houston|nyc23)$ ]]; then
     env/bin/pip install --quiet pyreadr==0.5.9 pandas==2.3.3
   fi
   env/bin/python validation/domain_cases.py "$source_name" data.zip "$tmp"

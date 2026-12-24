@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC79 (private development)
+
+- Compare frozen alternatives on Houston and New York departures.
+
 ## v3.0.0-RC78 (private development)
 
 - Add conservative shadow comparison for irregular and concentrated histories.
