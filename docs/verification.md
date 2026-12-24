@@ -479,3 +479,12 @@ is sufficient to enable transfers by default.
 The [strategy comparison](strategy-shadow.md) missed the reserved-panel
 criterion in Denver and on Stack Overflow. Leave scheduling unchanged.
 The [prior readiness checks](#rc80-readiness) remain in force.
+
+## RC92 readiness
+
+Keep baseline scheduling and Go /v2. [Incremental evaluation and loss
+limits](incremental-strategy.md) preserve the [RC86 decision](#rc86-readiness).
+Hold distribution pending the matching Apple Silicon trial, hosted CI,
+live Compose, live Kubernetes, a separate notebook kernel, disposition of
+Boot 3 advisories and review of historical author metadata. See the
+[verification procedures](#rc56-readiness).

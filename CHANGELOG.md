@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC92 (private development)
+
+- Verify private release readiness and retain baseline scheduling.
+
 ## v3.0.0-RC91 (private development)
 
 - Stress immutable group updates and verify monthly gross loss limits.
