@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC65 (private development)
+
+- Measure JVM batch latency and allocation under full paired redistribution.
+
 ## v3.0.0-RC64 (private development)
 
 - Verify calendar boundaries, tie handling and JVM parity with Python.
