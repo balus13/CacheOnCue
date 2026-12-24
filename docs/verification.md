@@ -473,3 +473,9 @@ The [risk comparison](risk-shadow.md) missed its adoption threshold.
 Keep baseline scheduling and continue the [RC74 checks](#rc74-readiness).
 Neither the positive Houston result nor a zero change after abstention
 is sufficient to enable transfers by default.
+
+## RC86 readiness
+
+The [strategy comparison](strategy-shadow.md) missed the reserved-panel
+criterion in Denver and on Stack Overflow. Leave scheduling unchanged.
+The [prior readiness checks](#rc80-readiness) remain in force.

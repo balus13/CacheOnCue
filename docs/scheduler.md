@@ -1,4 +1,4 @@
-# Scheduler and execution engine · v3.0.0-RC85
+# Scheduler and execution engine · v3.0.0-RC86
 
 Use this optional Kotlin/JVM module to execute a bounded set of planned preparations in
 one application. It accepts the same Preparation windows as the [adaptive planner](adaptive.md)
@@ -9,7 +9,7 @@ For multi-process execution, use the separate [cluster queue](cluster.md).
 ## Run the example
 
 Use the [local Maven setup](framework.md) and add
-`io.github.balus13.cacheoncue:cacheoncue-scheduler:3.0.0-RC85`.
+`io.github.balus13.cacheoncue:cacheoncue-scheduler:3.0.0-RC86`.
 The [example](../examples/consumer/src/schedule/kotlin/Schedule.kt) also needs the adaptive
 artifact. It plans two tiers, advances a simulated clock, reopens the queue, resubmits
 the same plan and checks that two windows result in exactly two source calls.
