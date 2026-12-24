@@ -12,6 +12,10 @@ public class VerifyStrategy {
         var reader = new BufferedReader(new InputStreamReader(System.in));
         var reports = new ArrayList<StrategyShadow.Report>();
         int batches = 0, windows = 0;
+        int[] percent = {0, 1, 5, 10, 25, 100};
+        var shifts = new long[percent.length];
+        var gains = new long[percent.length];
+        var losses = new long[percent.length];
         String header;
         while ((header = reader.readLine()) != null) {
             var f = header.split(" ");
@@ -56,10 +60,45 @@ public class VerifyStrategy {
             }
             check(trial.score(ends, closed).getProposedHits() == n);
             check(trial.score(next, closed).getProposedHits() == 0);
+            var selected = switch (report.getStrategy()) {
+                case PAIRED -> report.getPaired();
+                case ADAPTIVE -> report.getAdaptive();
+                case BASELINE -> null;
+            };
+            int bound = shadow.getLossBound();
+            check(bound >= 0 && bound <= n/2);
+            check(selected == null ? bound == 0 : selected.getLosses() <= bound);
+            if (shadow.getStrategy() == StrategyShadow.Strategy.PAIRED) {
+                var basePeak = PeakWindows.plan(month, inputs, Integer.MAX_VALUE).getBaselinePeak();
+                var proposed = PeakWindows.plan(month, inputs, basePeak).getWindows();
+                int shortened = 0;
+                for (int i = 0; i < n; i++) {
+                    if (proposed.get(i).getEndInclusive().isBefore(shadow.getBaseline().get(i).getEndInclusive()))
+                        shortened++;
+                }
+                check(bound == shortened);
+            } else if (shadow.getStrategy() == StrategyShadow.Strategy.ADAPTIVE) {
+                check(bound == trial.getMoved()/2);
+            }
+            for (int k = 0; k < percent.length; k++) {
+                int limit = n * percent[k] / 100;
+                var choice = shadow.strategyWithin(limit);
+                check(choice == (bound > limit ? StrategyShadow.Strategy.BASELINE : report.getStrategy()));
+                if (choice != StrategyShadow.Strategy.BASELINE) {
+                    check(selected != null && selected.getLosses() <= limit);
+                    if (f[1].equals("212")) {
+                        shifts[k]++;
+                        gains[k] += selected.getWins();
+                        losses[k] += selected.getLosses();
+                    }
+                }
+            }
             reports.add(report);
             batches++;
             windows += n;
         }
+        for (int k = 0; k < percent.length; k++)
+            System.out.println("LIMIT " + percent[k] + " " + shifts[k] + " " + gains[k] + " " + losses[k]);
         check(batches == 3960 && windows > 0);
         System.out.println("PASS " + batches + " strategy decisions and " + windows + " windows");
     }

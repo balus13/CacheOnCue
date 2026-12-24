@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC91 (private development)
+
+- Stress immutable group updates and verify monthly gross loss limits.
+
 ## v3.0.0-RC90 (private development)
 
 - Cap potential lost hits per group before outcomes are known.
