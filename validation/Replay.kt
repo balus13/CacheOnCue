@@ -75,6 +75,7 @@ private class Loads {
 private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed: Int, cold: Map<YearMonth, List<Triple<Int, Int, Int>>>) {
     val totals = linkedMapOf<String, Loads>()
     val ranker = OnlineRanker()
+    val diagnostics = System.getenv("DIAGNOSTICS") == "yes"
     val archive = sortedMapOf<YearMonth, Map<List<Int>, Pair<Int, Int>>>()
     val comparisons = mutableListOf<HistoryComparison>()
     val past = mutableListOf<PrefetchOutcome>()
@@ -199,6 +200,10 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     val pooled = windows.pooledCenter(original, advised)
                     val drift = windows.driftCenter(original, advised)
                     val segmented = windows.activityCenter(original, advised, rows[key].frequency)
+                    if (diagnostics) {
+                        val days = rows[key].days.takeLast(12).joinToString(",")
+                        println("CASE $seed $month ${original.dayOfMonth} ${segmented.dayOfMonth} $days $actual")
+                    }
                     if (costVeto(segmented, rows[key].days)) {
                         vetoed++
                         if (useful(segmented)) missed++
@@ -240,6 +245,7 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                         println("AUDIT $month $movedPool $movedDrift $movedActivity $equalLoads $equalHits $expensiveLoads $expensiveHits")
                     }
                     check(missed <= vetoed && missed <= activityHits && vetoed - missed <= byHistory.size - activityHits)
+                    if (diagnostics) println("TOTAL $seed $month ${byHistory.size} $activityHits")
                     println("SHADOW veto $seed $month ${byHistory.size} $activityHits $vetoed $missed")
                     shift.report("shift", seed, month, byHistory.size, activityHits)
                     weekday.report("weekday", seed, month, byHistory.size, activityHits)

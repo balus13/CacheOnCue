@@ -1,0 +1,21 @@
+# RC45 to RC50 forecast protocol
+
+Keep the RC44 keys, preparation counts and window lengths. Separate months
+without an observed event from early and late events. An inside miss means
+at least one legal center could cover that event in hindsight. This requires
+the original full seven-day window and a move of at most three days from
+the original estimate. Boundary windows stay fixed. This is an oracle
+upper bound. It cannot tell which date to choose in advance.
+
+Use the initial 17 panels for diagnosis. Reuse Super User for comparison
+only. Reserve the SNAP Wikipedia talk stream for RC49. Use the first outbound
+interaction per sender per UTC month, September 2007 to February 2008,
+with a three-month calibration interval. Pin wiki-talk-temporal.txt.gz to
+SHA-256 2053b1f5bb3c46320f8e4da91aa6d7d79ec8d78e2c8cc99cede609c0c375f33e.
+Only open the scored holdout after RC48.
+
+Require a positive paired difference on both development and Wikipedia
+under all seeds 212 to 231 before considering promotion. Check Super User
+for regressions. These orders reuse observations. Keep replay experiments
+outside the runtime. Utility at equal benefit and waste cost is twice the
+number of hits minus loads. Independent users across sites are not assumed.

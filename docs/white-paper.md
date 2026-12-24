@@ -1,6 +1,6 @@
 # CacheOnCue technical white paper
 
-Private engineering review · 3.0.0-RC44
+Private engineering review · 3.0.0-RC45
 
 ## When is a prepared snapshot worth its cost?
 

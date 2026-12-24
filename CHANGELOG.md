@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC45 (private development)
+
+- Partition every RC44 miss by event timing and legal coverage.
+
 ## v3.0.0-RC44 (private development)
 
 - Audit forecast quality and preserve the RC38 runtime after external validation.
