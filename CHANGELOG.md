@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC70 (private development)
+
+- Flag group losses using only closed months available at the cutoff.
+
 ## v3.0.0-RC69 (private development)
 
 - Score monthly window changes in shadow mode without exposing alternative dates.
