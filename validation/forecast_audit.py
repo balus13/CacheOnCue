@@ -87,5 +87,33 @@ def summary(folder, names):
         print(name, *(counts[f] for f in fields), sep=",")
 
 
+
+GROUPS = ("limited", "regular", "variable")
+
+
+def segment(center, history):
+    require(1 <= len(history) <= 12 and all(0 <= d <= 31 for d in history), "history")
+    active = sum(d > 0 for d in history)
+    if active < 6:
+        return "limited"
+    return "regular" if 4 * sum(hit(center, d) for d in history) >= 3 * len(history) else "variable"
+
+
+def segments(folder, names):
+    print("dataset,segment,loads,hits,absent,inside,outside")
+    for name in names:
+        buckets = defaultdict(Counter)
+        for seed, month, rows in load(folder, name):
+            if seed != 212:
+                continue
+            last = month_length(month)
+            for original, center, history, actual in rows:
+                bucket = buckets[segment(center, history)]
+                bucket["loads"] += 1
+                bucket[cause(original, center, actual, last).split("_")[-1]] += 1
+        for label in GROUPS:
+            print(name, label, *(buckets[label][f] for f in ("loads", "hits", "absent", "inside", "outside")), sep=",")
+
+
 if __name__ == "__main__":
-    summary(Path(sys.argv[1]), DEVELOPMENT)
+    {"misses": summary, "segments": segments}[sys.argv[1]](Path(sys.argv[2]), DEVELOPMENT)
