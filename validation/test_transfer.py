@@ -22,6 +22,15 @@ class Tests(unittest.TestCase):
         with self.assertRaises(ValueError):
             check(rows[:-1])
 
+    def test_peak_records(self):
+        from check_peaks import check, tables
+        totals, months = tables("peak-totals.csv"), tables("peak-months.csv")
+        for bad in (dict(peak="-1"), dict(fallback="1"), dict(wins="9999")):
+            with self.assertRaises(ValueError):
+                check(totals, [dict(months[0], **bad)] + months[1:])
+        with self.assertRaises(ValueError):
+            check(totals[:-1], months)
+
     def test_feedback(self):
         gate = Guard()
         for month, enabled, gain in [

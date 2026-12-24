@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC73 (private development)
+
+- Validate shadow scoring and preserve cross-domain losses in regression checks.
+
 ## v3.0.0-RC72 (private development)
 
 - Replay first departures and outgoing trust ratings from three pinned archives.
