@@ -5,6 +5,14 @@ from transfer import Guard, adaptive, audit, stable
 
 
 class Tests(unittest.TestCase):
+    def test_corruption(self):
+        from check_transfers import check, tables
+        rows, trace = tables("transfers.csv"), tables("guard.csv")
+        with self.assertRaises(ValueError):
+            check(rows, [dict(trace[0], enabled="1")] + trace[1:])
+        with self.assertRaises(ValueError):
+            check(rows[:-1], trace)
+
     def test_feedback(self):
         gate = Guard()
         for month, enabled, gain in [

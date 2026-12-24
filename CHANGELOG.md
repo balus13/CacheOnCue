@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC61 (private development)
+
+- Check paired outcomes and profile transfer time and memory.
+
 ## v3.0.0-RC60 (private development)
 
 - Replay frozen policies on the reserved Stack Overflow sender sample.
