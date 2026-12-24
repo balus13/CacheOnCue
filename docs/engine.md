@@ -1,4 +1,4 @@
-# Prediction Engine v3.0.0-RC68
+# Prediction Engine v3.0.0-RC69
 
 The optional cacheoncue-engine module runs the monthly predictor, cohort timing model and traffic guard behind two interfaces. The application still owns authorization, payloads, storage, invalidation, demand reads and the actual source call. It can run without the engine.
 
@@ -85,7 +85,7 @@ The [Python SDK](python.md) uses the HTTP endpoints. The installed wheel is test
 
 ## JVM worker
 
-Use `io.github.balus13.cacheoncue:cacheoncue-engine:3.0.0-RC68` for the generated stubs and [RemotePlanner](../framework/engine/src/main/kotlin/RemotePlanner.kt). The caller owns the channel. Supply an authenticated blocking stub on a worker thread. Never call the planner on the demand read path.
+Use `io.github.balus13.cacheoncue:cacheoncue-engine:3.0.0-RC69` for the generated stubs and [RemotePlanner](../framework/engine/src/main/kotlin/RemotePlanner.kt). The caller owns the channel. Supply an authenticated blocking stub on a worker thread. Never call the planner on the demand read path.
 
 ```kotlin
 val planner = RemotePlanner(authenticatedStub, 2_000)

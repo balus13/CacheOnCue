@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC69 (private development)
+
+- Score monthly window changes in shadow mode without exposing alternative dates.
+
 ## v3.0.0-RC68 (private development)
 
 - Document paired window evaluation and verify private JVM candidate.
