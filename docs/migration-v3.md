@@ -1,0 +1,64 @@
+# Private upgrade trial from 2.20.0 to 3.0.0-RC37
+
+Keep a separate checkout of 2.20.0 and its configuration. Use isolated
+test data and a separate cache namespace. Keep the existing planning
+policy during the first comparison. Follow the [six SDK examples](quickstart.md)
+and verify reads, expiry, invalidation and shutdown before changing forecasts.
+
+| Consumer | Candidate to test | Check |
+| --- | --- | --- |
+| Kotlin | JVM 3.0.0-RC37, JDK 17 or 21 | Run the inventory and forecast examples |
+| Java | Same JVM modules | Run the blocking client and conformance trace |
+| Python | Local wheel 3.0.0rc37 | Use a fresh virtual environment and check two reads share a load |
+| Go | Local 2.29.0 replacement | Keep github.com/balus13/CacheOnCue/go/v2 and run the external consumer |
+| TypeScript | Private 3.0.0-RC37 tarball | Test the locked NestJS consumer and teardown |
+| C# | Local CacheOnCue 3.0.0-RC37 package | Test ASP.NET Core with the .NET 10 SDK |
+
+Use [Boot 4](spring.md) as the default. Select only one starter. The
+experimental Boot 3 example remains blocked for distribution by the
+[Spring review](../SECURITY.md#rc37-spring-review). The API inventory
+and example builds cannot establish binary compatibility for every client.
+Recompile downstream applications and run their own tests.
+
+## What changes the forecast
+
+The [paired report](../validation/rc37-comparison.csv) counts a useful
+preparation when the observed day lands within the planned window.
+The denominator is 9,510 preparations across 17 panels of six months each.
+The 90,536 demand events are a separate count.
+
+| JVM policy | Useful | Useful share | Change in useful count from preceding row |
+| --- | ---: | ---: | ---: |
+| 2.20.0 auto-2 | 6522 | 68.58% | — |
+| RC37 auto-2 | 6522 | 68.58% | 0 |
+| RC37 planByHistory | 7131 | 74.98% | +609 |
+| Plus suggestedCenter | 7194 | 75.65% | +63 |
+| Use activityCenter with the suggestion | 7200 | 75.71% | +6 |
+
+The common policy used the same 2.20.0 Replay.kt driver at 21563266b5b3d018cc71b35004aaf9c9717faaa6
+against each predictor. All 17 output pairs matched byte for byte.
+The extended RC37 replay used seed 212 and checked equal counts per month.
+History selection can change which keys are prepared. The last two rows
+adjust dates for those keys. The total 7.13 percentage point difference
+belongs to the combined optional policy. It measures historical replay
+precision. Panels share data sources and the results cannot establish a
+production hit rate or a benefit for independent populations.
+
+For reproduction, follow the [replay instructions](../validation/README.md)
+with the same three prior and six evaluation periods. Save stdout from the
+common driver as base-DATASET.log and current-DATASET.log in one directory
+and the extended driver as DATASET.out in a second. Run
+`python3 validation/check_comparison.py PAIRED_DIR EXTENDED_DIR` from the
+root. Without arguments the check validates the frozen summary against
+windows.csv and recorded totals. See the [Kotlin timing controls](../study/README.md#rc37-clock-and-gc-controls)
+for the separate performance comparison.
+
+## Rollback
+
+Compare the optional policy in shadow mode first. Record useful and wasted
+loads, source traffic and demand latency by source. If traffic exceeds the
+existing budget or latency regresses, stop speculative dispatch, reconcile
+pending claims and restore the previous planner. For an SDK rollback,
+restore the saved artifacts, configuration and namespace, then rerun the
+same read and invalidation checks. Keep [Mac evidence](macos.md) pinned to
+its tested commit. Do not combine runs across revisions.

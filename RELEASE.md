@@ -1,6 +1,6 @@
 # CacheOnCue v3.0.0-RC37
 
-[Technical white paper](docs/white-paper.md) · [Verification and open checks](docs/verification.md)
+[Upgrade from 2.20.0](docs/migration-v3.md) · [Technical white paper](docs/white-paper.md) · [Verification and open checks](docs/verification.md)
 
 RC37 remains private and on hold. See the [Apple Silicon trial](docs/macos.md)
 and [remaining checks](docs/verification.md#rc37-readiness).
@@ -27,7 +27,7 @@ The Go module has its own version in [go/VERSION](go/VERSION). Retain
 `github.com/balus13/CacheOnCue/go/v2` and the [local replacement](docs/go.md).
 For Python, the normalized wheel version is `3.0.0rc37`. No registry tag is required.
 
-Read the [2.0 migration checklist](docs/v2.md) before upgrading. The Go module import changes to `github.com/balus13/CacheOnCue/go/v2`. Registry publication is disabled in these workflows.
+Only consumers coming from v1 need the [2.0 migration checklist](docs/v2.md). Registry publication remains disabled.
 
 Private build for Kotlin, Java, Python, Go, TypeScript and C#. The [.NET 10 SDK](docs/dotnet.md) includes an ASP.NET Core example. The [TypeScript SDK](docs/typescript.md) includes a separate NestJS example. The [Go SDK](docs/go.md) adds generic local snapshots and HTTP planning. The [Python SDK](docs/python.md) adds an asyncio cache, HTTP planning and admission, a FastAPI example and an executable Jupyter notebook. Kotlin and Java share the JVM runtime. Python keeps local snapshots in its own process. No packages have been published.
 

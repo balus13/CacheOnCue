@@ -10,6 +10,7 @@ python3 validation/check_recent.py
 python3 validation/rolling_choice.py
 python3 validation/check_center.py
 python3 validation/check_windows.py
+python3 validation/check_comparison.py
 python3 validation/check_gate.py
 python3 integration/test_refresh.py
 python3 integration/test_soak.py
