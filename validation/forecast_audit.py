@@ -23,7 +23,7 @@ REFERENCE = {(r["dataset"], int(r["seed"]), r["month"]): (int(r["loads"]), int(r
 DEVELOPMENT = sorted({name for name, _, _ in REFERENCE} - {"superuser"})
 
 
-def load(folder, name):
+def load(folder, name, extra=False):
     totals, events = {}, defaultdict(list)
     with (folder / (name + ".out")).open() as source:
         for line in source:
@@ -39,6 +39,9 @@ def load(folder, name):
     expected = {(s, m): v for (d, s, m), v in REFERENCE.items() if d == name}
     if expected:
         require(totals == expected, name)
+    elif extra and name in ("stack1", "stack2", "stack3", "stack4"):
+        months = "2015-09 2015-10 2015-11 2015-12 2016-01 2016-02".split()
+        require(set(totals) == {(s, m) for s in range(212, 232) for m in months}, name)
     elif name == "stack":
         reference = {(int(r["seed"]), r["month"]): (int(r["loads"]), int(r["hits"]))
                      for r in tables("stack-reference.csv")}

@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC66 (private development)
+
+- Score four reserved sender groups on the frozen monthly windows.
+
 ## v3.0.0-RC65 (private development)
 
 - Measure JVM batch latency and allocation under full paired redistribution.

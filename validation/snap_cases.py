@@ -1,7 +1,7 @@
 """Prepare local anonymous monthly cases from pinned SNAP interaction streams."""
 from collections import defaultdict
 from datetime import datetime, timezone
-from hashlib import sha256
+from hashlib import file_digest
 from pathlib import Path
 import gzip
 import sys
@@ -23,22 +23,31 @@ sources = {
 
 
 def prepare(dataset, archive, out):
-    name, year, offset, digest = sources[dataset]
-    if sha256(archive.read_bytes()).hexdigest() != digest:
+    extra = dataset == "stack-extra"
+    name, year, offset, digest = sources["stack" if extra else dataset]
+    with archive.open("rb") as source:
+        actual = file_digest(source, "sha256").hexdigest()
+    if actual != digest:
         raise ValueError("Unexpected SNAP archive: " + name)
     start = year * 12 + {"email": 11, "wiki": 6}.get(dataset, 8)
-    events = defaultdict(dict)
+    panels = range(1, 5) if extra else (0,)
+    groups = {i: defaultdict(dict) for i in panels}
     with gzip.open(archive, "rt") as stream:
         for line in stream:
             key, _, timestamp = line.split()
-            if dataset == "stack" and (int(key) <= 0 or int(key) % 50):
-                continue
+            panel = 0
+            if extra or dataset == "stack":
+                sender = int(key)
+                panel = sender % 50
+                if sender <= 0 or panel not in groups:
+                    continue
             date = datetime.fromtimestamp(int(timestamp) + offset, timezone.utc)
             month = date.year * 12 + date.month - 1
             if start - 27 <= month < start + 6:
-                history = events[key]
+                history = groups[panel][key]
                 history[month] = min(date.day, history.get(month, 32))
-    write_cases(dataset, events, start, out)
+    for panel, events in groups.items():
+        write_cases(f"stack{panel}" if extra else dataset, events, start, out)
 
 
 def write_cases(dataset, events, start, out):
