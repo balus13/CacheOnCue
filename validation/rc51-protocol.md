@@ -39,3 +39,9 @@ Each interval must have at least two past hits. Rank additions by smoothed
 historical coverage. Pay for each with one cancellation on a different
 key only if the new interval beats the cancelled one on this measure.
 One missed demand costs one read even if a key had two failed preparations.
+
+RC54 maximizes estimated utility per admitted key over skipping, keeping
+or trimming one or two days off the right endpoint. No backfill. Use eight
+pseudo-months with six expected hits and 0.03 expected hits removed per
+trimmed day across that prior. These are assumptions, not measured costs.
+All replay alternatives are independent comparisons with RC50.

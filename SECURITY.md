@@ -1,6 +1,6 @@
 # Security policy
 
-CacheOnCue v3.0.0-RC53 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
+CacheOnCue v3.0.0-RC54 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
 
 Spring Boot 4 is the default for new integrations. The separate Boot 3 starter
 remains available for experimental compatibility testing on existing hosts.

@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC54 (private development)
+
+- Price useful hits, wasted preparations and scheduled days explicitly.
+
 ## v3.0.0-RC53 (private development)
 
 - Pair each secondary date with one cancelled preparation.

@@ -88,9 +88,25 @@ def multiple(inputs, base, last):
     return result
 
 
+def economic(inputs, base):
+    # Compare skip, full and one- or two-day trims on the same initial plan.
+    # Eight pseudo-months: six hits, with 0.03 expected hits per trailing day.
+    result = []
+    for (_, days), ((start, end),) in zip(inputs, base):
+        candidates = [(0.0, ())]
+        for trim in range(3):
+            stop = end - trim
+            hits = sum(start <= d <= stop for d in days)
+            probability = (hits + 6 - 0.03 * trim) / (len(days) + 8)
+            value = 2 * probability - 1 - 0.01 * (stop - start + 1)
+            candidates.append((value, ((start, stop),)))
+        result.append(max(candidates, key=lambda item: item[0])[1])
+    return result
+
+
 def strategies(inputs, base, last, state):
     return {"base": base, "absence": skip(inputs, base), "width": resize(inputs, base, last),
-            "multiple": multiple(inputs, base, last)}
+            "multiple": multiple(inputs, base, last), "economic": economic(inputs, base)}
 
 
 def replay(folder, name):
