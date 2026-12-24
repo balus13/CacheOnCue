@@ -1,5 +1,6 @@
 """Budgeted alternatives for the RC50 diagnostic logs. No changes to the SDK."""
 from collections import Counter
+from time import perf_counter_ns
 from math import exp, log
 from pathlib import Path
 import sys
@@ -167,7 +168,7 @@ def strategies(inputs, base, last, state):
             **learned(inputs, base, state)}
 
 
-def replay(folder, name):
+def replay(folder, name, timings=None):
     totals = {}
     for seed, month, rows in load(folder, name):
         last = month_length(month)
@@ -177,11 +178,15 @@ def replay(folder, name):
         if seed not in totals:
             totals[seed] = {}
             state = []
+        started = perf_counter_ns()
         candidates = strategies(inputs, base, last, state)
+        if timings is not None:
+            timings.append(perf_counter_ns() - started)
         ref = score(base, outcomes, last)
         for policy, plans in candidates.items():
             measured = score(plans, outcomes, last)
             require(all(measured[k] <= ref[k] for k in ("loads", "days")), (name, seed, month, policy))
+            measured["changed"] = sum(a != b for a, b in zip(plans, base))
             totals[seed].setdefault(policy, Counter()).update(measured)
         # Finalize labels only after every plan for this month is fixed.
         state.append(Counter((features(c, h), int(y > 0 and abs(y-c) <= 3))
@@ -190,12 +195,12 @@ def replay(folder, name):
 
 
 def report(folder, names):
-    print("dataset,seed,policy,loads,hits,days,split")
+    print("dataset,seed,policy,loads,hits,days,split,changed")
     for name in names:
         for seed, policies in replay(folder, name).items():
             for policy, result in policies.items():
-                print(name, seed, policy, *(result[k] for k in ("loads", "hits", "days", "split")), sep=",")
+                print(name, seed, policy, *(result[k] for k in ("loads", "hits", "days", "split", "changed")), sep=",")
 
 
 if __name__ == "__main__":
-    report(Path(sys.argv[1]), DEVELOPMENT)
+    report(Path(sys.argv[1]), DEVELOPMENT + ["superuser", "wiki", "titles"])

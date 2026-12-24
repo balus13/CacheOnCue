@@ -39,6 +39,11 @@ def load(folder, name):
     expected = {(s, m): v for (d, s, m), v in REFERENCE.items() if d == name}
     if expected:
         require(totals == expected, name)
+    elif name == "titles":
+        reference = {(int(r["seed"]), r["month"]): (int(r["loads"]), int(r["hits"]))
+                     for r in tables("title-reference.csv")}
+        require(totals == reference, "title monthly counts")
+        require(set(totals) == {(seed, f"2016-{m:02}") for seed in range(212, 232) for m in range(7, 13)}, name)
     elif name == "wiki":
         require(set(totals) == {(seed, f"2007-{m:02}") for seed in range(212, 232) for m in range(7, 13)}, name)
     else:

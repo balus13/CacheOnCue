@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC56 (private development)
+
+- Audit demand calls, exposure and held-out performance without changing SDK defaults.
+
 ## v3.0.0-RC55 (private development)
 
 - Fit chronological logistic and decision stump admission models.

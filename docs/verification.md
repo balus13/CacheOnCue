@@ -435,3 +435,12 @@ once earlier trials finish. Keep their reports separate. Confirm 720 cycles
 and a full day before counting the trial. Keep hosted jobs, live Compose
 and Kubernetes, the independent notebook kernel, the Boot 3 advisory hold
 and the final private history review open. Do not distribute this build.
+
+## RC56 readiness
+
+Run the [budget checks](../validation/budget-results.md) and the
+[Mac procedure](macos.md) at the matching revision. Preserve any active
+earlier trial and its reports. A Linux build cannot certify an Apple
+Silicon run. The hosted matrix, live Compose and Kubernetes, independent
+notebook kernel, [Boot 3 hold](../SECURITY.md#rc37-spring-review) and
+pre-distribution history review require separate evidence.

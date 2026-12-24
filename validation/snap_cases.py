@@ -34,6 +34,10 @@ def prepare(dataset, archive, out):
             if start - 27 <= month < start + 6:
                 history = events[key]
                 history[month] = min(date.day, history.get(month, 32))
+    write_cases(dataset, events, start, out)
+
+
+def write_cases(dataset, events, start, out):
     observed = {m for history in events.values() for m in history}
     if not set(range(start - 6, start + 6)) <= observed:
         raise ValueError("Missing source months in warmup or evaluation")
