@@ -138,6 +138,23 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
                     var priorHits = 0
                     var proposedHits = 0
                     val sparseRows = cold[month].orEmpty()
+                    var covered = 0
+                    var repeated = 0
+                    var better = 0
+                    var worse = 0
+                    var extraDays = 0
+                    for ((first, second, observed) in sparseRows) {
+                        val mid = shortCenter(month, first, second) ?: continue
+                        val last = minOf(second, month.lengthOfMonth())
+                        fun hit(day: Int) = observed > 0 && kotlin.math.abs(day - observed) <= 3
+                        fun span(day: Int) = minOf(month.lengthOfMonth(), day + 3) - maxOf(1, day - 3) + 1
+                        covered++
+                        extraDays += span(mid) - span(last)
+                        if (hit(last)) repeated++
+                        if (hit(mid) && !hit(last)) better++
+                        if (!hit(mid) && hit(last)) worse++
+                    }
+                    println("SHADOW short $seed $month ${sparseRows.size} $covered $repeated $better $worse $extraDays")
                     for ((first, second, observed) in sparseRows) {
                         val provisional = windows.provisionalCenter(listOf(first, second)) ?: continue
                         issued++
@@ -340,6 +357,10 @@ private fun compareLoads(months: Map<YearMonth, List<Trial>>, demand: Int, seed:
 
 fun main() {
     val anchor = LocalDate.of(2024, 3, 14)
+    check(shortCenter(YearMonth.of(2024, 2), 30, 31) == 29)
+    check(shortCenter(YearMonth.of(2023, 2), 30, 31) == 28)
+    check(shortCenter(YearMonth.of(2024, 3), 1, 4) == 3)
+    check(shortCenter(YearMonth.of(2024, 3), 1, 5) == null)
     check(driftMedian(anchor, anchor, listOf(10, 11, 10, 15, 16, 17)) == anchor.plusDays(2))
     check(driftMedian(anchor, anchor, listOf(10, 0, 10, 15, 16, 17)) == anchor)
     check(driftMedian(anchor, anchor, listOf(10, 11, 10, 14, 16, 17)) == anchor)
@@ -619,4 +640,11 @@ private fun driftMedian(original: LocalDate, incumbent: LocalDate, days: List<In
     val previous = recent.take(3).sorted()[1]
     if (kotlin.math.abs(last[1] - previous) < 3) return incumbent
     return allowed(original, incumbent, last[1])
+}
+
+private fun shortCenter(month: YearMonth, first: Int, second: Int): Int? {
+    require(first in 1..month.minusMonths(2).lengthOfMonth())
+    require(second in 1..month.minusMonths(1).lengthOfMonth())
+    if (kotlin.math.abs(first - second) > 3) return null
+    return minOf(month.lengthOfMonth(), (first + second + 1) / 2)
 }

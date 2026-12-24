@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC41 (private development)
+
+- Measure two-observation calendar coverage without dispatch.
+
 ## v3.0.0-RC40 (private development)
 
 - Compare stable recent median shifts with the incumbent window.
