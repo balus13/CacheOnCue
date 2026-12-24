@@ -5,7 +5,9 @@ import java.time.YearMonth
 import java.time.ZoneId
 
 /** A single fixed shortlist. Only baseline dates are exposed for serving. */
-class WindowShadow @JvmOverloads constructor(
+class WindowShadow
+@JvmOverloads
+constructor(
     val group: String,
     val month: YearMonth,
     val zone: ZoneId,
@@ -15,18 +17,28 @@ class WindowShadow @JvmOverloads constructor(
     val baseline: List<PairedWindows.Window> = PeakWindows.original(month, inputs)
     private val plan = PeakWindows.limit(baseline, PairedWindows.plan(month, inputs), maxActive)
     /** One first event per key means only shortened windows can lose a hit. */
-    val shortened: Int = baseline.indices.count { plan.windows[it].endInclusive < baseline[it].endInclusive }
-    val fallback: Boolean get() = plan.fallback
+    val shortened: Int =
+        baseline.indices.count { plan.windows[it].endInclusive < baseline[it].endInclusive }
+    val fallback: Boolean
+        get() = plan.fallback
 
     init {
         require(group.isNotBlank())
     }
 
-    class Result internal constructor(
-        val group: String, val month: YearMonth, val zone: ZoneId, val knownAt: Instant,
-        val loads: Int, val baselineHits: Int, val wins: Int, val losses: Int,
+    class Result
+    internal constructor(
+        val group: String,
+        val month: YearMonth,
+        val zone: ZoneId,
+        val knownAt: Instant,
+        val loads: Int,
+        val baselineHits: Int,
+        val wins: Int,
+        val losses: Int,
     ) {
-        val proposedHits: Int get() = baselineHits - losses + wins
+        val proposedHits: Int
+            get() = baselineHits - losses + wins
     }
 
     /** Supply first event days in original input order. Zero is a finalized non-return. */

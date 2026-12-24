@@ -82,7 +82,7 @@ not a calibrated confidence bound.
 
 ## Reproduce
 
-Use the [RC74 setup](window-shadow.md#reproduce), including the 28
+Use the [RC74 setup](window-shadow.md#reproduce-privately), including the 28
 earlier logs and the current prediction JAR and Kotlin library on CP.
 Use Bash, Python 3.12 and JDK 17 or 21. Keep logs and streamed vectors
 private. The validator probes the final included day and its successor

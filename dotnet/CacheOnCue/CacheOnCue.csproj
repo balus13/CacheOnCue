@@ -4,6 +4,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <PathMap Condition="'$(PathMap)' == ''">$(MSBuildProjectDirectory)=/_/dotnet/CacheOnCue</PathMap>
     <PackageId>CacheOnCue</PackageId>
     <Version>3.0.0-RC92</Version>
     <Authors>Valentin Telegin</Authors>

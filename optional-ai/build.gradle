@@ -1,0 +1,19 @@
+subprojects {
+    apply plugin: 'java-library'
+    group = 'io.github.balus13.cacheoncue'
+    version = file('../../VERSION').text.trim()
+    repositories { mavenCentral() }
+    tasks.withType(JavaCompile).configureEach { options.release = 17 }
+    tasks.withType(Jar).configureEach {
+        preserveFileTimestamps = false
+        reproducibleFileOrder = true
+        from(rootProject.files('../LICENSE','../NOTICE')) { into 'META-INF' }
+    }
+}
+if (findProject(':cacheoncue-ai-onnx') != null) project(':cacheoncue-ai-onnx') {
+    dependencies {
+        api project(':cacheoncue-ai')
+        if (System.getenv('CACHEONCUE_ORT_JAR')) implementation files(System.getenv('CACHEONCUE_ORT_JAR'))
+        else implementation 'com.microsoft.onnxruntime:onnxruntime:1.20.0'
+    }
+}

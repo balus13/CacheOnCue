@@ -4,10 +4,11 @@ import java.time.YearMonth
 import java.time.ZoneId
 
 /**
- * Immutable monthly snapshot. Supply complete replacements for affected groups only.
- * A changed key can alter every match in its group. Groups must have independent budgets.
+ * Immutable monthly snapshot. Supply complete replacements for affected groups only. A changed key
+ * can alter every match in its group. Groups must have independent budgets.
  */
-class StrategyBatch private constructor(
+class StrategyBatch
+private constructor(
     val month: YearMonth,
     val zone: ZoneId,
     val groups: Map<String, StrategyShadow>,

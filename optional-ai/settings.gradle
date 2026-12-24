@@ -1,0 +1,3 @@
+rootProject.name = 'cacheoncue-optional'
+include 'cacheoncue-ai'
+if (System.getenv('CACHEONCUE_WITH_ONNX') == '1') include 'cacheoncue-ai-onnx'

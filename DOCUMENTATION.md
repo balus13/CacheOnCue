@@ -43,6 +43,10 @@
 
 ## Store and serve snapshots
 
+- [Invoice-aware snapshots and preparation](docs/invoice-display.md)
+- [Confirmed reads and source windows](docs/confirmed-reads.md)
+- [Push delivery and polling fallback](docs/signal-plan.md)
+- [Optional local AI and retraining](optional-ai/README.md)
 - [From a forecast to a display](docs/architecture.md)
 - [PostgreSQL and Redis](docs/storage.md)
 - [Scheduler and execution engine](docs/scheduler.md)

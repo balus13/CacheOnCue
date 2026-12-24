@@ -4,7 +4,8 @@ import java.time.YearMonth
 
 /** Limits overlapping inclusive windows per day, not request rate or storage bytes. */
 object PeakWindows {
-    class Plan internal constructor(
+    class Plan
+    internal constructor(
         val windows: List<PairedWindows.Window>,
         val baselinePeak: Int,
         val proposedPeak: Int,
@@ -34,7 +35,10 @@ object PeakWindows {
         return limit(baseline, PairedWindows.plan(month, inputs), maxActive)
     }
 
-    internal fun original(month: YearMonth, inputs: List<PairedWindows.Input>): List<PairedWindows.Window> {
+    internal fun original(
+        month: YearMonth,
+        inputs: List<PairedWindows.Input>,
+    ): List<PairedWindows.Window> {
         val last = month.lengthOfMonth()
         val dates = Array(last) { month.atDay(it + 1) }
         val windows = ArrayList<PairedWindows.Window>(inputs.size)
@@ -42,16 +46,27 @@ object PeakWindows {
             val center = input.center
             require(center.year == month.year && center.monthValue == month.monthValue)
             val day = center.dayOfMonth
-            windows.add(PairedWindows.Window(dates[maxOf(0, day - 4)], dates[minOf(last, day + 3) - 1]))
+            windows.add(
+                PairedWindows.Window(dates[maxOf(0, day - 4)], dates[minOf(last, day + 3) - 1])
+            )
         }
         return java.util.Collections.unmodifiableList(windows)
     }
 
-    internal fun limit(baseline: List<PairedWindows.Window>, proposed: List<PairedWindows.Window>, maxActive: Int): Plan {
+    internal fun limit(
+        baseline: List<PairedWindows.Window>,
+        proposed: List<PairedWindows.Window>,
+        maxActive: Int,
+    ): Plan {
         val before = peak(baseline)
         require(before <= maxActive) { "Baseline exceeds daily key limit" }
         val after = peak(proposed)
         val fallback = after > maxActive
-        return Plan(if (fallback) baseline else java.util.List.copyOf(proposed), before, after, fallback)
+        return Plan(
+            if (fallback) baseline else java.util.List.copyOf(proposed),
+            before,
+            after,
+            fallback,
+        )
     }
 }

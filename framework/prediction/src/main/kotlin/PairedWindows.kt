@@ -16,7 +16,8 @@ object PairedWindows {
 
     class Window(val start: LocalDate, val endInclusive: LocalDate)
 
-    private class Rank(val index: Int, val rate: Int, val recent: Int, val input: Input) : Comparable<Rank> {
+    private class Rank(val index: Int, val rate: Int, val recent: Int, val input: Input) :
+        Comparable<Rank> {
         override fun compareTo(other: Rank): Int {
             if (rate != other.rate) return rate.compareTo(other.rate)
             if (recent != other.recent) return recent.compareTo(other.recent)
@@ -32,8 +33,8 @@ object PairedWindows {
     }
 
     /**
-     * Provide one entry per selected key in the same source, zone and month.
-     * Output follows input order. Only end dates move, by two days in matched pairs.
+     * Provide one entry per selected key in the same source, zone and month. Output follows input
+     * order. Only end dates move, by two days in matched pairs.
      */
     @JvmStatic
     fun plan(month: YearMonth, inputs: List<Input>): List<Window> {
@@ -47,20 +48,21 @@ object PairedWindows {
             val center = row.center.dayOfMonth
             val start = maxOf(1, center - 3)
             val end = minOf(last, center + 3)
-            result.add(Window(dates[start-1], dates[end-1]))
+            result.add(Window(dates[start - 1], dates[end - 1]))
             val days = row.history
             // Exact rates for every supported length. Do not split identical histories.
             val scale = 27720 / days.size
             var recent = 0
             var donor = days.size >= 6
-            if (donor) for (j in days.size - 6 until days.size) {
-                val day = days[j]
-                if (day !in start..end - 3) {
-                    donor = false
-                    break
+            if (donor)
+                for (j in days.size - 6 until days.size) {
+                    val day = days[j]
+                    if (day !in start..end - 3) {
+                        donor = false
+                        break
+                    }
+                    recent = maxOf(recent, day)
                 }
-                recent = maxOf(recent, day)
-            }
             if (donor) {
                 val risk = days.count { it in end - 1..end }
                 donors.add(Rank(i, risk * scale, recent, row))

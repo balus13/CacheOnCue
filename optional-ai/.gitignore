@@ -1,0 +1,6 @@
+.gradle/
+build/
+__pycache__/
+*.onnx
+*.check
+*.csv
