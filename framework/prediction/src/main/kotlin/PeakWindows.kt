@@ -11,7 +11,8 @@ object PeakWindows {
         val fallback: Boolean,
     )
 
-    private fun peak(windows: List<PairedWindows.Window>): Int {
+    @JvmSynthetic
+    internal fun peak(windows: List<PairedWindows.Window>): Int {
         val changes = IntArray(33)
         for (window in windows) {
             changes[window.start.dayOfMonth]++

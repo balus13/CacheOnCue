@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC83 (private development)
+
+- Choose a shadow strategy using three closed group reports.
+
 ## v3.0.0-RC82 (private development)
 
 - Classify shortlist patterns from pre-cutoff histories and centers.
