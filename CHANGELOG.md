@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC51 (private development)
+
+- Estimate missing-event probability and account for demand reads.
+
 ## v3.0.0-RC50 (private development)
 
 - Audit segment decisions and reject unsupported timing changes.
