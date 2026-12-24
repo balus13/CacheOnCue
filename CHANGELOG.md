@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC62 (private development)
+
+- Prepare private verification candidate with unchanged scheduling defaults.
+
 ## v3.0.0-RC61 (private development)
 
 - Check paired outcomes and profile transfer time and memory.

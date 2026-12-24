@@ -444,3 +444,11 @@ earlier trial and its reports. A Linux build cannot certify an Apple
 Silicon run. The hosted matrix, live Compose and Kubernetes, independent
 notebook kernel, [Boot 3 hold](../SECURITY.md#rc37-spring-review) and
 pre-distribution history review require separate evidence.
+
+## RC62 readiness
+
+The [transfer audit](../validation/transfer-results.md) qualifies two
+rules for further opt-in trials. Neither changes SDK behavior. Start with
+the stable rule in shadow mode to measure cohort losses before deployment.
+Keep the [RC56 open checks](#rc56-readiness) in force. Retain Go /v2.
+No trial receipt is implied by a source check or private package build.
