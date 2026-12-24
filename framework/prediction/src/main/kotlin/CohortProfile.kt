@@ -17,7 +17,7 @@ class CohortProfile(inputs: List<PairedWindows.Input>) {
             val day = row.center.dayOfMonth
             dates[day]++
             weeks[(day - 1) / 7]++
-            if (row.history.size >= 6 && 0 !in row.history.takeLast(6)) count++
+            if (row.history.size >= 6 && (row.history.size - 6 until row.history.size).none { row.history[it] == 0 }) count++
         }
         complete = count
         bins = java.util.List.copyOf(weeks.toList())

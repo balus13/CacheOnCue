@@ -40,13 +40,14 @@ object PairedWindows {
         val donors = ArrayList<Rank>()
         val recipients = ArrayList<Rank>()
         val last = month.lengthOfMonth()
+        val dates = Array(last) { month.atDay(it + 1) }
         val result = ArrayList<Window>(inputs.size)
         for ((i, row) in inputs.withIndex()) {
-            require(YearMonth.from(row.center) == month)
+            require(row.center.year == month.year && row.center.monthValue == month.monthValue)
             val center = row.center.dayOfMonth
             val start = maxOf(1, center - 3)
             val end = minOf(last, center + 3)
-            result.add(Window(month.atDay(start), month.atDay(end)))
+            result.add(Window(dates[start-1], dates[end-1]))
             val days = row.history
             // Exact rates for every supported length. Do not split identical histories.
             val scale = 27720 / days.size
@@ -73,9 +74,9 @@ object PairedWindows {
         fun List<Rank>.splits(n: Int) = n < size && this[n - 1].compareTo(this[n]) == 0
         var count = minOf(donors.size, recipients.size)
         while (count > 0 && (donors.splits(count) || recipients.splits(count))) count--
-        fun shift(index: Int, days: Long) {
+        fun shift(index: Int, days: Int) {
             val before = result[index]
-            result[index] = Window(before.start, before.endInclusive.plusDays(days))
+            result[index] = Window(before.start, dates[before.endInclusive.dayOfMonth + days - 1])
         }
         for (i in 0 until count) {
             shift(donors[i].index, -2)

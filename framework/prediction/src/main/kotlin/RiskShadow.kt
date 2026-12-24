@@ -35,8 +35,7 @@ class RiskShadow @JvmOverloads constructor(
     init {
         require(group.isNotBlank())
         val counts = IntArray(32)
-        for (row in inputs) {
-            require(YearMonth.from(row.center) == month)
+        if (mode == Mode.GUARDED) for (row in inputs) {
             counts[row.center.dayOfMonth]++
         }
         val center = counts.indexOfFirst { it > inputs.size / 2 }
@@ -47,7 +46,7 @@ class RiskShadow @JvmOverloads constructor(
             for (row in inputs) {
                 if (row.center.dayOfMonth != center) continue
                 val days = row.history
-                if (days.size >= 6 && days.takeLast(6).all { it in maxOf(1, center-3)..center }) continue
+                if (days.size >= 6 && (days.size-6 until days.size).all { days[it] in maxOf(1, center-3)..center }) continue
                 val gain = days.count { it in center+4..center+5 }
                 if (gain > 0) support++
                 if (gain == 1) singles++
@@ -72,22 +71,34 @@ class RiskShadow @JvmOverloads constructor(
     }
 
     private fun propose(inputs: List<PairedWindows.Input>, w: Int): Pair<List<PairedWindows.Window>, Long> {
+        val last = month.lengthOfMonth()
         val left = ArrayList<Row>()
         val right = ArrayList<Row>()
         for ((i, input) in inputs.withIndex()) {
             val days = input.history
             if (mode == Mode.GUARDED && days.size < 6) continue
-            val recent = days.takeLast(6)
-            if (mode == Mode.GUARDED && 0 in recent) continue
             val start = baseline[i].start.dayOfMonth
             val end = baseline[i].endInclusive.dayOfMonth
-            // lcm(1..14) keeps all comparisons exact for up to twelve observations.
+            var highest = 0
+            var donor = days.size >= 6
+            var missing = false
+            var gain = 0
+            var losses = 0
+            for (j in days.indices) {
+                val d = days[j]
+                if (j >= days.size - 6) {
+                    if (d == 0) missing = true
+                    if (d !in start..end-3) donor = false
+                    highest = maxOf(highest, d)
+                }
+                if (d in end-w+1..end) losses++
+                if (d in end+1..end+w) gain++
+            }
+            if (mode == Mode.GUARDED && missing) continue
             val scale = 360360 / (days.size + 2)
-            if (recent.size == 6 && recent.all { it in start..end-3 }) {
-                val cost = (w + days.count { it in end-w+1..end }) * scale
-                left.add(Row(cost, recent.max(), input, i))
-            } else if (end + w <= month.lengthOfMonth()) {
-                val gain = days.count { it in end+1..end+w }
+            if (donor) {
+                left.add(Row((w + losses) * scale, highest, input, i))
+            } else if (end + w <= last) {
                 if (gain >= 2 || (mode == Mode.ADAPTIVE && gain > 0)) right.add(Row(-gain * scale, 0, input, i))
             }
         }
@@ -99,18 +110,18 @@ class RiskShadow @JvmOverloads constructor(
         while (n > 0 && (left.splits(n) || right.splits(n))) n--
         if (n == 0) return baseline to 0L
         var score = 0L
+        val dates = Array(last) { month.atDay(it + 1) }
         val result = baseline.toMutableList()
         fun shift(row: Row, delta: Int) {
             val original = baseline[row.index]
-            result[row.index] = PairedWindows.Window(original.start, original.endInclusive.plusDays(delta.toLong()))
+            result[row.index] = PairedWindows.Window(original.start, dates[original.endInclusive.dayOfMonth + delta - 1])
             score -= row.rank
         }
         for (i in 0 until n) {
             shift(left[i], -w)
             shift(right[i], w)
         }
-        val plan = PeakWindows.limit(baseline, result, Int.MAX_VALUE)
-        return if (plan.proposedPeak <= plan.baselinePeak) plan.windows to score else baseline to 0L
+        return if (PeakWindows.peak(result) <= PeakWindows.peak(baseline)) result to score else baseline to 0L
     }
 
     fun score(actualDays: List<Int>, knownAt: Instant): WindowShadow.Result {

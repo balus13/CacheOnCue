@@ -34,11 +34,18 @@ object PeakWindows {
         return limit(baseline, PairedWindows.plan(month, inputs), maxActive)
     }
 
-    internal fun original(month: YearMonth, inputs: List<PairedWindows.Input>): List<PairedWindows.Window> =
-        java.util.List.copyOf(inputs.map {
-            val day = it.center.dayOfMonth
-            PairedWindows.Window(month.atDay(maxOf(1, day - 3)), month.atDay(minOf(month.lengthOfMonth(), day + 3)))
-        })
+    internal fun original(month: YearMonth, inputs: List<PairedWindows.Input>): List<PairedWindows.Window> {
+        val last = month.lengthOfMonth()
+        val dates = Array(last) { month.atDay(it + 1) }
+        val windows = ArrayList<PairedWindows.Window>(inputs.size)
+        for (input in inputs) {
+            val center = input.center
+            require(center.year == month.year && center.monthValue == month.monthValue)
+            val day = center.dayOfMonth
+            windows.add(PairedWindows.Window(dates[maxOf(0, day - 4)], dates[minOf(last, day + 3) - 1]))
+        }
+        return java.util.Collections.unmodifiableList(windows)
+    }
 
     internal fun limit(baseline: List<PairedWindows.Window>, proposed: List<PairedWindows.Window>, maxActive: Int): Plan {
         val before = peak(baseline)

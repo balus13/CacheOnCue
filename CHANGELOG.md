@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC88 (private development)
+
+- Reuse monthly dates and remove transient history slices from planning.
+
 ## v3.0.0-RC87 (private development)
 
 - Measure planner CPU time and allocations with separate flight recordings.
