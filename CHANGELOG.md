@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC71 (private development)
+
+- Limit daily overlap and reject infeasible baseline plans.
+
 ## v3.0.0-RC70 (private development)
 
 - Flag group losses using only closed months available at the cutoff.

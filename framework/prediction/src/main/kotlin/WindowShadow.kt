@@ -5,17 +5,16 @@ import java.time.YearMonth
 import java.time.ZoneId
 
 /** A single fixed shortlist. Only baseline dates are exposed for serving. */
-class WindowShadow(
+class WindowShadow @JvmOverloads constructor(
     val group: String,
     val month: YearMonth,
     val zone: ZoneId,
     inputs: List<PairedWindows.Input>,
+    maxActive: Int = Int.MAX_VALUE,
 ) {
-    private val proposal = PairedWindows.plan(month, inputs)
-    val baseline: List<PairedWindows.Window> = java.util.List.copyOf(inputs.map {
-        val day = it.center.dayOfMonth
-        PairedWindows.Window(month.atDay(maxOf(1, day - 3)), month.atDay(minOf(month.lengthOfMonth(), day + 3)))
-    })
+    val baseline: List<PairedWindows.Window> = PeakWindows.original(month, inputs)
+    private val plan = PeakWindows.limit(baseline, PairedWindows.plan(month, inputs), maxActive)
+    val fallback: Boolean get() = plan.fallback
 
     init {
         require(group.isNotBlank())
@@ -39,7 +38,7 @@ class WindowShadow(
             require(day in 0..month.lengthOfMonth())
             val start = baseline[i].start.dayOfMonth
             val before = day in start..baseline[i].endInclusive.dayOfMonth
-            val after = day in start..proposal[i].endInclusive.dayOfMonth
+            val after = day in start..plan.windows[i].endInclusive.dayOfMonth
             if (before) hits++
             if (after && !before) wins++
             if (before && !after) losses++
