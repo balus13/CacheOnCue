@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC64 (private development)
+
+- Verify calendar boundaries, tie handling and JVM parity with Python.
+
 ## v3.0.0-RC63 (private development)
 
 - Add opt-in paired monthly windows for JVM callers.
