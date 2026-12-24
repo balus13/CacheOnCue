@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC63 (private development)
+
+- Add opt-in paired monthly windows for JVM callers.
+
 ## v3.0.0-RC62 (private development)
 
 - Prepare private verification candidate with unchanged scheduling defaults.
