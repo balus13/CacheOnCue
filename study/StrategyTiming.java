@@ -32,16 +32,21 @@ public class StrategyTiming {
         }
         var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
         if (!bean.isThreadAllocatedMemoryEnabled()) throw new IllegalStateException("Enable allocation tracking");
+        if (!bean.isThreadCpuTimeEnabled()) throw new IllegalStateException("Enable CPU accounting");
+        var cpu = new long[40];
         var times = new long[40];
         var bytes = new long[40];
         for (int round = -20; round < times.length; round++) {
             long allocated = bean.getCurrentThreadAllocatedBytes();
+            long startCpu = bean.getCurrentThreadCpuTime();
             long start = System.nanoTime();
             var trial = new StrategyShadow("g", target, zone, inputs, prior);
             long elapsed = System.nanoTime() - start;
+            long spent = bean.getCurrentThreadCpuTime() - startCpu;
             long cost = bean.getCurrentThreadAllocatedBytes() - allocated;
             if (round >= 0) {
                 times[round] = elapsed;
+                cpu[round] = spent;
                 bytes[round] = cost;
             }
             if (trial.getStrategy() == StrategyShadow.Strategy.BASELINE || trial.getBaseline().size() != n ||
@@ -50,6 +55,7 @@ public class StrategyTiming {
         }
         Arrays.sort(times);
         Arrays.sort(bytes);
-        System.out.println(n + " " + times[19] + " " + times[37] + " " + bytes[19]);
+        Arrays.sort(cpu);
+        System.out.println(n + " " + times[19] + " " + times[37] + " " + bytes[19] + " " + cpu[19]);
     }
 }

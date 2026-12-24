@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC87 (private development)
+
+- Measure planner CPU time and allocations with separate flight recordings.
+
 ## v3.0.0-RC86 (private development)
 
 - Verify strategy costs and compatibility while retaining baseline scheduling.
