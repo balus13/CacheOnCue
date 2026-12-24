@@ -23,7 +23,7 @@ sources = {
 
 
 def prepare(dataset, archive, out):
-    extra = dataset == "stack-extra"
+    extra = dataset in ("stack-extra", "stack5")
     name, year, offset, digest = sources["stack" if extra else dataset]
     with archive.open("rb") as source:
         checksum = sha256()
@@ -33,7 +33,7 @@ def prepare(dataset, archive, out):
     if actual != digest:
         raise ValueError("Unexpected SNAP archive: " + name)
     start = year * 12 + {"email": 11, "wiki": 6}.get(dataset, 8)
-    panels = range(1, 5) if extra else (0,)
+    panels = (5,) if dataset == "stack5" else range(1, 5) if extra else (0,)
     groups = {i: defaultdict(dict) for i in panels}
     with gzip.open(archive, "rt") as stream:
         for line in stream:

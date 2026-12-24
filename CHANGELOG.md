@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC85 (private development)
+
+- Evaluate chronological strategy choices on two airports and reserved senders.
+
 ## v3.0.0-RC84 (private development)
 
 - Detect shifts in return frequency and forecast dates before selection.

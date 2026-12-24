@@ -39,6 +39,8 @@ def load(folder, name, extra=False):
     expected = {(s, m): v for (d, s, m), v in REFERENCE.items() if d == name}
     if expected:
         require(totals == expected, name)
+    elif extra and name in ("atl", "den"):
+        require(set(totals) == {(s, f"2019-{m:02}") for s in range(212, 232) for m in range(7, 13)}, name)
     elif extra and name in ("houston", "nyc23"):
         year = 2011 if name == "houston" else 2023
         require(set(totals) == {(s, f"{year}-{m:02}") for s in range(212, 232) for m in range(7, 13)}, name)
@@ -46,7 +48,7 @@ def load(folder, name, extra=False):
         months = ([f"2013-{m:02}" for m in range(7, 13)] if name == "flights" else
                   [f"2014-{m:02}" for m in range(1, 7)])
         require(set(totals) == {(s, m) for s in range(212, 232) for m in months}, name)
-    elif extra and name in ("stack1", "stack2", "stack3", "stack4"):
+    elif extra and name in ("stack1", "stack2", "stack3", "stack4", "stack5"):
         months = "2015-09 2015-10 2015-11 2015-12 2016-01 2016-02".split()
         require(set(totals) == {(s, m) for s in range(212, 232) for m in months}, name)
     elif name == "stack":

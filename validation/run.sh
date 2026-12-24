@@ -10,6 +10,11 @@ fetch() {
   curl -fsSL --proto '=https' --proto-redir '=https' --retry 2 --max-time 90 --max-filesize 70000000 "$1" -o data.zip
 }
 case "$source_name" in
+  atl|den)
+    for i in {1..12}; do
+      fetch "https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2019_$i.zip"
+      mv data.zip "$i.zip"
+    done ;;
   houston) fetch https://raw.githubusercontent.com/cran/hflights/master/data/hflights.rda ;;
   nyc23) fetch https://raw.githubusercontent.com/cran/nycflights23/master/data/flights.rda ;;
   flights) fetch https://raw.githubusercontent.com/tidyverse/nycflights13/main/data/flights.rda ;;
@@ -18,7 +23,7 @@ case "$source_name" in
   math) fetch https://snap.stanford.edu/data/sx-mathoverflow.txt.gz ;;
   ubuntu) fetch https://snap.stanford.edu/data/sx-askubuntu.txt.gz ;;
   superuser) fetch https://snap.stanford.edu/data/sx-superuser.txt.gz ;;
-  stack|stack[1-4]) curl -fsSL --proto "=https" --proto-redir "=https" --retry 2 --max-time 300 --max-filesize 650000000 https://snap.stanford.edu/data/sx-stackoverflow.txt.gz -o data.zip ;;
+  stack|stack[1-5]) curl -fsSL --proto "=https" --proto-redir "=https" --retry 2 --max-time 300 --max-filesize 650000000 https://snap.stanford.edu/data/sx-stackoverflow.txt.gz -o data.zip ;;
   titles) curl -fsSL --proto "=https" --proto-redir "=https" --retry 2 --max-time 300 --max-filesize 650000000 https://snap.stanford.edu/data/soc-redditHyperlinks-title.tsv -o data.zip ;;
   wiki) fetch https://snap.stanford.edu/data/wiki-talk-temporal.txt.gz ;;
   cdnow) fetch https://www.brucehardie.com/datasets/CDNOW_master.zip || fetch https://brucehardie.com/datasets/CDNOW_master.zip ;;
@@ -37,13 +42,16 @@ if [[ "$source_name" =~ ^(flights|alpha|otc|houston|nyc23)$ ]]; then
   fi
   env/bin/python validation/domain_cases.py "$source_name" data.zip "$tmp"
   export PERIODS=6 CASES="$tmp/$source_name-6" PRIOR_CASES="$tmp/$source_name-3"
+elif [[ "$source_name" =~ ^(atl|den)$ ]]; then
+  env/bin/python validation/bts_cases.py "$tmp" "$tmp"
+  export PERIODS=6 CASES="$tmp/$source_name-6" PRIOR_CASES="$tmp/$source_name-3"
 elif [[ "$source_name" == titles ]]; then
   env/bin/python validation/title_cases.py data.zip "$tmp"
   export PERIODS=6 CASES="$tmp/titles-6" PRIOR_CASES="$tmp/titles-3"
 elif [[ "$source_name" =~ ^stack[1-4]$ ]]; then
   env/bin/python validation/snap_cases.py stack-extra data.zip "$tmp"
   export PERIODS=6 CASES="$tmp/$source_name-6" PRIOR_CASES="$tmp/$source_name-3"
-elif [[ "$source_name" =~ ^(email|math|ubuntu|superuser|stack|wiki)$ ]]; then
+elif [[ "$source_name" =~ ^(email|math|ubuntu|superuser|stack|stack5|wiki)$ ]]; then
   env/bin/python validation/snap_cases.py "$source_name" data.zip "$tmp"
   export PERIODS=6 CASES="$tmp/$source_name-6" PRIOR_CASES="$tmp/$source_name-3"
 else
