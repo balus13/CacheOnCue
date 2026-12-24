@@ -1,5 +1,9 @@
 # Changelog
 
+## v3.0.0-RC74 (private development)
+
+- Document private shadow evaluation and keep scheduling defaults unchanged.
+
 ## v3.0.0-RC73 (private development)
 
 - Validate shadow scoring and preserve cross-domain losses in regression checks.

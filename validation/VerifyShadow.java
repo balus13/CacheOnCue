@@ -11,6 +11,7 @@ public class VerifyShadow {
     public static void main(String[] args) throws Exception {
         var reader = new BufferedReader(new InputStreamReader(System.in));
         int batches = 0, windows = 0;
+        int[] lost = new int[32], gained = new int[32];
         String header;
         var records = new ArrayList<WindowShadow.Result>();
         while ((header = reader.readLine()) != null) {
@@ -37,6 +38,12 @@ public class VerifyShadow {
             for (int i = 0; i < n; i++) {
                 var w = plan.getWindows().get(i);
                 verify(w.getStart().equals(month.atDay(start[i])) && w.getEndInclusive().equals(month.atDay(end[i])));
+                if (name.equals("flights-212")) {
+                    int last = Math.min(month.lengthOfMonth(), input.get(i).getCenter().getDayOfMonth() + 3);
+                    int y = actual.get(i);
+                    if (end[i] < y && y <= last) lost[y]++;
+                    if (last < y && y <= end[i]) gained[y]++;
+                }
                 for (int day = start[i]; day <= end[i]; day++) active[day-1]++;
             }
             verify(Arrays.equals(expected, active));
@@ -48,10 +55,17 @@ public class VerifyShadow {
             if (batches % 6 == 0) records.clear();
             records.add(result);
             var status = ShadowReview.evaluate(name, target, zone, records);
-            if (result.getLosses() > result.getWins()) verify(status == ShadowReview.Status.LOSS);
+            var recent = records.subList(Math.max(0, records.size() - 3), records.size());
+            int delta = recent.stream().mapToInt(r -> r.getWins() - r.getLosses()).sum();
+            boolean complete = recent.size() == 3 && recent.stream().allMatch(r -> r.getLoads() > 0);
+            var expectedStatus = result.getLosses() > result.getWins() || (complete && delta < 0)
+                ? ShadowReview.Status.LOSS
+                : (complete && delta > 0 ? ShadowReview.Status.POSITIVE : ShadowReview.Status.INSUFFICIENT);
+            verify(status == expectedStatus);
             batches++;
             windows += n;
         }
+        verify(lost[6] == 26 && lost[7] == 11 && gained[8] == 22 && gained[9] == 6);
         verify(batches == 3360 && windows > 0);
         System.out.println("PASS " + batches + " shadow batches and " + windows + " windows");
     }

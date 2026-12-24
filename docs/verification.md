@@ -459,3 +459,10 @@ See [paired windows](paired-windows.md) for new JVM declarations, replay
 evidence and performance. Use the [RC63 protocol](../validation/rc63-protocol.md)
 and preserve the [open checks](#rc56-readiness). Evaluate in shadow mode
 before applying dates. A private candidate does not establish host readiness.
+
+## RC74 readiness
+
+The [shadow evaluation](window-shadow.md) found a repeatable loss on
+departures. Keep the baseline for serving. The [prior checks](#rc68-readiness)
+still apply. An allocation that fits a daily window limit may still exceed
+an instantaneous loader or memory limit.
