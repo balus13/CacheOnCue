@@ -1,6 +1,12 @@
-# Run one SDK from a private checkout
+# Run one SDK from source
 
 Start in the repository root on Linux. Use synthetic inventory and a single authorization scope. The local examples do not need a running Prediction Engine. Build tools may download dependencies. The Gradle publish task writes only to build/repository.
+
+For JVM commands, set the supported Spring Boot profile in the same shell first.
+
+```bash
+export CACHEONCUE_BOOT4_ONLY=1
+```
 
 | Client | Requirements | Command | What to verify |
 |---|---|---|---|

@@ -41,7 +41,7 @@ For display, call snapshot.stateAt(now, refreshAfter, maxAge). A missing, future
 
 - The single-process scheduler still commits a full checkpoint atomically per wave. This preserves recovery compatibility. Frequent updates on large queues can be expensive. Use the PostgreSQL queue for high churn and multiple workers. Changing to an incremental local journal would require a separate crash recovery and migration design.
 - The storage adapter keeps observation and generation tracking in LocalSubscriptions. Cluster policy types and distributed replay counter encoding have their own files. Storage schemas and the order of persisted counters are unchanged.
-- Run `./gradlew -p quality spotlessCheck detekt` with JDK 21 for isolated runtime-source checks. Spotless checks a staged copy with ktfmt 0.54. Detekt uses the selected rules in quality/detekt.yml. The gate does not evaluate examples or tests.
+- Run `./gradlew -p quality spotlessCheck detekt` with JDK 21 for [Java and Kotlin formatting](formatting.md). Spotless includes examples and tests. Detekt checks the Kotlin runtime subset.
 - After the first build and consumer run, use `python3 scripts/package_source.py` then `python3 scripts/verify_candidate.py` in a clean checkout. The independent build compares 14 sets of four artifacts and the source ZIP. Use a full JDK and retain the Gradle dependency cache.
 - For workload assumptions and restrictions see the [readiness study](readiness.md) and [traffic measurements](traffic.md). These are repeatable synthetic scenarios. They establish no deployment history or service-level commitment.
 

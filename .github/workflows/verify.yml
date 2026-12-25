@@ -49,7 +49,11 @@ jobs:
         working-directory: go
         run: |
           go version
-          gofmt -d .
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            printf 'Run gofmt on\n%s\n' "$unformatted"
+            exit 1
+          fi
           go vet ./...
           go test -race -count=3 -v ./...
       - name: Test an external Go v2 consumer offline
@@ -125,7 +129,10 @@ jobs:
         run: |
           python3 scripts/check_v2.py --packages
           sha256sum -c build/private-packages.sha256
-      - name: Check formatting and Kotlin diagnostics
+      - name: Check SDK, script and research formatting
+        if: matrix.java == 21
+        run: bash scripts/format_ci.sh
+      - name: Check Java and Kotlin formatting and Kotlin diagnostics
         if: matrix.java == 21
         run: ./gradlew -p quality spotlessCheck detekt
       - name: Rebuild and compare the packaged source

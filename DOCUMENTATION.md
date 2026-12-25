@@ -2,9 +2,16 @@
 
 [Overview](README.md) · [First read](README.md#quick-start) · [Forecast](docs/quickstart.md#opt-in-jvm-forecast) · [Snapshot study](docs/snapshot-study.md) · [Deployment](deploy/README.md)
 
+## Start here
+
+- [Read the release status](RELEASE.md) and [open checks](docs/verification.md#rc92-readiness)
+- [Understand the 12-million-account simulation](docs/snapshot-study.md)
+- [Compare one, three and seven sources on a screen](study/invoice/screens.md)
+- [Check source formatting](docs/formatting.md)
+
 ## Install and upgrade
 
-- [Run one SDK from a private checkout](docs/quickstart.md)
+- [Run one SDK from source](docs/quickstart.md)
 - [JVM runtime design](docs/framework.md)
 - [CacheOnCue for Python](docs/python.md)
 - [CacheOnCue for Go 2.29.0](docs/go.md)

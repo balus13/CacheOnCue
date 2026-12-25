@@ -2,7 +2,7 @@
 
 [Overview](../README.md) · [Documentation](../DOCUMENTATION.md) · [Counts by month and source](snapshot-counts.csv)
 
-A local experiment based on the 3.0.0 prerelease simulated 12 million accounts across seven billing sources. The model used a stable monthly visit pattern and assumed that all sources issued bills on the first day of each month. January through July 2026 supplied history. The evaluation counted the first open per active account in each of the next three months. An account can appear in all three months.
+A local experiment based on the 3.0.0 prerelease simulated 12 million accounts across seven billing sources. Each account used one of the seven. For a screen that needs multiple sources at once, see the [separate whole-screen experiment](../study/invoice/screens.md). The model used a stable monthly visit pattern and assumed that all sources issued bills on the first day of each month. January through July 2026 supplied history. The evaluation counted the first open per active account in each of the next three months. An account can appear in all three months.
 
 ## Results
 

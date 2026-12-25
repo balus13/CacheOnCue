@@ -2,7 +2,11 @@
 
 ## v3.0.0-RC92 (private development)
 
-- Verify private release readiness and retain baseline scheduling.
+- Separate saved snapshots from confirmed current data and measure complete screens across seven sources.
+- Join concurrent revision repairs after missed updates. Exercise outage recovery and PostgreSQL scope isolation.
+- Support preloaded images in the Helm pilot. Verify Spring Boot 4 and preserve the Go /v2 module.
+- Compare 2.20.0 consumers with RC92 and expand formatting checks to examples, tests and optional AI.
+- Keep baseline scheduling and the 90-day display limit unchanged.
 
 ## v3.0.0-RC91 (private development)
 

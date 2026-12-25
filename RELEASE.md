@@ -2,7 +2,11 @@
 
 [Upgrade from 2.20.0](docs/migration-v3.md) · [Technical white paper](docs/white-paper.md) · [Verification and open checks](docs/verification.md)
 
-RC92 remains private and on hold. See the [Apple Silicon trial](docs/macos.md)
+**Private evaluation only. Distribution is on hold.** There is no published 3.0.0 package from this build.
+
+The [release review](docs/release-review.md) records reproducible local checks and remaining blockers. The [snapshot study](docs/snapshot-study.md) and [whole-screen comparison](study/invoice/screens.md) cover different workloads. The prediction and retention defaults are unchanged.
+
+See the [Apple Silicon trial](docs/macos.md)
 and [remaining checks](docs/verification.md#rc92-readiness).
 See the [strategy comparison](docs/strategy-shadow.md). Scheduling defaults are unchanged. Leave optional historical diagnostics off outside private evaluations.
 

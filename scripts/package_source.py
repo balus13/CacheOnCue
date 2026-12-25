@@ -98,6 +98,7 @@ def main(output=None):
             "docs/brand/version.svg",
             "study/invoice/replay.cpp",
             ".gitignore",
+            ".editorconfig",
             ".gitattributes",
             "LICENSE",
             "NOTICE",

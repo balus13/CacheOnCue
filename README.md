@@ -5,9 +5,11 @@
 
 [![3.0.0 prerelease](docs/brand/version.svg)](RELEASE.md) [![Six SDKs](docs/brand/sdks.svg)](#sdks) [![Apache 2.0](docs/brand/license.svg)](LICENSE)
 
-CacheOnCue helps account screens open quickly when upstream services are slow. It predicts likely visits from recurring activity and schedules snapshot refreshes within each source’s capacity.
+CacheOnCue prepares snapshots before likely visits and limits refreshes for each upstream service. An authorized screen can show a saved copy while the application checks for updates.
 
-**98.32%** of first monthly opens had a saved snapshot available in under one second in a [simulation of 12 million accounts](docs/snapshot-study.md). **29.62%** had current data confirmed within that time. The simulation models data availability before screen rendering.
+**98.32% of first monthly opens had a saved snapshot available in under one second** in a [simulation of 12 million accounts](docs/snapshot-study.md) with stable visits and one billing source per account. **29.62%** had current data confirmed in that time. These figures measure simulated data availability before rendering.
+
+> **Evaluation build.** Use synthetic data. A saved balance may be from a previous bill. Always confirm the current amount before accepting a payment. [Release status](RELEASE.md)
 
 [Quick start](#quick-start) · [Architecture](#how-it-works) · [Performance](#performance-highlights) · [Documentation](DOCUMENTATION.md) · [Upgrade from 2.20.0](docs/migration-v3.md)
 
@@ -38,6 +40,7 @@ and the [local deployment guide](deploy/README.md).
 With JDK 17 or 21 and Bash, run the [Kotlin example](examples/consumer/src/forecast/kotlin/Forecast.kt). Gradle downloads dependencies on first use. The first task writes artifacts to the local build directory.
 
 ```bash
+export CACHEONCUE_BOOT4_ONLY=1
 bash gradlew publish
 bash gradlew -p examples/consumer forecast
 ```
@@ -63,7 +66,9 @@ Start with ordinary reads. Enable preparation only after comparing source cost a
 
 The experimental display policy allowed an older copy while checking for updates. **67.30% of opens initially showed a previous bill.** Label historical values with their verification time and require a current source check before payment.
 
-[Study design and monthly results](docs/snapshot-study.md) · [JVM measurements](study/direct-tier.md) · [Verification status](docs/verification.md)
+A [separate seven-source simulation](study/invoice/screens.md) required every source on the screen to have a saved copy. Coverage was **98.02%** for stable visits, **95.25%** for mixed visits and **97.10%** under seasonal stress. In the stable calendar run, no open confirmed all seven sources in under one second.
+
+[Study design and monthly results](docs/snapshot-study.md) · [JVM measurements](study/direct-tier.md) · [Verification status](docs/verification.md#rc92-readiness)
 
 ## SDKs
 
