@@ -21,6 +21,18 @@ PYTHONPATH=python/src python3 examples/local_read.py
 
 Expect `PASS two reads, one source call`. The [example](examples/local_read.py) then invalidates the key and checks that the next read calls the source again. In your application, authorize each read and scope keys by tenant, subject, permissions and data version.
 
+### Connect the first account screen
+
+1. Start with a read-only screen. Separate accounts and tenants in storage keys.
+2. Show a saved snapshot with its verification time. Mark a prior invoice explicitly
+   while checking the current revision. If verification fails, keep that status visible.
+3. Require a confirmed read for payment decisions. Never authorize a payment from a display frame.
+4. Measure snapshot delivery and confirmed freshness separately. Compare each billing
+   source against its own capacity before enabling scheduled preparation.
+
+See the [paired scheduling experiments](study/invoice/README.md#shadow-experiments)
+and the [local deployment guide](deploy/README.md).
+
 ### Run a forecast
 
 With JDK 17 or 21 and Bash, run the [Kotlin example](examples/consumer/src/forecast/kotlin/Forecast.kt). Gradle downloads dependencies on first use. The first task writes artifacts to the local build directory.

@@ -70,3 +70,46 @@ Run `bash study/invoice/repeat.sh` from the checkout. Budget at least
 run `python3 study/invoice/report.py study/invoice/results/*.csv`.
 The [summary](summary.csv) uses ratios of summed counts. Each raw file
 contains all four policies, seven sources and three evaluation months.
+
+## Shadow experiments
+
+These are synthetic paired comparisons. Keep the deployed defaults and the
+90-day display limit unchanged. The calendar is illustrative. The stable
+case assumes completion on the first of each month.
+
+| Policy | Queue and storage changes relative to policy 3 |
+|---|---|
+| 3 | Original 20-day pace with 90-day snapshots |
+| 4 | Move due dates up to the last eligible day, respecting billing readiness. Add 0.30 at enqueue for copies aged at least 82 days. |
+| 5 | Explore 120 days after the first demand write or a gap over 40 days between the preceding saved copy and demand. Otherwise use 90. Preparations alone earn 90 days. |
+| 6 | Combine 4 and 5, with priority still based on the 90-day window |
+| 7 and 8 | Use 4 with a 23-day or 25-day pace |
+| 9 and 10 | Keep 90 days. Release over 22 days and delay the normal due date by one or two days, capped at month end. |
+
+The [paired results](shadow-summary.csv) report percentages of opens and
+absolute payload counts. `first_three` sums days 1–3 of all months and
+sources, even when completion is delayed. `peak_day` is the largest
+single source-day. `extra` counts hits aged 90 to under 120 days. Prior
+invoices can appear immediately but still need verification. A longer
+lifetime can slow confirmation by adding a lookup before a reload.
+Neither retention changes nor a schedule should be inferred from one
+account's future activity.
+
+For the same preparation counts, policy 9 is the freshness candidate
+for the stable cohort. Policy 10 further smooths early demand there but
+loses freshness in the missed-visit and shifted-calendar trials. In the
+mixed population, policy 7 improves both rates versus 3. None of these
+mixed trials reaches 98% snapshot coverage. Do not use retrospective
+scenario labels as a live routing signal.
+
+Reproduce from the repository root in the isolated environment above.
+
+```bash
+bash study/invoice/repeat-shadow.sh
+python3 study/invoice/shadow.py | diff - study/invoice/shadow-summary.csv
+```
+
+The second command only needs the Python standard library. It checks
+all archived control columns for policy 3, source-month pairing, slot
+limits and unchanged preparation counts. The second stable population
+uses a different seed with the same fitted model and generator.
