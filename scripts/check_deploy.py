@@ -17,6 +17,7 @@ for enabled in ("true", "false"):
     if (service["type"] != "ClusterIP" or service["selector"] != pod["metadata"]["labels"]
             or net["podSelector"]["matchLabels"] != service["selector"]
             or net["ingress"][0]["from"][0]["podSelector"]["matchLabels"] != {"cacheoncue-client":"pilot"}
+            or pod["spec"].get("enableServiceLinks") is not False
             or pod["spec"]["automountServiceAccountToken"]):
         raise ValueError("Unexpected exposure")
     container = pod["spec"]["containers"][0]
