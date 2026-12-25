@@ -24,6 +24,31 @@ object InvoicePostgres {
         check(runCatching{a.save("key",DisplayCopy(Revisioned("late",1),now))}.isFailure)
         check(a.purgeThrough(now.minusSeconds(1))==0)
         check(a.purgeThrough(now)==1 && store().find("key")==null)
+        // Two independent scopes may legitimately use the same opaque token.
+        val other = PostgresDisplay<String>(pool, name + "-other", { it.toByteArray() }, { String(it) })
+        val token = "shared-token"
+        val scopeKeys = listOf(token, "shared-token:2")
+        for (key in scopeKeys) {
+            a.save(key, DisplayCopy(Revisioned("A-$key", 1), now))
+            other.save(key, DisplayCopy(Revisioned("B-$key", 1), now))
+        }
+        coroutineScope {
+            List(64) { i ->
+                async(Dispatchers.IO) {
+                    val key = scopeKeys[i % 2]
+                    val firstScope = i % 4 < 2
+                    val repo = if (firstScope) a else other
+                    val prefix = if (firstScope) "A" else "B"
+                    check(repo.find(key)!!.item.value == "$prefix-$key")
+                }
+            }.awaitAll()
+        }
+        val denied = DisplayReads(a, { error("Unexpected origin access") }, { false }, clock = clock)
+        check(runCatching { denied.open(token).toList() }.exceptionOrNull() is SecurityException)
+        a.erase(token)
+        check(a.find(token) == null && other.find(token)!!.item.value == "B-$token")
+        check(a.purgeThrough(now) == 1 && other.purgeThrough(now) == 2)
+        println("PASS PostgreSQL scope isolation, denied display, erase and purge")
         val calendar=BillingCalendar("B",1,ZoneOffset.UTC)
         val event=calendar.completed(YearMonth.of(2026,8),now,now)
         fun worker(at:Instant,cap:Int=4)=InvoiceQueue(pool,name,event,5,cap,Clock.fixed(at,ZoneOffset.UTC))
