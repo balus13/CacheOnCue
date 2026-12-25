@@ -1,5 +1,4 @@
 import io.github.balus13.cacheoncue.prediction.PairedWindows;
-
 import java.lang.management.ManagementFactory;
 import java.time.YearMonth;
 import java.util.*;

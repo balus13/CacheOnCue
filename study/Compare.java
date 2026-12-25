@@ -1,8 +1,6 @@
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.google.common.cache.CacheBuilder;
-
 import io.github.balus13.cacheoncue.jdk.CacheOnCue;
-
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicInteger;

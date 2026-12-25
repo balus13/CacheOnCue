@@ -4,7 +4,6 @@ import io.github.balus13.cacheoncue.adaptive.DispatchBudget;
 import io.github.balus13.cacheoncue.adaptive.PrefetchProfile;
 import io.github.balus13.cacheoncue.cohorts.PreparationWindow;
 import io.github.balus13.cacheoncue.prediction.*;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;

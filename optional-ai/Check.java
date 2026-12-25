@@ -2,7 +2,6 @@ import static io.github.balus13.cacheoncue.ai.Forecast.*;
 import static io.github.balus13.cacheoncue.ai.ShadowGate.Metrics;
 
 import io.github.balus13.cacheoncue.ai.*;
-
 import java.nio.file.*;
 
 class Check {

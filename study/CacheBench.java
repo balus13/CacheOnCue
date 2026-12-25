@@ -2,11 +2,9 @@ package profile;
 
 import io.github.balus13.cacheoncue.jdk.CacheOnCue;
 import io.github.balus13.cacheoncue.jdk.JavaCache;
-
-import org.openjdk.jmh.annotations.*;
-
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
+import org.openjdk.jmh.annotations.*;
 
 @State(Scope.Thread)
 @BenchmarkMode(Mode.AverageTime)

@@ -1,5 +1,4 @@
 import io.github.balus13.cacheoncue.prediction.PairedWindows;
-
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.time.YearMonth;

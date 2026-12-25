@@ -3,13 +3,11 @@ package profile;
 import io.github.balus13.cacheoncue.jdk.CacheBuilder;
 import io.github.balus13.cacheoncue.jdk.CacheOnCue;
 import io.github.balus13.cacheoncue.jdk.JavaCache;
-
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.openjdk.jmh.annotations.*;
 import org.openjdk.jmh.infra.BenchmarkParams;
 import org.openjdk.jmh.infra.ThreadParams;
-
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @State(Scope.Benchmark)
 @BenchmarkMode(Mode.Throughput)

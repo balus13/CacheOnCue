@@ -1,5 +1,4 @@
 import io.github.balus13.cacheoncue.ai.*;
-
 import java.nio.file.*;
 
 class CalendarCheck {

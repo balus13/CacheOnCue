@@ -1,5 +1,4 @@
 import io.github.balus13.cacheoncue.prediction.*;
-
 import java.io.*;
 import java.time.*;
 import java.util.*;

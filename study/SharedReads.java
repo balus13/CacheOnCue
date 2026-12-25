@@ -2,16 +2,13 @@ package profile;
 
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.google.common.cache.CacheBuilder;
-
 import io.github.balus13.cacheoncue.jdk.CacheOnCue;
 import io.github.balus13.cacheoncue.jdk.JavaCache;
 import io.lettuce.core.RedisClient;
 import io.lettuce.core.api.StatefulRedisConnection;
-
-import org.openjdk.jmh.annotations.*;
-
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
+import org.openjdk.jmh.annotations.*;
 
 @State(Scope.Benchmark)
 @BenchmarkMode({Mode.Throughput, Mode.SampleTime})

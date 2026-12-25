@@ -1,7 +1,6 @@
 import io.github.balus13.cacheoncue.ai.AiStrategy;
 import io.github.balus13.cacheoncue.ai.Forecast;
 import io.github.balus13.cacheoncue.ai.ShadowGate;
-
 import java.time.Instant;
 import java.time.YearMonth;
 import java.time.ZoneOffset;

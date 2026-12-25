@@ -1,7 +1,6 @@
 package io.github.balus13.cacheoncue.ai;
 
 import io.github.balus13.cacheoncue.*;
-
 import java.time.*;
 import java.util.*;
 import java.util.function.Consumer;

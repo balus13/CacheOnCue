@@ -1,5 +1,4 @@
 import io.github.balus13.cacheoncue.jdk.CacheOnCue;
-
 import java.time.Duration;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;

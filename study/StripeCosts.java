@@ -3,11 +3,9 @@ package profile;
 import io.github.balus13.cacheoncue.Snapshot;
 import io.github.balus13.cacheoncue.StripedMemoryStorage;
 import io.github.balus13.cacheoncue.Tier;
-
-import org.openjdk.jmh.annotations.*;
-
 import java.time.Instant;
 import java.util.concurrent.TimeUnit;
+import org.openjdk.jmh.annotations.*;
 
 @State(Scope.Thread)
 @BenchmarkMode(Mode.AverageTime)

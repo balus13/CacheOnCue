@@ -2,10 +2,9 @@ package io.github.balus13.cacheoncue.prediction;
 
 import static org.junit.Assert.*;
 
-import org.junit.Test;
-
 import java.time.LocalDate;
 import java.util.List;
+import org.junit.Test;
 
 public class CadenceTest {
     @Test
