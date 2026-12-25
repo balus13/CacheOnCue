@@ -70,8 +70,8 @@ class ConfirmedReads<K : Any, V : Any>(
             }
             if (current == candidate.value.revision)
                 return Snapshot(candidate.value.value, candidate.verifiedAt)
-            cache.invalidate(key)
-            if (attempt == 0) candidate = cache.refresh(key)
+            // Join any in-flight repair. Invalidating here cancels another reader's refresh.
+            if (attempt == 0) candidate = cache.refresh(key) else cache.invalidate(key)
         }
         error("Revision changed during confirmation")
     }
