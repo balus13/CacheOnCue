@@ -5,9 +5,9 @@
 
 [![3.0.0 prerelease](docs/brand/version.svg)](RELEASE.md) [![Six SDKs](docs/brand/sdks.svg)](#sdks) [![Apache 2.0](docs/brand/license.svg)](LICENSE)
 
-CacheOnCue prepares snapshots before likely visits and limits refreshes for each upstream service. An authorized screen can show a saved copy while the application checks for updates.
+**98.32% of first monthly opens had a saved snapshot available in under one second** in a [simulation of 12 million accounts](docs/snapshot-study.md) with stable monthly visits and one billing source per account.
 
-**98.32% of first monthly opens had a saved snapshot available in under one second** in a [simulation of 12 million accounts](docs/snapshot-study.md) with stable visits and one billing source per account. **29.62%** had current data confirmed in that time. These figures measure simulated data availability before rendering.
+CacheOnCue prepares snapshots ahead of likely visits and limits refreshes per source. An authorized user can see the last saved snapshot while the application checks for updates in the background.
 
 > **Evaluation build.** Use synthetic data. A saved balance may be from a previous bill. Always confirm the current amount before accepting a payment. [Release status](RELEASE.md)
 
@@ -62,9 +62,9 @@ Start with ordinary reads. Enable preparation only after comparing source cost a
 
 ## Performance highlights
 
-![Synthetic first monthly opens. Saved snapshot 98.32%, any first response 98.88%, confirmed current 29.62%.](docs/brand/results.svg)
+In the simulation, **31,068,717 of 31,599,933** first monthly opens had a saved snapshot less than 90 days old. The model assumed those snapshots were available in under a second. [See how we measured availability and freshness](docs/snapshot-study.md#how-to-read-the-results).
 
-The experimental display policy allowed an older copy while checking for updates. **67.30% of opens initially showed a previous bill.** Label historical values with their verification time and require a current source check before payment.
+A saved snapshot can contain an earlier bill. In this simulation, 67.30% of opens initially showed a previous bill. Label historical values with their verification time and require a current source check before payment.
 
 A [separate seven-source simulation](study/invoice/screens.md) required every source on the screen to have a saved copy. Coverage was **98.02%** for stable visits, **95.25%** for mixed visits and **97.10%** under seasonal stress. In the stable calendar run, no open confirmed all seven sources in under one second.
 
