@@ -495,12 +495,12 @@ current profile. Results are scoped to the revision that produced them.
 | Check | Latest evidence | Remaining work |
 |---|---|---|
 | Local JVM and SDK checks | At e7aa41e, 288 tests passed on each of JDK 17 and 21. The private rebuild reproduced 57 files. | Recheck any changed paths. |
-| Hosted Verify | [Run 51668709428](https://github.com/balus13/CacheOnCue/actions/runs/51668709428) stopped before either job started. | Resolve the account billing restriction and run both jobs. |
+| Hosted Verify | [Run 51726884159](https://github.com/balus13/CacheOnCue/actions/runs/51726884159) stopped before either job started. | Resolve the account billing restriction and run both jobs. |
 | Apple Silicon | RC22 passed 720 cycles, 8,640 intervals and 6,480,000 reads with no errors or timeouts. | Run smoke and day trials on the selected RC92 commit. |
-| Docker Compose | At fd56d6f the host HTTP connection was refused after the Boot 4 build passed. | Capture container state and logs, then verify live reads, both outages and recovery. |
-| Kubernetes | The failed Compose step prevented startup. | Run the Helm, isolation, recovery and rollback checks on a live cluster. |
+| Docker Compose | At 87a6741 the live read, Redis degradation, PostgreSQL outage and recovery passed on Apple Silicon. | Keep the result scoped to this fixture. |
+| Kubernetes | At 87a6741 Minikube, Calico and backends started. Helm timed out after 300 s. A service-link port collision reproduces a Boot startup failure locally. | Validate the corrected chart on a live cluster, including isolation, recovery and rollback. The original pod logs were unavailable. |
 | Notebook | All five wheel-backed cells passed in a dedicated Python child process using ipykernel 6.30.1 and its in-process client. | Standard Jupyter TCP transport still requires a host check. The sandbox refused networking. |
-| Optional training | [LightGBM advisory](../SECURITY.md#optional-training-review) matches a pinned training dependency. | Review a fixed version before using that trainer for distribution. |
+| Optional training | LightGBM removed from new training. [Pillow advisory](../SECURITY.md#optional-training-review) matches a transitive dependency. | Recheck a patched trainer environment before distribution. |
 | Git privacy | At e7aa41e all 432 identity fields reachable through 58 branches used GitHub noreply addresses. | Resolve historical pull request references and cached commits before changing visibility. |
 
 The current matrix covers Spring Boot 4 only. Baseline scheduling remains

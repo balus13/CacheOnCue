@@ -5,6 +5,11 @@ a schema and uses the inventory demo namespace. Use disposable PostgreSQL and
 Redis instances on a trusted network only. No real account data, public ingress
 or production credentials. Require a network policy enforcing CNI.
 
+Keep service links disabled on the application Pod. Otherwise a Service named
+redis can inject a TCP URL as REDIS_PORT while the demo expects an integer.
+The host names in values.yaml use cluster DNS. Collect Pod events and
+redacted startup logs before removing a failed test cluster.
+
 1. Build the local Maven repository and Spring installDist as in Verify. Build the
    example Dockerfile with context examples/spring and load cacheoncue-demo:local
    into the test cluster. Use immutable references for controlled environments.

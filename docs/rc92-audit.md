@@ -44,8 +44,8 @@ PyPI ecosystem version intervals. Withdrawn records were ignored.
 | Isolated notebook environment | 56 | 0 |
 | Direct optional training pins | 8 | 1 |
 
-[LightGBM 4.7.0](../SECURITY.md#optional-training-review) needs separate
-review. The ordinary JVM build does not install the Python training stack.
+[LightGBM 4.7.0](../SECURITY.md#optional-training-review) was removed from the trainer after this review.
+See the updated training inventory in SECURITY.md. The ordinary JVM build does not install the Python training stack.
 The scan does not cover all transitive training packages, version ranges
 missing from the explicit JVM or npm lists, container images, operating
 systems or runtimes. Go and the C# library declare no external runtime

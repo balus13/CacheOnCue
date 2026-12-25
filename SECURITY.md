@@ -239,7 +239,7 @@ in compiled classes. It cannot rule out reflective calls, framework defaults,
 external configuration or other host code. Keep the Boot 3 findings open
 even when the marker check passes. Review the host's resolved graph separately.
 
-The Linux CPython 3.12 training inventory (linux-py312.lock) includes
+The Linux CPython 3.12 training inventory (linux-py312-lock.txt) includes
 Pillow 13.0.0 via CatBoost and matplotlib. [GHSA-rr9w-vmjp-9cg9](https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9)
 concerns ImageMath. These numeric training scripts do not process images.
 Keep this environment separate and private pending a reviewed fix. Recheck
