@@ -6,10 +6,18 @@ import sys
 import zipfile
 
 
-def members(root):
+COMMON = {"api", "core", "prediction", "cohorts", "adaptive", "scheduler", "storage",
+          "cluster", "observability", "billing", "redis-lettuce", "java", "engine"}
+
+
+def members(root, common=False):
     version = (root / "VERSION").read_text().strip()
     jars = sorted(root.glob(f"framework/*/build/libs/*-{version}.jar"))
-    if len(jars) != 15:
+    if common:
+        jars = [jar for jar in jars if jar.parents[2].name in COMMON]
+        if {jar.parents[2].name for jar in jars} != COMMON:
+            raise ValueError("Missing a shared 2.20.0 module")
+    elif len(jars) != 15:
         raise ValueError("Build all fifteen module JARs in both checkouts")
     result = set()
     for jar in jars:
@@ -34,8 +42,9 @@ def members(root):
 
 
 if __name__ == "__main__":
-    before = members(Path(sys.argv[1]).resolve())
-    after = members(Path(__file__).resolve().parents[1])
+    common = sys.argv[2:] == ["--common"]
+    before = members(Path(sys.argv[1]).resolve(), common)
+    after = members(Path(__file__).resolve().parents[1], common)
     for item in sorted(after - before):
         print("ADDED", *item)
     for item in sorted(before - after):

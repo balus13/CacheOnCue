@@ -62,3 +62,31 @@ pending claims and restore the previous planner. For an SDK rollback,
 restore the saved artifacts, configuration and namespace, then rerun the
 same read and invalidation checks. Keep [Mac evidence](macos.md) pinned to
 its tested commit. Do not combine runs across revisions.
+
+## Binary migration trial, December 25
+
+The baseline was feature/v2.20.0 at 05a97d22fd24b7a3f4ed90aff11219460c078ac5.
+Build the thirteen shared modules in each checkout. Neither Spring starter
+is part of this comparison. For the RC92 checkout keep Boot 4 only.
+With a JDK on PATH and JAVA_HOME set, run both checks independently.
+
+```bash
+bash scripts/upgrade_consumers.sh /path/to/2.20.0 /path/to/kotlin-tools
+python3 scripts/compare_jvm.py /path/to/2.20.0 --common
+```
+
+Use the project's pinned Kotlin 2.1.21 compiler tools and coroutines 1.8.0.
+The first check compiles against 2.20.0 once. The original Java and Kotlin
+inventory consumers, the billing forecast and the additional ranking probe
+all passed against both sets of JARs without recompilation. The ranking
+probe calls ProbabilityPrefetch.fit and plan with default arguments.
+
+The second check deliberately exits nonzero. It found 322 additions and
+seven removed bytecode entries in prediction. Six entries belong to the
+two compiler-generated inline comparators in ProbabilityPrefetch.plan
+(class, constructor and compare for each). The other is the synthetic
+bridge to the private constructor, whose descriptor gained a day-weight
+array. No other removed entries were reported. Do not link to generated
+implementation classes or infer universal binary compatibility from these
+four examples. Test existing host binaries before rollout. The reviewed
+RC92 declaration baseline is a separate check.
