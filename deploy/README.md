@@ -65,3 +65,27 @@ The data source interval must match the scrape interval. The local test
 uses one second. Use the actual scrape interval on a pilot deployment.
 All test servers listen on loopback and use temporary data directories.
 Do not point the fixture at shared infrastructure.
+
+### Local image on Minikube
+
+The default pull policy remains `IfNotPresent`. For an isolated single-node
+trial with a preloaded image, use the same reference in Docker, Minikube
+and Helm. Replace the profile and tag with those from your test. Run this
+only against a disposable local profile. These commands load and inspect
+an image and render a manifest without installing the chart.
+
+```bash
+profile=coc-test
+image=localhost/cacheoncue-demo:local
+docker tag cacheoncue-demo:local "$image"
+docker save -o demo.tar "$image"
+minikube -p "$profile" image load demo.tar
+minikube -p "$profile" image ls | grep -F "$image"
+helm template pilot deploy/cacheoncue --set-string image="$image" --set imagePullPolicy=Never
+```
+
+Check Java in a temporary Pod on the target node before installation.
+If the image is missing, inspect Pod events and the node image inventory.
+Increasing the Helm timeout cannot supply an absent image. The December 25
+trial used a temporary chart patch. This chart exposes the same selection
+through values. See [verification](../docs/verification.md).

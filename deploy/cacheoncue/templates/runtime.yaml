@@ -1,3 +1,6 @@
+{{- if not (has .Values.imagePullPolicy (list "IfNotPresent" "Never")) }}
+{{- fail "Use IfNotPresent or Never for imagePullPolicy" }}
+{{- end }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -22,7 +25,7 @@ spec:
       containers:
         - name: inventory
           image: {{ required "Set image" .Values.image | quote }}
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: {{ .Values.imagePullPolicy | quote }}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

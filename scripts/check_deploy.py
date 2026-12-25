@@ -9,8 +9,13 @@ version = Path("VERSION").read_text().strip()
 if yaml.safe_load(Path(chart,"Chart.yaml").read_text())["appVersion"] != version:
     raise ValueError("Chart release mismatch")
 subprocess.run(["helm", "lint", "--strict", chart], check=True)
-for enabled in ("true", "false"):
-    raw = subprocess.check_output(["helm","template","pilot",chart,"--set","metrics="+enabled])
+command = ["helm", "template", "pilot", chart]
+bad = subprocess.run(command + ["--set", "imagePullPolicy=invalid"], capture_output=True)
+if not bad.returncode or b"Use IfNotPresent or Never" not in bad.stderr:
+    raise ValueError("Missing image policy guard")
+for enabled, local in (("true", False), ("false", False), ("true", True), ("false", True)):
+    flags = ["--set", "imagePullPolicy=Never"] if local else []
+    raw = subprocess.check_output(command + ["--set", "metrics="+enabled] + flags)
     resources = {r["kind"]:r["spec"] for r in yaml.safe_load_all(raw)}
     service, net = resources["Service"], resources["NetworkPolicy"]
     pod = resources["Deployment"]["template"]
@@ -21,6 +26,13 @@ for enabled in ("true", "false"):
             or pod["spec"]["automountServiceAccountToken"]):
         raise ValueError("Unexpected exposure")
     container = pod["spec"]["containers"][0]
+    if container["imagePullPolicy"] != ("Never" if local else "IfNotPresent"):
+        raise ValueError("Image pull policy")
+    security = container["securityContext"]
+    if (security["allowPrivilegeEscalation"] or not security["readOnlyRootFilesystem"]
+            or security["capabilities"]["drop"] != ["ALL"]
+            or not pod["spec"]["securityContext"]["runAsNonRoot"]):
+        raise ValueError("Container permissions")
     env = {v["name"]:v for v in container["env"]}
     if env["ADMIN_ENABLED"]["value"] != "false" or env["DEMO_METRICS"]["value"] != enabled:
         raise ValueError("Incorrect flags")

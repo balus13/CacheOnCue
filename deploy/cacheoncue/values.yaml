@@ -1,4 +1,5 @@
 image: cacheoncue-demo:local
+imagePullPolicy: IfNotPresent
 secretName: cacheoncue-backends
 postgresHost: postgres
 redisHost: redis
