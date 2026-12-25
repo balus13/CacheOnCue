@@ -2,10 +2,24 @@
 
 CacheOnCue v3.0.0-RC92 is an evaluation build for synthetic and offline evaluation workloads. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
 
-Spring Boot 4 is the default for new integrations. The separate Boot 3 starter
-remains available for experimental compatibility testing on existing hosts.
-This designation does not resolve the seven open advisories or waive review
-before distribution.
+## RC92 verification scope
+
+The automated matrix and private binary kit target Spring Boot 4 only.
+Set `CACHEONCUE_BOOT4_ONLY=1` for equivalent local Gradle checks.
+Boot 3 compatibility sources remain in the source archive. They are outside
+this matrix. Do not distribute or recommend the experimental starter without
+separate remediation and review. Review the contents of any source release
+independently. The historical findings below still apply to the affected versions.
+
+## Optional training review
+
+[GHSA-fhjh-xqqj-cjf5](https://osv.dev/vulnerability/GHSA-fhjh-xqqj-cjf5)
+covers LightGBM 4.7.0 pinned by the optional Python trainer. It concerns
+untrusted text models used for SHAP prediction. The bundled trainer fits
+models locally and the Java runtime uses a separate scoring implementation.
+Keep untrusted models out of training and defer distribution of the affected
+training environment until a reviewed fix is available. See the
+[dependency review](docs/rc92-audit.md) for scope and limitations.
 
 ## RC37 Spring review
 
@@ -33,7 +47,7 @@ from the dependency graph.
 
 For these findings Spring lists Boot 3.5.18 and Framework 6.2.20 under
 enterprise support. See the [patched host procedure](docs/spring.md#patched-boot-3-check).
-The ordinary Boot 3 starter still declares 3.5.16. Distribution remains on hold.
+The ordinary Boot 3 starter still declares 3.5.16. Distribution of that starter remains on hold.
 Before running private_audit.py --public-check, regenerate build/resolved.json
 with inventoryResolved from the current checkout. The check compares Boot 3
 declarations to the resolved graph and checks both Spring lines. It also

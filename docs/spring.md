@@ -1,6 +1,6 @@
 # Spring Boot integration
 
-Use Spring Boot 4 for new integrations. The Boot 3 starter provides experimental compatibility for existing Boot 3 hosts. Choose one starter per application. Both use the same package, properties, loader
+RC92 verifies Spring Boot 4 only. Use `CACHEONCUE_BOOT4_ONLY=1` for the local verification matrix. See [scope and exclusions](../SECURITY.md#rc92-verification-scope). The Boot 3 starter provides experimental compatibility for existing Boot 3 hosts. Choose one starter per application. Both use the same package, properties, loader
 and HTTP contract. Installing both places duplicate classes on the classpath.
 The demo defaults to Boot 4. Existing Boot 3 hosts can explicitly select the older demo with `-PbootLine=3`. Review the [open findings](../SECURITY.md) before using it.
 

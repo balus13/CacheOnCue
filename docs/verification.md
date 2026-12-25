@@ -1,5 +1,7 @@
 # Private verification record
 
+See [current RC92 checks](#rc92-readiness) before consulting this historical log.
+
 These results describe individual development snapshots. No hosted run or production
 readiness is claimed. Use clean clones for each verification step.
 
@@ -487,7 +489,19 @@ The [prior readiness checks](#rc80-readiness) remain in force.
 
 Keep baseline scheduling and Go /v2. [Incremental evaluation and loss
 limits](incremental-strategy.md) preserve the [RC86 decision](#rc86-readiness).
-Hold distribution pending the matching Apple Silicon trial, hosted CI,
-live Compose, live Kubernetes, a separate notebook kernel, disposition of
-Boot 3 advisories and review of historical author metadata. See the
-[verification procedures](#rc56-readiness).
+Keep distribution on hold. This table supersedes earlier checklists for the
+current profile. Results are scoped to the revision that produced them.
+
+| Check | Latest evidence | Remaining work |
+|---|---|---|
+| Local JVM and SDK checks | At e7aa41e, 288 tests passed on each of JDK 17 and 21. The private rebuild reproduced 57 files. | Recheck any changed paths. |
+| Hosted Verify | [Run 51668709428](https://github.com/balus13/CacheOnCue/actions/runs/51668709428) stopped before either job started. | Resolve the account billing restriction and run both jobs. |
+| Apple Silicon | RC22 passed 720 cycles, 8,640 intervals and 6,480,000 reads with no errors or timeouts. | Run smoke and day trials on the selected RC92 commit. |
+| Docker Compose | At fd56d6f the host HTTP connection was refused after the Boot 4 build passed. | Capture container state and logs, then verify live reads, both outages and recovery. |
+| Kubernetes | The failed Compose step prevented startup. | Run the Helm, isolation, recovery and rollback checks on a live cluster. |
+| Notebook | All five wheel-backed cells passed in a dedicated Python child process using ipykernel 6.30.1 and its in-process client. | Standard Jupyter TCP transport still requires a host check. The sandbox refused networking. |
+| Optional training | [LightGBM advisory](../SECURITY.md#optional-training-review) matches a pinned training dependency. | Review a fixed version before using that trainer for distribution. |
+| Git privacy | At e7aa41e all 432 identity fields reachable through 58 branches used GitHub noreply addresses. | Resolve historical pull request references and cached commits before changing visibility. |
+
+The current matrix covers Spring Boot 4 only. Baseline scheduling remains
+enabled. See [verification procedures](#rc56-readiness) and [Spring scope](../SECURITY.md).

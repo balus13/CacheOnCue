@@ -2,15 +2,27 @@
 
 This is a separate Gradle build. No default core dependency, training, external prediction service or automatic promotion. Run bash gradlew --offline -p optional-ai build from the repository root. The Java 17 classifier runs locally with no ML runtime. The separately gated cacheoncue-ai-onnx adapter is excluded by default. Do not enable it without a network/privacy review. Automatic review detected an attempted telemetry connection from ONNX Runtime in this study. No ONNX engine is required to train, export, validate or run the bundled native Java checks.
 
+## Scoring contracts
+
+| Entry point | Features | Purpose |
+|---|---:|---|
+| `Forecast.decide` | 10 | Estimate the chance of a first visit in the selected window |
+| `CalendarScore.rank` | 15 | Rank invoice-aware jobs using the issue date, readiness and month length |
+
+Only supply a model trained for the matching feature order. The calendar
+path uses `training/invoice.py` and a CUE15 export. The ordinary retraining
+script produces the ten-feature models. It does not retrain CUE15. LocalModel rejects incompatible feature counts and non-finite inputs.
+See [billing readiness and display](../docs/invoice-display.md).
+
 ## Integration
 
 Use LocalModel.load with lr.txt, boost.txt or trees.txt from a trusted training directory. Forecast.window takes three prior first-opening days (0 for absent), target month length, estimated latency in milliseconds and automatic-payment flag. The numeric feature order is pinned in training/history.py. A forecast is the probability that a first visit falls in the four-day interval starting one day before the rounded mean of nonzero prior opening days, bounded by the month. It cannot prove freshness or authorize a read.
 
-The optional bridge is a separate Java source adapter to PredictionStrategy. Include bridge/AiStrategy.java in the host with the RC92 API and cacheoncue-ai JARs. Run bash test-bridge.sh with an absolute classpath containing the API and Kotlin standard library. Bind one gate per source and model version. Feed only closed historical dates, a scoped key and trusted zone. Pass the existing strategy adapted to History, and a nonblocking aggregate metrics consumer. CLASSIC leaves the existing plan untouched. SHADOW emits scores and preserves the classic plan. Record matched classic and hypothetical outcomes independently. HYBRID switches after two consecutive improving ShadowGate windows without load or peak regression. Continue feeding matched closed outcomes, including traffic in both arms. Any failed window removes approval. AI explicitly bypasses the gate. Invalid model results fall back to classic. Keep demand validation separate and apply DispatchBudget before scheduling. The example bridge uses a 15% floor and abstains for empty histories. Cohort.bestWindow can assess an aggregate cold-start window separately.
+The optional bridge is a separate Java source adapter to PredictionStrategy. Include bridge/AiStrategy.java in the host with the RC92 API and cacheoncue-ai JARs. Run bash test-bridge.sh with an absolute classpath containing the API and Kotlin standard library. Bind one gate per source and model version. Feed only closed historical dates, a scoped key and trusted zone. Pass the existing strategy adapted to History, and a nonblocking aggregate metrics consumer. CLASSIC leaves the existing plan untouched. SHADOW emits scores and preserves the classic plan. Record matched classic and hypothetical outcomes independently. HYBRID switches after two consecutive improving ShadowGate windows without load or peak regression. Continue feeding matched closed outcomes, including traffic in both arms. Each qualifying window requires the minimum visit count, zero stale candidate results, more fast responses, lower Brier loss and no increase in total or peak loads. A valid losing window resets approval. Invalid or out-of-order windows raise an exception before changing state. Call `disable()` if evidence becomes unreliable. AI explicitly bypasses the gate. Invalid model results fall back to classic. Keep demand validation separate and apply DispatchBudget before scheduling. The example bridge uses a 15% floor and abstains for empty histories. Cohort.bestWindow can assess an aggregate cold-start window separately.
 
 ## Training and retraining
 
-Use Python 3.12 and an isolated environment with training/requirements.txt. The Python packages are optional. Some LightGBM platforms require an OpenMP runtime. No Python package is installed by the Mac check. From a new working directory with T set to the absolute training directory, run
+Review the [LightGBM hold](../SECURITY.md#optional-training-review) first. Use only synthetic data and locally fitted models. The optional training environment uses Python 3.12 and training/requirements.txt. The Python packages are optional. Some LightGBM platforms require an OpenMP runtime. No Python package is installed by the Mac check. From a new working directory with T set to the absolute training directory, run
 
 ~~~bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2

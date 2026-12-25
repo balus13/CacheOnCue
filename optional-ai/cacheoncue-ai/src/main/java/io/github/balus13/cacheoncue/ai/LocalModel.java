@@ -39,6 +39,7 @@ public final class LocalModel {
         if(Files.size(path)>4194304) throw new IOException("Model size limit");
         try(var in=new Scanner(path).useLocale(Locale.ROOT)){
             Forecast.Model model;
+            int expected = 10;
             if(in.hasNext("CUE2")){
                 in.next();
                 int count=in.nextInt();
@@ -48,6 +49,7 @@ public final class LocalModel {
                 model=row->{double sum=0;for(var tree:trees)sum+=tree.predict(row);return sigmoid(sum);};
             } else if(in.hasNext("CUE1|CUE15")){
                 int width=in.next().equals("CUE15")?15:10;
+                expected = width;
                 double scale=number(in),bias=number(in);
                 int count=in.nextInt();
                 if(count<1||count>1024) throw new IllegalArgumentException();
@@ -64,7 +66,7 @@ public final class LocalModel {
                     for(int j=0;j<t.leaves.length;j++) t.leaves[j]=number(in);
                     trees[i]=t;
                 }
-                model=row->{if(row.length!=width) throw new IllegalArgumentException("Feature schema");double sum=0;for(var tree:trees)sum+=tree.predict(row);return sigmoid(scale*sum+bias);};
+                model=row->{double sum=0;for(var tree:trees)sum+=tree.predict(row);return sigmoid(scale*sum+bias);};
             } else {
                 double bias=number(in);
                 double[] weights=new double[10];
@@ -72,7 +74,14 @@ public final class LocalModel {
                 model=row->{double sum=bias;for(int j=0;j<10;j++)sum+=weights[j]*row[j];return sigmoid(sum);};
             }
             if(in.hasNext()) throw new IllegalArgumentException("Unexpected model data");
-            return model;
+            final int features = expected;
+            return row -> {
+                if (row == null || row.length != features)
+                    throw new IllegalArgumentException("Feature schema");
+                for (float value : row)
+                    if (!Float.isFinite(value)) throw new IllegalArgumentException("Non-finite feature");
+                return model.score(row);
+            };
         }
     }
 }

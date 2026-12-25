@@ -23,6 +23,13 @@ class Check {
     assert !gate.approved();
     for(String name:new String[]{"lr","lgb","cat"}){
       { var m=LocalModel.load(Path.of(args[0],name.equals("lr")?"lr.txt":name.equals("lgb")?"boost.txt":"trees.txt"));
+        for (float[] invalid : new float[][]{new float[9], new float[15], new float[10]}) {
+            if (invalid.length == 10) invalid[0] = Float.NaN;
+            try { m.score(invalid); throw new AssertionError("Invalid row accepted"); }
+            catch (IllegalArgumentException expected) { }
+        }
+        var wrong = CalendarScore.rank(Mode.AI, m, window(5,6,7,31,1620,false), 1,1,31,.4,gate);
+        assert wrong.fallback() && wrong.score()==.4 && wrong.candidate()==null;
         var lines=Files.readAllLines(Path.of(args[0],name+".check"));
         float[][] rows=new float[lines.size()][];
         double[] expected=new double[rows.length];

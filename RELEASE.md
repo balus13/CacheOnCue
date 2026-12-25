@@ -6,9 +6,10 @@ RC92 remains private and on hold. See the [Apple Silicon trial](docs/macos.md)
 and [remaining checks](docs/verification.md#rc92-readiness).
 See the [strategy comparison](docs/strategy-shadow.md). Scheduling defaults are unchanged. Leave optional historical diagnostics off outside private evaluations.
 
-Use [Spring Boot 4](docs/spring.md) for new applications. It is the demo default. The separate
-Boot 3 starter remains experimental for existing applications only. Review the [open Spring
-findings](SECURITY.md) before selecting a host. Never install both starters.
+Verify only [Spring Boot 4](docs/spring.md) for RC92. Set
+`CACHEONCUE_BOOT4_ONLY=1` before running manual builds. The private JVM
+kit excludes Boot 3 binaries. The [compatibility sources](SECURITY.md#rc92-verification-scope)
+remain experimental and are outside the supported matrix.
 
 See the [RC36 paired evaluation](validation/README.md#rc36-history-selection)
 for the experimental JVM policies. Existing scheduling defaults remain in force.

@@ -68,7 +68,7 @@ The Go module tracks [its own version](go/VERSION). The JVM forecast runs locall
 
 ## Optional AI
 
-The standard forecast works without a trained model. A separate experimental CatBoost module ranks preparation jobs using historical activity and billing dates. The [optional AI module](optional-ai/README.md) builds separately and runs locally. See the [invoice-aware display policy](docs/invoice-display.md) for the experimental read path. Compare it in shadow mode against the same source budget before enabling any extra loads. Measure forecast accuracy separately from snapshot availability.
+The standard forecast works without a trained model. A separate experimental CatBoost module ranks preparation jobs using historical activity and billing dates. The [optional AI module](optional-ai/README.md) builds separately and runs locally. Review [training restrictions](SECURITY.md#optional-training-review) before installing Python dependencies. See the [invoice-aware display policy](docs/invoice-display.md) for the experimental read path. Compare it in shadow mode against the same source budget before enabling any extra loads. Measure forecast accuracy separately from snapshot availability.
 
 ## Project resources
 

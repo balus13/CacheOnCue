@@ -84,6 +84,8 @@
 
 ## Studies and operations
 
+- [RC92 architecture and dependency review](docs/rc92-audit.md)
+
 - [Hybrid contract and conformance examples](conformance/README.md)
 - [Go module version](go/VERSION)
 - [Two-process storage test](integration/README.md)
