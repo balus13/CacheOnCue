@@ -489,6 +489,9 @@ The [prior readiness checks](#rc80-readiness) remain in force.
 
 Keep baseline scheduling and Go /v2. [Incremental evaluation and loss
 limits](incremental-strategy.md) preserve the [RC86 decision](#rc86-readiness).
+See the [RC92 review of steps 116–130](rc92-116-130.md) for SDK parity,
+whole-screen availability and upgrade results.
+
 Keep distribution on hold. This table supersedes earlier checklists for the
 current profile. Results are scoped to the revision that produced them.
 
@@ -499,8 +502,8 @@ current profile. Results are scoped to the revision that produced them.
 | Apple Silicon | RC22 passed 720 cycles, 8,640 intervals and 6,480,000 reads with no errors or timeouts. | RC92 smoke passed on 87a6741. Day trial pending at 34/8,640 intervals in the December 25 10:46 EST report. |
 | Docker Compose | At 87a6741 the live read, Redis degradation, PostgreSQL outage and recovery passed on Apple Silicon. | Keep the result scoped to this fixture. |
 | Kubernetes | December 25, Apple Silicon, single-node Minikube 1.39 with Kubernetes 1.37, Calico and containerd 2.3.4. At 87a6741 with temporary service links disabled and image pull policy Never, the preloaded arm64 image passed Java startup, Helm, isolation, Pod replacement, Redis fallback, PostgreSQL recovery, four dashboard queries, three rules and rollback. | The earlier Pod hit ImagePullBackOff. Repeat on the selected branch before claiming branch coverage. |
-| Notebook | All five wheel-backed cells passed in a dedicated Python child process using ipykernel 6.30.1 and its in-process client. | Standard Jupyter TCP transport still requires a host check. The sandbox refused networking. |
-| Optional training | LightGBM removed from new training. [Pillow advisory](../SECURITY.md#optional-training-review) matches a transitive dependency. | Recheck a patched trainer environment before distribution. |
+| Notebook | All five wheel-backed cells passed in a dedicated Python child process using ipykernel 6.30.1 and its in-process client. | Separate kernel startup failed on TCP and IPC in the sandbox. Run the default notebook check on a supported host. |
+| Optional training | LightGBM removed from new training. [Pillow advisory](../SECURITY.md#optional-training-review) matches a transitive dependency. | The December 25 PyPI OSV recheck still matched one advisory. Review a fixed trainer before distribution. |
 | Git privacy | At e7aa41e all 432 identity fields reachable through 58 branches used GitHub noreply addresses. | Resolve historical pull request references and cached commits before changing visibility. |
 
 The current matrix covers Spring Boot 4 only. Baseline scheduling remains

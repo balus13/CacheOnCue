@@ -113,3 +113,5 @@ The second command only needs the Python standard library. It checks
 all archived control columns for policy 3, source-month pairing, slot
 limits and unchanged preparation counts. The second stable population
 uses a different seed with the same fitted model and generator.
+
+See the [whole-screen comparison](screens.md) for nested views of one, three and seven billing sources.
