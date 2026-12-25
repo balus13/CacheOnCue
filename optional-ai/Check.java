@@ -22,6 +22,7 @@ class Check {
     assert !gate.closeWindow(3,a,new Metrics(100,90,0,81,9,.15));
     assert !gate.approved();
     for(String name:new String[]{"lr","lgb","cat"}){
+      if (name.equals("lgb") && !Files.exists(Path.of(args[0],"boost.txt")) && !Files.exists(Path.of(args[0],"lgb.check"))) continue;
       { var m=LocalModel.load(Path.of(args[0],name.equals("lr")?"lr.txt":name.equals("lgb")?"boost.txt":"trees.txt"));
         for (float[] invalid : new float[][]{new float[9], new float[15], new float[10]}) {
             if (invalid.length == 10) invalid[0] = Float.NaN;

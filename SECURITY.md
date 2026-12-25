@@ -14,8 +14,8 @@ independently. The historical findings below still apply to the affected version
 ## Optional training review
 
 [GHSA-fhjh-xqqj-cjf5](https://osv.dev/vulnerability/GHSA-fhjh-xqqj-cjf5)
-covers LightGBM 4.7.0 pinned by the optional Python trainer. It concerns
-untrusted text models used for SHAP prediction. The bundled trainer fits
+covers LightGBM 4.7.0 previously pinned by the optional Python trainer. It concerns
+untrusted text models used for SHAP prediction. The trainer now excludes LightGBM and its converter. It fits
 models locally and the Java runtime uses a separate scoring implementation.
 Keep untrusted models out of training and defer distribution of the affected
 training environment until a reviewed fix is available. See the
@@ -238,3 +238,9 @@ storage, for the original six sets of review markers. This detects direct refere
 in compiled classes. It cannot rule out reflective calls, framework defaults,
 external configuration or other host code. Keep the Boot 3 findings open
 even when the marker check passes. Review the host's resolved graph separately.
+
+The Linux CPython 3.12 training inventory (linux-py312.lock) includes
+Pillow 13.0.0 via CatBoost and matplotlib. [GHSA-rr9w-vmjp-9cg9](https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9)
+concerns ImageMath. These numeric training scripts do not process images.
+Keep this environment separate and private pending a reviewed fix. Recheck
+the full lock on each target platform. It is a snapshot, not a signed lock.

@@ -22,7 +22,7 @@ The optional bridge is a separate Java source adapter to PredictionStrategy. Inc
 
 ## Training and retraining
 
-Review the [LightGBM hold](../SECURITY.md#optional-training-review) first. Use only synthetic data and locally fitted models. The optional training environment uses Python 3.12 and training/requirements.txt. The Python packages are optional. Some LightGBM platforms require an OpenMP runtime. No Python package is installed by the Mac check. From a new working directory with T set to the absolute training directory, run
+Review the [LightGBM hold](../SECURITY.md#optional-training-review) first. Use only synthetic data and locally fitted models. The optional training environment uses Python 3.12 and training/requirements.txt. The Python packages are optional. New runs fit logistic regression and CatBoost only. Historical CUE2 fixtures remain readable. No Python package is installed by the Mac check. From a new working directory with T set to the absolute training directory, run
 
 ~~~bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2
