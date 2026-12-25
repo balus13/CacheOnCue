@@ -2,9 +2,9 @@
 import numpy as np
 import calendar
 FEATURES="coverage spread since_last trend latest_day source_latency automatic active_last cold offset".split()
-def history(seed,n):
+def history(seed,n,*,stable=False):
     rng=np.random.default_rng(seed)
-    group=rng.choice(6,n,p=[.50,.15,.10,.10,.10,.05])
+    group=rng.choice(6,n,p=[.70,.15,.05,.05,.03,.02] if stable else [.50,.15,.10,.10,.10,.05])
     origin=rng.integers(0,7,n)
     anchor=rng.integers(1,29,n)
     drift=rng.choice([-1,1],n)

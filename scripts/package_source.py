@@ -46,6 +46,7 @@ def main(output=None):
                 "docs/brand/banner.svg", "docs/brand/flow.svg", "docs/brand/license.svg",
                 "docs/brand/logo.svg", "docs/brand/results.svg", "docs/brand/sdks.svg",
                 "docs/brand/version.svg",
+                "study/invoice/replay.cpp",
                 ".gitignore", ".gitattributes", "LICENSE", "NOTICE", "VERSION", "checksums",
                 "deps", "integration/pins", "gradlew", "gradlew.bat", "gradle.properties",
                 "python/pyproject.toml", "go/go.mod", "go/VERSION",
