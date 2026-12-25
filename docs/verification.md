@@ -494,7 +494,7 @@ current profile. Results are scoped to the revision that produced them.
 
 | Check | Latest evidence | Remaining work |
 |---|---|---|
-| Local JVM and SDK checks | At e7aa41e, 288 tests passed on each of JDK 17 and 21. The private rebuild reproduced 57 files. | Recheck any changed paths. |
+| Local JVM and SDK checks | [RC92 follow-up](rc92-followup.md) covers JDK 17 and 21, SDK traces and restart checks. | Rerun hosted jobs and validate the selected deployment. |
 | Hosted Verify | [Run 51726884159](https://github.com/balus13/CacheOnCue/actions/runs/51726884159) stopped before either job started. | Resolve the account billing restriction and run both jobs. |
 | Apple Silicon | RC22 passed 720 cycles, 8,640 intervals and 6,480,000 reads with no errors or timeouts. | Run smoke and day trials on the selected RC92 commit. |
 | Docker Compose | At 87a6741 the live read, Redis degradation, PostgreSQL outage and recovery passed on Apple Silicon. | Keep the result scoped to this fixture. |
