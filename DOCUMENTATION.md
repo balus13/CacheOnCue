@@ -19,6 +19,8 @@
 
 ## Plan visits
 
+- [Equal-budget calendar replay](study/invoice/README.md)
+- [Sizing a private trial](docs/rc92-sizing.md)
 - [Monthly demand and cohort planning](docs/prediction.md)
 - [Personal monthly forecasts](docs/personal-forecast.md)
 - [Monthly model selection](docs/monthly-selection.md)
