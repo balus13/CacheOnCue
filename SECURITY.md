@@ -244,3 +244,22 @@ Pillow 13.0.0 via CatBoost and matplotlib. [GHSA-rr9w-vmjp-9cg9](https://osv.dev
 concerns ImageMath. These numeric training scripts do not process images.
 Keep this environment separate and private pending a reviewed fix. Recheck
 the full lock on each target platform. It is a snapshot, not a signed lock.
+
+### RC92 training recheck
+
+On December 25 the isolated CPython 3.12 environment passed dependency
+consistency checks for 26 pins. The PyPI OSV snapshot contained one matching
+advisory, GHSA-rr9w-vmjp-9cg9 for Pillow 13.0.0. The reviewed advisory listed
+no patched release. Keep trainer distribution on hold. The optional trainer
+is separate from serving and the Python SDK. Do not import untrusted images
+into this environment.
+
+For a repeat check, download the [PyPI OSV archive](https://osv-vulnerabilities.storage.googleapis.com/PyPI/all.zip)
+and review its digest. The command below uses the archived digest and exits
+nonzero on matches. Refresh the digest deliberately when the database changes.
+It checks explicit affected versions and PyPI ecosystem ranges. It does not
+audit other platforms or dependencies outside this inventory.
+
+```bash
+python3 scripts/check_trainer.py /path/to/PyPI.zip --sha256 7548a654612af3a5163864567793a6df2dedc2d52a9ecd08874a9d7ec067f0c7
+```
