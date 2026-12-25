@@ -8,13 +8,29 @@ mkdir -p build
 git archive HEAD | tar -x -C "$tmp"
 cd "$tmp"
 export TZ=UTC DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+# Only scale the retention loops inside the disposable source archive.
+if [[ ${CHECK_HEAP:-} == yes && ${EXTENDED_HEAP:-} == yes ]]; then
+    python3 - <<'PYTHON'
+from pathlib import Path
+for name, marker in (("Inventory.java","i<1024"), ("Inventory.kt","repeat(1024)"),
+                     ("load.py","range(1024)"), ("load.mjs","i<1024"),
+                     ("load.go","i < 1024"), ("Program.cs","i<1024")):
+    path = Path("study", name)
+    code = path.read_text()
+    if code.count(marker) != 1:
+        raise ValueError(name)
+    path.write_text(code.replace(marker, marker.replace("1024","8192")))
+PYTHON
+fi
 cp study/Inventory.kt examples/consumer/src/main/kotlin/
 cp study/Inventory.java examples/java/src/main/java/
 sed -i '/println("TRACE Kotlin/a\        if (System.getenv("TRACE_ONLY") == "yes") return@runBlocking' examples/consumer/src/main/kotlin/Inventory.kt
 sed -i '/println("TRACE Java/a\            if ("yes".equals(System.getenv("TRACE_ONLY"))) return;' examples/java/src/main/java/Inventory.java
-bash gradlew publish
+flags=()
+if [[ ${OFFLINE:-no} == yes ]]; then flags+=(--offline); fi
+bash gradlew "${flags[@]}" publish
 for app in consumer java; do
-    bash gradlew -p examples/$app installDist
+    bash gradlew "${flags[@]}" -p examples/$app installDist
     find "$tmp/examples/$app/build/install" -path '*/bin/*' -type f ! -name '*.bat' | head -1 > "$app.path"
 done
 export TRACE="$PWD/conformance/cache.csv"
