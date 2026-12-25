@@ -1,4 +1,5 @@
 """Cross-check all panels and preserve the negative out-of-domain finding."""
+
 from collections import Counter, defaultdict
 
 from forecast_audit import require, tables
@@ -11,20 +12,37 @@ def check(totals, detail):
         if r.get("policy", "stable") != "stable":
             continue
         key = r.get("panel", r.get("dataset")), int(r["seed"])
-        reference[key].update(loads=int(r["loads"]), hits=int(r["hits"]), days=int(r["exposure"]),
-                              moves=int(r["moved"]), wins=int(r["wins"]), losses=int(r["losses"]))
+        reference[key].update(
+            loads=int(r["loads"]),
+            hits=int(r["hits"]),
+            days=int(r["exposure"]),
+            moves=int(r["moved"]),
+            wins=int(r["wins"]),
+            losses=int(r["losses"]),
+        )
     seeds = range(212, 232)
-    months = {(p, s, f"2013-{i+6:02}" if p == "flights" else f"2014-{i:02}")
-              for p in NEW for s in seeds for i in range(1, 7)}
+    months = {
+        (p, s, f"2013-{i + 6:02}" if p == "flights" else f"2014-{i:02}")
+        for p in NEW
+        for s in seeds
+        for i in range(1, 7)
+    }
     for r in detail:
         p, s, m = r["panel"], int(r["seed"]), r["month"]
         require((p, s, m) in months, "duplicate or invalid month")
         months.remove((p, s, m))
         n, h, d, moved, w, loss, fallback, cw, cl = (int(r[k]) for k in FIELDS)
         a, b = int(r["peak"]), int(r["proposed_peak"])
-        require(0 <= h <= n and 4*n <= d <= 7*n and 0 <= moved <= n and moved % 2 == 0, "budget")
-        require(0 <= w <= min(n-h, moved//2) and 0 <= loss <= min(h, moved//2), "hits")
-        require(int(n > 0) <= min(a, b) <= max(a, b) <= n and fallback == int(b > a), "peak")
+        require(
+            0 <= h <= n and 4 * n <= d <= 7 * n and 0 <= moved <= n and moved % 2 == 0,
+            "budget",
+        )
+        require(
+            0 <= w <= min(n - h, moved // 2) and 0 <= loss <= min(h, moved // 2), "hits"
+        )
+        require(
+            int(n > 0) <= min(a, b) <= max(a, b) <= n and fallback == int(b > a), "peak"
+        )
         require((cw, cl) == ((0, 0) if fallback else (w, loss)), "fallback")
         reference[p, s].update({k: int(r[k]) for k in FIELDS})
     require(not months, "incomplete months")

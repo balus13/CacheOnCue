@@ -1,4 +1,5 @@
 import io.github.balus13.cacheoncue.prediction.PairedWindows;
+
 import java.lang.management.ManagementFactory;
 import java.time.YearMonth;
 import java.util.*;
@@ -13,12 +14,16 @@ public class PairTiming {
         for (int i = 0; i < n; i++) {
             var days = new ArrayList<Integer>(6);
             for (int j = 0; j < 6; j++) {
-                days.add(i % 2 == 0 ? 7 + random.nextInt(4) : (j == 0 ? 14 : 11 + random.nextInt(5)));
+                days.add(
+                        i % 2 == 0
+                                ? 7 + random.nextInt(4)
+                                : (j == 0 ? 14 : 11 + random.nextInt(5)));
             }
             rows.add(new PairedWindows.Input(MONTH.atDay(10), days));
         }
         var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        if (!bean.isThreadAllocatedMemoryEnabled()) throw new IllegalStateException("Enable allocation tracking");
+        if (!bean.isThreadAllocatedMemoryEnabled())
+            throw new IllegalStateException("Enable allocation tracking");
         var times = new long[100];
         var bytes = new long[100];
         int moved = 0;

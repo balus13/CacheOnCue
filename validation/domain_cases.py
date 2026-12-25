@@ -1,4 +1,5 @@
 """Build anonymous inputs for the RC69 domain checks in a private folder."""
+
 from collections import defaultdict
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -28,12 +29,24 @@ def prepare(name, archive, out):
 
     if name in ("flights", "houston", "nyc23"):
         import pyreadr
-        rows = pyreadr.read_r(str(archive))["hflights" if name == "houston" else "flights"]
-        rows = rows.rename(columns={"TailNum": "tailnum", "Year": "year", "Month": "month",
-                                    "DayofMonth": "day", "DepTime": "dep_time"})
+
+        rows = pyreadr.read_r(str(archive))[
+            "hflights" if name == "houston" else "flights"
+        ]
+        rows = rows.rename(
+            columns={
+                "TailNum": "tailnum",
+                "Year": "year",
+                "Month": "month",
+                "DayofMonth": "day",
+                "DepTime": "dep_time",
+            }
+        )
         fields = ["tailnum", "year", "month", "day", "dep_time"]
         for key, y, m, d, _ in rows[fields].dropna().itertuples(index=False, name=None):
-            if key.strip() and (name == "flights" or key.strip() not in ("NA", "N/A", "0")):
+            if key.strip() and (
+                name == "flights" or key.strip() not in ("NA", "N/A", "0")
+            ):
                 add(key, int(y), int(m), int(d))
         start = {"flights": 2013, "houston": 2011, "nyc23": 2023}[name] * 12 + 6
     else:

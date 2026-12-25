@@ -52,10 +52,14 @@ class CacheTests(IsolatedAsyncioTestCase):
             return calls
 
         trace = Path(__file__).resolve().parents[2] / "conformance/cache.csv"
-        async with AsyncCache(fetch, max_age=60, refresh_after=None, clock=lambda: now) as cache:
+        async with AsyncCache(
+            fetch, max_age=60, refresh_after=None, clock=lambda: now
+        ) as cache:
             with trace.open() as stream:
                 cases = list(csv.DictReader(stream))
-            self.assertEqual(2048 if cases[0]["case"] == "extended_0" else 7, len(cases))
+            self.assertEqual(
+                2048 if cases[0]["case"] == "extended_0" else 7, len(cases)
+            )
             for row in cases:
                 now = int(row["now"])
                 if row["operation"] == "INVALIDATE_READ":
@@ -120,7 +124,9 @@ class CacheTests(IsolatedAsyncioTestCase):
                 raise OSError("temporary")
             return len(calls)
 
-        async with AsyncCache(source, clock=lambda: now, refresh_after=10, max_age=60) as cache:
+        async with AsyncCache(
+            source, clock=lambda: now, refresh_after=10, max_age=60
+        ) as cache:
             self.assertEqual(1, await cache.get("a"))
             now = 10
             self.assertEqual(1, await cache.get("a"))

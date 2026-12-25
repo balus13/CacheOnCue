@@ -31,7 +31,9 @@ public sealed class PredictionClient : IDisposable
         this.clock = clock ?? TimeProvider.System;
         http = new HttpClient(new SocketsHttpHandler
         {
-            AllowAutoRedirect = false, UseProxy = false, UseCookies = false
+            AllowAutoRedirect = false,
+            UseProxy = false,
+            UseCookies = false
         })
         {
             BaseAddress = new Uri($"http://127.0.0.1:{port}/v1/"),

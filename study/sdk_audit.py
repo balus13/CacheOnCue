@@ -1,4 +1,5 @@
 """Run the same bounded workload in six separate processes and retain every sample."""
+
 import csv
 import os
 from pathlib import Path
@@ -44,15 +45,31 @@ for trial in range(trials):
                 raise ValueError(fields)
             if not (0 <= int(p50) <= int(p95) <= int(p99) <= int(ns)):
                 raise ValueError(fields)
-            rows.append((name, n, trial + 1, int(calls), int(ns), int(p50), int(p95),
-                         int(p99), usage.ru_maxrss, n * 500 * 1e9 / int(ns)))
-        with (out / "progress.csv").open("a" if trial or name != order[0] else "w") as progress:
-            csv.writer(progress, lineterminator="\n").writerows(rows[-len(levels):])
+            rows.append(
+                (
+                    name,
+                    n,
+                    trial + 1,
+                    int(calls),
+                    int(ns),
+                    int(p50),
+                    int(p95),
+                    int(p99),
+                    usage.ru_maxrss,
+                    n * 500 * 1e9 / int(ns),
+                )
+            )
+        with (out / "progress.csv").open(
+            "a" if trial or name != order[0] else "w"
+        ) as progress:
+            csv.writer(progress, lineterminator="\n").writerows(rows[-len(levels) :])
         print("PASS", name, trial + 1, flush=True)
 
 with (out / "sdk-load.csv").open("w", newline="") as f:
     writer = csv.writer(f, lineterminator="\n")
-    writer.writerow("sdk workers trial calls ns p50_ns p95_ns p99_ns process_peak_kib ops_s".split())
+    writer.writerow(
+        "sdk workers trial calls ns p50_ns p95_ns p99_ns process_peak_kib ops_s".split()
+    )
     writer.writerows(rows)
 with (out / "sdk-summary.md").open("w") as f:
     print("| SDK | Workers | Reads/s | p50 µs | p95 ms | p99 ms | Peak MiB |", file=f)
@@ -60,7 +77,12 @@ with (out / "sdk-summary.md").open("w") as f:
     for n in levels:
         for name in names:
             group = [r for r in rows if r[:2] == (name, n)]
+
             def mid(i):
                 return median(r[i] for r in group)
-            print(f"| {name} | {n} | {mid(9):.0f} | {mid(5)/1e3:.2f} | {mid(6)/1e6:.2f} "
-                  f"| {mid(7)/1e6:.2f} | {mid(8)/1024:.1f} |", file=f)
+
+            print(
+                f"| {name} | {n} | {mid(9):.0f} | {mid(5) / 1e3:.2f} | {mid(6) / 1e6:.2f} "
+                f"| {mid(7) / 1e6:.2f} | {mid(8) / 1024:.1f} |",
+                file=f,
+            )

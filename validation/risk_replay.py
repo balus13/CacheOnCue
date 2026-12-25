@@ -1,4 +1,5 @@
 """Compare fixed and adaptive window margins on locked diagnostic logs."""
+
 from collections import Counter
 from pathlib import Path
 import sys
@@ -26,17 +27,31 @@ def replay(folder, totals, monthly):
             if peak(old) > cap:
                 old = base
             fixed, _ = proposal(inputs, base, last)
-            plans = [(old, 2 if old != base else 0), (fixed, 2 if fixed != base else 0),
-                     choose(inputs, base, last), choose(inputs, base, last, True)]
+            plans = [
+                (old, 2 if old != base else 0),
+                (fixed, 2 if fixed != base else 0),
+                choose(inputs, base, last),
+                choose(inputs, base, last, True),
+            ]
             actual = [y for _, _, _, y in cases]
             require(all(0 <= d <= last for d in actual), "outcome")
-            hits = sum(a <= d <= b for (a,b), d in zip(base, actual))
-            days = sum(b-a+1 for a,b in base)
+            hits = sum(a <= d <= b for (a, b), d in zip(base, actual))
+            days = sum(b - a + 1 for a, b in base)
             for label, (plan, width) in zip(POLICIES, plans):
                 moved, added, wins, losses = audit(base, plan, actual, last)
-                require(peak(plan) <= cap and moved * width == 2*added, "budget")
-                values = [len(base), hits, days, moved, wins, losses, *(int(width == w) for w in range(3))]
-                groups.setdefault((seed, label), Counter()).update(dict(zip(FIELDS, values)))
+                require(peak(plan) <= cap and moved * width == 2 * added, "budget")
+                values = [
+                    len(base),
+                    hits,
+                    days,
+                    moved,
+                    wins,
+                    losses,
+                    *(int(width == w) for w in range(3)),
+                ]
+                groups.setdefault((seed, label), Counter()).update(
+                    dict(zip(FIELDS, values))
+                )
                 if name in FRESH or name == "flights":
                     print(name, seed, month, label, *values, sep=",", file=monthly)
             print(name, month, len(base), width, moved, hits, wins, losses)

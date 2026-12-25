@@ -1,4 +1,5 @@
 import io.github.balus13.cacheoncue.prediction.*;
+
 import java.lang.management.ManagementFactory;
 import java.time.*;
 import java.util.*;
@@ -10,7 +11,10 @@ public class StrategyTiming {
         for (int i = 0; i < n; i++) {
             var days = new ArrayList<Integer>(6);
             for (int j = 0; j < 6; j++) {
-                days.add(i % 2 == 0 ? 7 + random.nextInt(4) : (j == 0 ? 14 : 11 + random.nextInt(5)));
+                days.add(
+                        i % 2 == 0
+                                ? 7 + random.nextInt(4)
+                                : (j == 0 ? 14 : 11 + random.nextInt(5)));
             }
             rows.add(new PairedWindows.Input(month.atDay(10), days));
         }
@@ -31,8 +35,10 @@ public class StrategyTiming {
             prior.add(t.score(outcomes, m.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant()));
         }
         var bean = (com.sun.management.ThreadMXBean) ManagementFactory.getThreadMXBean();
-        if (!bean.isThreadAllocatedMemoryEnabled()) throw new IllegalStateException("Enable allocation tracking");
-        if (!bean.isThreadCpuTimeEnabled()) throw new IllegalStateException("Enable CPU accounting");
+        if (!bean.isThreadAllocatedMemoryEnabled())
+            throw new IllegalStateException("Enable allocation tracking");
+        if (!bean.isThreadCpuTimeEnabled())
+            throw new IllegalStateException("Enable CPU accounting");
         var cpu = new long[40];
         var times = new long[40];
         var bytes = new long[40];
@@ -49,9 +55,11 @@ public class StrategyTiming {
                 cpu[round] = spent;
                 bytes[round] = cost;
             }
-            if (trial.getStrategy() == StrategyShadow.Strategy.BASELINE || trial.getBaseline().size() != n ||
-                trial.score(outcomes, Instant.parse("2024-03-01T00:00:00Z")).getSelectedHits() != n)
-                throw new AssertionError();
+            if (trial.getStrategy() == StrategyShadow.Strategy.BASELINE
+                    || trial.getBaseline().size() != n
+                    || trial.score(outcomes, Instant.parse("2024-03-01T00:00:00Z"))
+                                    .getSelectedHits()
+                            != n) throw new AssertionError();
         }
         Arrays.sort(times);
         Arrays.sort(bytes);

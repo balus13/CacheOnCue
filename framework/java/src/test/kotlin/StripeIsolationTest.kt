@@ -23,12 +23,15 @@ class StripeIsolationTest {
         try {
             cache.get(Key(0))
             cache.get(Key(1))
-            val stalled = pool.submit<Int> {
-                cache.get(Key(0) {
-                    entered.countDown()
-                    check(resume.await(10, TimeUnit.SECONDS))
-                })
-            }
+            val stalled =
+                pool.submit<Int> {
+                    cache.get(
+                        Key(0) {
+                            entered.countDown()
+                            check(resume.await(10, TimeUnit.SECONDS))
+                        }
+                    )
+                }
             assertTrue(entered.await(5, TimeUnit.SECONDS))
             assertEquals(1, pool.submit<Int> { cache.get(Key(1)) }.get(3, TimeUnit.SECONDS))
             resume.countDown()

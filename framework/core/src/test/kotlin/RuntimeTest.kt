@@ -124,11 +124,9 @@ class RuntimeTest {
             }
     }
 
-    @Test
-    fun backgroundChangeReachesExistingCollectorAndCloseCompletesIt() = checkBackground(false)
+    @Test fun backgroundChangeReachesExistingCollectorAndCloseCompletesIt() = checkBackground(false)
 
-    @Test
-    fun stripedBackgroundRefreshStillReachesObserver() = checkBackground(true)
+    @Test fun stripedBackgroundRefreshStillReachesObserver() = checkBackground(true)
 
     private fun checkBackground(striped: Boolean) = runTest {
         val time = ManualClock()

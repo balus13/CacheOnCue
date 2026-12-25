@@ -13,15 +13,15 @@ cp examples/nestjs/{inventory.ts,tsconfig.json,package.json,package-lock.json} "
 cp conformance/cache.csv "$tmp/conformance/"
 cp examples/engine/plan.json "$tmp/examples/engine/"
 (
-  cd "$tmp/typescript"
-  npm ci --ignore-scripts --no-fund --no-audit
-  npm test
-  npm pack --ignore-scripts
+    cd "$tmp/typescript"
+    npm ci --ignore-scripts --no-fund --no-audit
+    npm test
+    npm pack --ignore-scripts
 )
 (
-  cd "$tmp/examples/nestjs"
-  npm ci --ignore-scripts --no-audit --no-fund --install-links
-  npm test
+    cd "$tmp/examples/nestjs"
+    npm ci --ignore-scripts --no-audit --no-fund --install-links
+    npm test
 )
 mkdir -p typescript/dist typescript/build
 cp "$tmp"/typescript/cacheoncue-*.tgz typescript/build/

@@ -1,4 +1,5 @@
 """Check a private kit against the trusted build log, without extraction."""
+
 import argparse
 from hashlib import sha256
 import json
@@ -10,13 +11,25 @@ from verify_candidate import GROUP, MODULES, VERSION
 
 def expected_names():
     wheel = VERSION.replace("-RC", "rc")
-    names = {"LICENSE", "NOTICE", "SECURITY.md", "build/audit.json", "site/index.html",
-             f"packages/CacheOnCue-{VERSION}-source.zip", f"packages/CacheOnCue.{VERSION}.nupkg",
-             f"packages/cacheoncue-{wheel}-py3-none-any.whl", f"packages/cacheoncue-{VERSION}.tgz"}
+    names = {
+        "LICENSE",
+        "NOTICE",
+        "SECURITY.md",
+        "build/audit.json",
+        "site/index.html",
+        f"packages/CacheOnCue-{VERSION}-source.zip",
+        f"packages/CacheOnCue.{VERSION}.nupkg",
+        f"packages/cacheoncue-{wheel}-py3-none-any.whl",
+        f"packages/cacheoncue-{VERSION}.tgz",
+    }
     for module in MODULES:
         name = "cacheoncue-" + module
-        prefix = f"repository/{GROUP.replace('.', '/')}/{name}/{VERSION}/{name}-{VERSION}"
-        names.update(prefix + suffix for suffix in (".jar", "-sources.jar", ".module", ".pom"))
+        prefix = (
+            f"repository/{GROUP.replace('.', '/')}/{name}/{VERSION}/{name}-{VERSION}"
+        )
+        names.update(
+            prefix + suffix for suffix in (".jar", "-sources.jar", ".module", ".pom")
+        )
     return names
 
 
@@ -41,9 +54,13 @@ def verify(path, trusted):
         stream.seek(0)
         with ZipFile(stream) as archive:
             entries = archive.namelist()
-            if len(entries) != len(names) + 1 or set(entries) != names | {"manifest.json"}:
+            if len(entries) != len(names) + 1 or set(entries) != names | {
+                "manifest.json"
+            }:
                 raise ValueError("Unexpected kit inventory")
-            manifest = json.loads(archive.read("manifest.json"), object_pairs_hook=unique)
+            manifest = json.loads(
+                archive.read("manifest.json"), object_pairs_hook=unique
+            )
             if manifest["version"] != VERSION or manifest["private"] is not True:
                 raise ValueError("Wrong version or visibility")
             if set(manifest["sha256"]) != names:
@@ -58,6 +75,10 @@ def verify(path, trusted):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("kit", type=Path)
-    parser.add_argument("trusted_sha256", help="Whole-file digest from the trusted PRIVATE_KIT log")
+    parser.add_argument(
+        "trusted_sha256", help="Whole-file digest from the trusted PRIVATE_KIT log"
+    )
     args = parser.parse_args()
-    print("PASS private kit", VERSION, verify(args.kit, args.trusted_sha256), "payloads")
+    print(
+        "PASS private kit", VERSION, verify(args.kit, args.trusted_sha256), "payloads"
+    )

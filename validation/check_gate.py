@@ -1,4 +1,5 @@
 """Verify chronological history selection independently against the RC28 panel."""
+
 import csv
 from pathlib import Path
 import sys
@@ -9,9 +10,15 @@ root = Path(__file__).parent
 target = root / "gate.csv"
 header = "dataset seed month loads regular recent prefer selected".split()
 with (root / "window-orders.csv").open() as f:
-    base = {(r["dataset"], int(r["seed"])): (int(r["loads"]), int(r["sparse"])) for r in csv.DictReader(f)}
+    base = {
+        (r["dataset"], int(r["seed"])): (int(r["loads"]), int(r["sparse"]))
+        for r in csv.DictReader(f)
+    }
 with (root / "windows.csv").open() as f:
-    months = {(r["dataset"], r["month"]): (int(r["loads"]), int(r["sparse"])) for r in csv.DictReader(f)}
+    months = {
+        (r["dataset"], r["month"]): (int(r["loads"]), int(r["sparse"]))
+        for r in csv.DictReader(f)
+    }
 if len(sys.argv) == 2:
     rows = []
     for dataset in sorted({key[0] for key in base}):

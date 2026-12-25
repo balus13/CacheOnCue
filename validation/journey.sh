@@ -14,5 +14,5 @@ export CASES="$tmp/journey-6" PRIOR_CASES="$tmp/journey-3" PERIODS=6 MONTHLY_PAI
 cp validation/Replay.kt examples/consumer/src/forecast/kotlin/Forecast.kt
 bash gradlew publish
 mkdir -p "$root/build"
-bash gradlew -p examples/consumer forecast > "$root/build/journey.out"
+bash gradlew -p examples/consumer forecast >"$root/build/journey.out"
 python3 validation/paired.py "$root/build/journey.out"

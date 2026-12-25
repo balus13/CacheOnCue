@@ -47,16 +47,17 @@ public final class Cadence {
             long loss = 0;
             int hits = 0;
             for (int i = 0; i < n; i++) {
-                long error = Math.abs(ChronoUnit.DAYS.between(next(days.get(i), m), days.get(i+1)));
+                long error =
+                        Math.abs(ChronoUnit.DAYS.between(next(days.get(i), m), days.get(i + 1)));
                 errors[i] = error;
                 loss += Math.min(error, 30);
                 if (error <= 3) hits++;
             }
             if (loss >= best || hits * 2 < n || loss > 6L * n) continue;
             Arrays.sort(errors);
-            int radius = (int) Math.min(7, Math.max(1, errors[(3*n-1)/4]));
+            int radius = (int) Math.min(7, Math.max(1, errors[(3 * n - 1) / 4]));
             best = loss;
-            result = new Cadence(next(days.get(n), m), names[m], radius, (hits+1.0)/(n+2.0));
+            result = new Cadence(next(days.get(n), m), names[m], radius, (hits + 1.0) / (n + 2.0));
         }
         return Optional.ofNullable(result).filter(c -> !c.date.isBefore(cutoff));
     }

@@ -6,13 +6,15 @@ import org.junit.Test
 
 class PeakWindowsTest {
     private val month = YearMonth.of(2024, 3)
-    private val rows = listOf(
-        PairedWindows.Input(month.atDay(5), List(6) { 5 }),
-        PairedWindows.Input(month.atDay(14), listOf(18)),
-        PairedWindows.Input(month.atDay(21), listOf(0))
-    )
+    private val rows =
+        listOf(
+            PairedWindows.Input(month.atDay(5), List(6) { 5 }),
+            PairedWindows.Input(month.atDay(14), listOf(18)),
+            PairedWindows.Input(month.atDay(21), listOf(0)),
+        )
 
-    @Test fun revertsAllPairsAtDayBoundary() {
+    @Test
+    fun revertsAllPairsAtDayBoundary() {
         val capped = PeakWindows.plan(month, rows, 1)
         assertEquals(1, capped.baselinePeak)
         assertEquals(2, capped.proposedPeak)
@@ -25,7 +27,8 @@ class PeakWindowsTest {
         assertEquals(0, PeakWindows.plan(month, emptyList(), 0).baselinePeak)
     }
 
-    @Test fun shadowScoresTheFeasibleAlternative() {
+    @Test
+    fun shadowScoresTheFeasibleAlternative() {
         val time = Instant.parse("2024-04-01T00:00:00Z")
         val observed = listOf(5, 18, 0)
         val shadow = WindowShadow("g", month, ZoneOffset.UTC, rows, 1)

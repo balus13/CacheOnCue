@@ -4,7 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 export CACHEONCUE_BOOT4_ONLY=1
 mode=${1:---source}
-[[ $# -le 1 && ( $mode == --source || $mode == --jvm ) ]] || { echo "Usage: bash scripts/local-ci.sh [--source|--jvm]" >&2; exit 2; }
+[[ $# -le 1 && ($mode == --source || $mode == --jvm) ]] || {
+    echo "Usage: bash scripts/local-ci.sh [--source|--jvm]" >&2; exit 2
+}
 revision=$(git rev-parse --verify HEAD)
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

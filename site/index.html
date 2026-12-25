@@ -1,38 +1,643 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>CacheOnCue v3.0.0-RC92 — Predictive caching for Kotlin, Java, Python, Go, TypeScript and C#</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#102d3d;font:16px/1.55 system-ui,sans-serif}main,nav,footer{width:min(1080px,90%);margin:auto}nav,footer,.line{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}nav{padding:25px 0;border-bottom:1px solid #c8d5d5}nav b{font-size:23px;letter-spacing:-1px}i{font-style:normal;color:#007969}a{color:#006f62;text-underline-offset:4px}nav a{margin-left:20px;text-decoration:none}h1,h2,h3,p{margin:0 0 18px}h1{font-size:clamp(40px,5.4vw,70px);line-height:1.02;letter-spacing:-.055em}h2{font-size:clamp(28px,4vw,40px);line-height:1.08;letter-spacing:-.04em}p{color:#435e68}small,.cap{font:600 12px/1.5 monospace;letter-spacing:.07em;text-transform:uppercase}small{color:#007969}section{padding:54px 0;border-bottom:1px solid #c8d5d5}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5%;align-items:center}.hero{padding:72px 0}.dark{background:#102d3d;color:white;padding:30px;border-radius:20px}.dark small,.dark a{color:#67e2c9}.timeline{border-left:2px solid #5b7a86;margin:25px 0 0 6px;padding-left:26px}.timeline div{position:relative;margin-top:24px}.timeline div:before{content:'';position:absolute;left:-33px;top:7px;border-radius:50%;background:#67e2c9;width:12px;height:12px}.timeline span{display:block;color:#bdd1d8;font-size:14px}button,.cta{background:#006f62;color:white;font:600 15px system-ui;padding:12px 18px;border:0;border-radius:9px;cursor:pointer;display:inline-block;text-decoration:none}button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #da7b19;outline-offset:3px}select{padding:10px;font:inherit;border:1px solid #9ab8b6;border-radius:8px;background:white;color:inherit;max-width:100%}label{display:grid;gap:6px;font-weight:600;margin:16px 0}.metric{display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px;margin:18px 0}.metric b{font-size:23px}meter{grid-column:1/-1;width:100%;height:16px;accent-color:#69e6c5}pre{overflow:auto;color:#e3f4ee;font-size:14px;line-height:1.9}footer{padding:32px 0;font-size:14px}#author{max-width:780px;border:0}#note{min-height:3em}#status{font-size:13px;color:#67e2c9} @media(max-width:740px){.grid{grid-template-columns:minmax(0,1fr);gap:24px}.hero,section{padding:34px 0}.dark{padding:20px}.metric b{font-size:19px}.metric{font-size:14px}nav a{margin:0 15px 0 0}pre{font-size:12px}}
-summary{cursor:pointer;padding:.65rem 0;font-weight:700}details+details{border-top:1px solid #55717b}details pre{white-space:pre-wrap;overflow-wrap:anywhere}summary:focus-visible{outline:2px solid #69e6c5}</style>
-<nav><b>Cache<i>OnCue</i></b><div><a href="#study">Results</a><a href="#clients">SDKs</a><a href="#author">Author</a></div></nav>
-<main>
-<section class="grid hero"><div><small>Kotlin + Java + Python + Go + TypeScript + C# · v3.0.0-RC92</small><h1>Prepare data before the next visit.</h1><p>CacheOnCue schedules snapshot requests around likely visits and the capacity of each data source. Choose when to refresh, when to reuse a copy and when to go straight to the source.</p><a class="cta" href="#start">Run the example ↓</a></div>
-<div class="dark"><small>Example schedule · March 2027 · UTC</small><div class="timeline"><div><span>March 3 · 01:00</span><strong>Prepare a durable snapshot</strong></div><div><span>March 5 · 01:00</span><strong>Refresh and promote to hot storage</strong></div><div><span>March 6 · Predicted visit</span><strong>Check access, version and age</strong></div></div></div></section>
-<section id="study" class="grid"><div><small>Synthetic study · 30 paired seeds</small><h2>How much freshness does a policy buy?</h2><p>Compare the same 84 groups under three conditions. These are simulated outcomes. Each cached display triggers one background check in this model.</p><p>Each correct hot read earns 1 point and each correct durable read earns 0.8. Other reads earn zero. The score measures weighted cache service. It does not measure response time.</p>
-<label>Source conditions<select id="reg"><option value="stable">Stable</option><option value="outage">More late outages</option><option value="drift">More silent version changes</option></select></label>
-<label>Scheduling policy<select id="mode"><option value="EMPIRICAL">Historical error limit · 2%</option><option value="OPEN">No error filter</option><option value="SINGLE">One fetch · 2% limit</option><option value="WILSON">Wilson upper bound · 4%</option><option value="STRICT">Bypass untrusted caches</option></select></label></div>
-<div class="dark" aria-live="polite"><small>Mean outcomes · 84 visits per cycle</small><div class="metric">Cache credit / 100 visits<b id="fast"></b><meter id="bar" max="100" aria-label="Weighted cache credit per 100 visits"></meter></div><div class="metric">Wrong version<b id="stale"></b></div><div class="metric">Synchronous reads<b id="sync"></b></div><div class="metric">Total source calls<b id="total"></b></div><div id="note"></div></div></section>
-<section id="start" class="grid"><div><small>Quickstart</small><h2>Run a forecast locally.</h2><p>From the source directory on Linux x86-64, use Java 17 or 21, Python 3, Bash, curl, diff and GNU coreutils. Setup downloads pinned dependencies. No database is needed for this example.</p></div><div class="dark"><div class="line"><small>Shell</small><button id="copy">Copy commands</button></div><pre id="commands">bash build.sh setup
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>
+    CacheOnCue v3.0.0-RC92 — Predictive caching for Kotlin, Java, Python, Go,
+    TypeScript and C#
+  </title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f7f6;
+      color: #102d3d;
+      font:
+        16px/1.55 system-ui,
+        sans-serif;
+    }
+    main,
+    nav,
+    footer {
+      width: min(1080px, 90%);
+      margin: auto;
+    }
+    nav,
+    footer,
+    .line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    nav {
+      padding: 25px 0;
+      border-bottom: 1px solid #c8d5d5;
+    }
+    nav b {
+      font-size: 23px;
+      letter-spacing: -1px;
+    }
+    i {
+      font-style: normal;
+      color: #007969;
+    }
+    a {
+      color: #006f62;
+      text-underline-offset: 4px;
+    }
+    nav a {
+      margin-left: 20px;
+      text-decoration: none;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0 0 18px;
+    }
+    h1 {
+      font-size: clamp(40px, 5.4vw, 70px);
+      line-height: 1.02;
+      letter-spacing: -0.055em;
+    }
+    h2 {
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.08;
+      letter-spacing: -0.04em;
+    }
+    p {
+      color: #435e68;
+    }
+    small,
+    .cap {
+      font: 600 12px/1.5 monospace;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+    small {
+      color: #007969;
+    }
+    section {
+      padding: 54px 0;
+      border-bottom: 1px solid #c8d5d5;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 5%;
+      align-items: center;
+    }
+    .hero {
+      padding: 72px 0;
+    }
+    .dark {
+      background: #102d3d;
+      color: white;
+      padding: 30px;
+      border-radius: 20px;
+    }
+    .dark small,
+    .dark a {
+      color: #67e2c9;
+    }
+    .timeline {
+      border-left: 2px solid #5b7a86;
+      margin: 25px 0 0 6px;
+      padding-left: 26px;
+    }
+    .timeline div {
+      position: relative;
+      margin-top: 24px;
+    }
+    .timeline div:before {
+      content: "";
+      position: absolute;
+      left: -33px;
+      top: 7px;
+      border-radius: 50%;
+      background: #67e2c9;
+      width: 12px;
+      height: 12px;
+    }
+    .timeline span {
+      display: block;
+      color: #bdd1d8;
+      font-size: 14px;
+    }
+    button,
+    .cta {
+      background: #006f62;
+      color: white;
+      font: 600 15px system-ui;
+      padding: 12px 18px;
+      border: 0;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-block;
+      text-decoration: none;
+    }
+    button:focus-visible,
+    a:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #da7b19;
+      outline-offset: 3px;
+    }
+    select {
+      padding: 10px;
+      font: inherit;
+      border: 1px solid #9ab8b6;
+      border-radius: 8px;
+      background: white;
+      color: inherit;
+      max-width: 100%;
+    }
+    label {
+      display: grid;
+      gap: 6px;
+      font-weight: 600;
+      margin: 16px 0;
+    }
+    .metric {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 9px;
+      margin: 18px 0;
+    }
+    .metric b {
+      font-size: 23px;
+    }
+    meter {
+      grid-column: 1/-1;
+      width: 100%;
+      height: 16px;
+      accent-color: #69e6c5;
+    }
+    pre {
+      overflow: auto;
+      color: #e3f4ee;
+      font-size: 14px;
+      line-height: 1.9;
+    }
+    footer {
+      padding: 32px 0;
+      font-size: 14px;
+    }
+    #author {
+      max-width: 780px;
+      border: 0;
+    }
+    #note {
+      min-height: 3em;
+    }
+    #status {
+      font-size: 13px;
+      color: #67e2c9;
+    }
+    @media (max-width: 740px) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 24px;
+      }
+      .hero,
+      section {
+        padding: 34px 0;
+      }
+      .dark {
+        padding: 20px;
+      }
+      .metric b {
+        font-size: 19px;
+      }
+      .metric {
+        font-size: 14px;
+      }
+      nav a {
+        margin: 0 15px 0 0;
+      }
+      pre {
+        font-size: 12px;
+      }
+    }
+    summary {
+      cursor: pointer;
+      padding: 0.65rem 0;
+      font-weight: 700;
+    }
+    details + details {
+      border-top: 1px solid #55717b;
+    }
+    details pre {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    summary:focus-visible {
+      outline: 2px solid #69e6c5;
+    }
+  </style>
+  <nav>
+    <b>Cache<i>OnCue</i></b>
+    <div>
+      <a href="#study">Results</a><a href="#clients">SDKs</a
+      ><a href="#author">Author</a>
+    </div>
+  </nav>
+  <main>
+    <section class="grid hero">
+      <div>
+        <small
+          >Kotlin + Java + Python + Go + TypeScript + C# · v3.0.0-RC92</small
+        >
+        <h1>Prepare data before the next visit.</h1>
+        <p>
+          CacheOnCue schedules snapshot requests around likely visits and the
+          capacity of each data source. Choose when to refresh, when to reuse a
+          copy and when to go straight to the source.
+        </p>
+        <a class="cta" href="#start">Run the example ↓</a>
+      </div>
+      <div class="dark">
+        <small>Example schedule · March 2027 · UTC</small>
+        <div class="timeline">
+          <div>
+            <span>March 3 · 01:00</span
+            ><strong>Prepare a durable snapshot</strong>
+          </div>
+          <div>
+            <span>March 5 · 01:00</span
+            ><strong>Refresh and promote to hot storage</strong>
+          </div>
+          <div>
+            <span>March 6 · Predicted visit</span
+            ><strong>Check access, version and age</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="study" class="grid">
+      <div>
+        <small>Synthetic study · 30 paired seeds</small>
+        <h2>How much freshness does a policy buy?</h2>
+        <p>
+          Compare the same 84 groups under three conditions. These are simulated
+          outcomes. Each cached display triggers one background check in this
+          model.
+        </p>
+        <p>
+          Each correct hot read earns 1 point and each correct durable read
+          earns 0.8. Other reads earn zero. The score measures weighted cache
+          service. It does not measure response time.
+        </p>
+        <label
+          >Source conditions<select id="reg">
+            <option value="stable">Stable</option>
+            <option value="outage">More late outages</option>
+            <option value="drift">More silent version changes</option>
+          </select></label
+        >
+        <label
+          >Scheduling policy<select id="mode">
+            <option value="EMPIRICAL">Historical error limit · 2%</option>
+            <option value="OPEN">No error filter</option>
+            <option value="SINGLE">One fetch · 2% limit</option>
+            <option value="WILSON">Wilson upper bound · 4%</option>
+            <option value="STRICT">Bypass untrusted caches</option>
+          </select></label
+        >
+      </div>
+      <div class="dark" aria-live="polite">
+        <small>Mean outcomes · 84 visits per cycle</small>
+        <div class="metric">
+          Cache credit / 100 visits<b id="fast"></b
+          ><meter
+            id="bar"
+            max="100"
+            aria-label="Weighted cache credit per 100 visits"
+          ></meter>
+        </div>
+        <div class="metric">Wrong version<b id="stale"></b></div>
+        <div class="metric">Synchronous reads<b id="sync"></b></div>
+        <div class="metric">Total source calls<b id="total"></b></div>
+        <div id="note"></div>
+      </div>
+    </section>
+    <section id="start" class="grid">
+      <div>
+        <small>Quickstart</small>
+        <h2>Run a forecast locally.</h2>
+        <p>
+          From the source directory on Linux x86-64, use Java 17 or 21, Python
+          3, Bash, curl, diff and GNU coreutils. Setup downloads pinned
+          dependencies. No database is needed for this example.
+        </p>
+      </div>
+      <div class="dark">
+        <div class="line">
+          <small>Shell</small><button id="copy">Copy commands</button>
+        </div>
+        <pre id="commands">
+bash build.sh setup
 bash build.sh
-bash examples/run.sh</pre><span id="status" role="status"></span></div></section>
-<section id="clients" class="grid"><div><small>Private checkout · SDKs</small><h2>Try a local read.</h2><p>Choose a runtime. Run the command from the repository root. JVM artifacts stay in the local build directory. Go uses the v2 module path.</p><p>See docs/quickstart.md in the source archive for prerequisites.</p></div>
-<div class="dark"><details><summary>Kotlin</summary><pre><code>bash gradlew publish &amp;&amp; bash gradlew -p examples/consumer run forecast</code></pre></details>
-<details><summary>Java</summary><pre><code>bash gradlew publish &amp;&amp; bash gradlew -p examples/java run conformance</code></pre></details>
-<details open><summary>Python</summary><pre><code>PYTHONPATH=python/src python3 examples/local_read.py</code></pre></details>
-<details><summary>Go</summary><pre><code>bash scripts/go_consumer.sh</code></pre></details>
-<details><summary>TypeScript</summary><pre><code>bash scripts/verify_typescript.sh</code></pre></details>
-<details><summary>C#</summary><pre><code>bash scripts/verify_dotnet.sh</code></pre></details></div></section>
-<section id="author"><small>Project lead and methodology</small><h2>Valentin Telegin</h2><p>Valentin designed the approach around a mobile account screen served by billing systems with different capacity limits. CacheOnCue explores when a second scheduled fetch is worth its cost.</p><p>The project uses synthetic workloads and offline evaluation of historical transactions. ChatGPT assisted with implementation, testing, analysis and documentation. Independent replication is pending.</p></section>
-</main><footer><b>CacheOnCue</b><a href="https://github.com/balus13/CacheOnCue">Source code</a><a href="https://github.com/balus13/CacheOnCue/blob/main/docs/reproduction.md">Reproduce the results</a><a href="https://www.apache.org/licenses/LICENSE-2.0">Apache License 2.0</a></footer>
-<script>
-const data=[{"regime": "stable", "mode": "OPEN", "score": "64.71569047619047", "fast": "76.19075396825397", "stale": "2.1461309523809526", "sync": "15.07766666666667", "prep": "101.3", "verify": "68.92233333333333", "total": "185.3", "worst_cohort": "22.658333333333335", "seeds_above_2pct": "24"}, {"regime": "stable", "mode": "EMPIRICAL", "score": "55.43307936507937", "fast": "62.67793650793651", "stale": "0.2115079365079365", "sync": "28.983999999999998", "prep": "86.76666666666667", "verify": "55.016000000000005", "total": "170.76666666666668", "worst_cohort": "3.691666666666667", "seeds_above_2pct": "0"}, {"regime": "stable", "mode": "WILSON", "score": "49.49448809523809", "fast": "56.01373015873017", "stale": "0.06279761904761905", "sync": "35.0665", "prep": "74.73333333333333", "verify": "48.9335", "total": "158.73333333333332", "worst_cohort": "1.7666666666666666", "seeds_above_2pct": "0"}, {"regime": "stable", "mode": "STRICT", "score": "40.09829960317461", "fast": "45.84291666666668", "stale": "0.0", "sync": "44.07391666666667", "prep": "56.6", "verify": "39.92608333333333", "total": "140.6", "worst_cohort": "0.0", "seeds_above_2pct": "0"}, {"regime": "stable", "mode": "SINGLE", "score": "53.24738690476191", "fast": "59.54388888888891", "stale": "0.20049603174603178", "sync": "31.078083333333332", "prep": "66.26666666666667", "verify": "52.92191666666667", "total": "150.26666666666668", "worst_cohort": "3.4", "seeds_above_2pct": "0"}, {"regime": "outage", "mode": "OPEN", "score": "47.48341468253968", "fast": "58.45902777777777", "stale": "1.7258928571428571", "sync": "29.40075000000001", "prep": "101.3", "verify": "54.59924999999999", "total": "185.3", "worst_cohort": "20.8", "seeds_above_2pct": "3"}, {"regime": "outage", "mode": "EMPIRICAL", "score": "41.01623412698414", "fast": "48.50025793650795", "stale": "0.20168650793650794", "sync": "39.854", "prep": "86.76666666666667", "verify": "44.146", "total": "170.76666666666668", "worst_cohort": "4.416666666666667", "seeds_above_2pct": "0"}, {"regime": "outage", "mode": "WILSON", "score": "36.09235714285714", "fast": "42.84218253968255", "stale": "0.05565476190476191", "sync": "45.351000000000006", "prep": "74.73333333333333", "verify": "38.649", "total": "158.73333333333332", "worst_cohort": "1.8583333333333334", "seeds_above_2pct": "0"}, {"regime": "outage", "mode": "STRICT", "score": "28.734680555555556", "fast": "34.69218253968254", "stale": "0.0", "sync": "53.01508333333333", "prep": "56.6", "verify": "30.98491666666667", "total": "140.6", "worst_cohort": "0.0", "seeds_above_2pct": "0"}, {"regime": "outage", "mode": "SINGLE", "score": "37.002720238095236", "fast": "43.48178571428571", "stale": "0.13045634920634921", "sync": "44.629083333333334", "prep": "66.26666666666667", "verify": "39.370916666666666", "total": "150.26666666666668", "worst_cohort": "2.9166666666666665", "seeds_above_2pct": "0"}, {"regime": "drift", "mode": "OPEN", "score": "43.664222222222214", "fast": "69.76706349206351", "stale": "9.460019841269839", "sync": "15.07766666666667", "prep": "101.3", "verify": "68.92233333333333", "total": "185.3", "worst_cohort": "46.25833333333333", "seeds_above_2pct": "30"}, {"regime": "drift", "mode": "EMPIRICAL", "score": "44.99690873015872", "fast": "59.46378968253969", "stale": "3.8225198412698407", "sync": "28.983999999999998", "prep": "86.76666666666667", "verify": "55.016000000000005", "total": "170.76666666666668", "worst_cohort": "34.575", "seeds_above_2pct": "30"}, {"regime": "drift", "mode": "WILSON", "score": "43.563694444444444", "fast": "54.17599206349205", "stale": "2.109325396825397", "sync": "35.0665", "prep": "74.73333333333333", "verify": "48.9335", "total": "158.73333333333332", "worst_cohort": "32.03333333333333", "seeds_above_2pct": "18"}, {"regime": "drift", "mode": "STRICT", "score": "40.09829960317461", "fast": "45.84291666666668", "stale": "0.0", "sync": "44.07391666666667", "prep": "56.6", "verify": "39.92608333333333", "total": "140.6", "worst_cohort": "0.0", "seeds_above_2pct": "0"}, {"regime": "drift", "mode": "SINGLE", "score": "41.39617658730158", "fast": "55.98890873015873", "stale": "4.3486111111111105", "sync": "31.078083333333332", "prep": "66.26666666666667", "verify": "52.92191666666667", "total": "150.26666666666668", "worst_cohort": "44.68333333333333", "seeds_above_2pct": "30"}];
-const el=id=>document.getElementById(id);
-function update(){
-const row=data.find(d=>d.regime===el('reg').value&&d.mode===el('mode').value);
-for(const n of ['fast','stale','sync','total'])el(n).textContent=(+row[n]).toFixed(2)+(n==='stale'?'%':'');
-el('bar').value=+row.fast;
-el('note').textContent=row.seeds_above_2pct+' of 30 trials exceeded 2% wrong displays. '+(row.mode==='STRICT'?'The model assumes perfect notifications for trusted sources.':'Historical limits cannot guarantee future outcomes.');
-}
-el('reg').onchange=el('mode').onchange=update;update();
-el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(el('commands').textContent);el('status').textContent='Copied.'}catch{const s=window.getSelection(),r=document.createRange();r.selectNodeContents(el('commands'));s.removeAllRanges();s.addRange(r);el('status').textContent='Commands selected. Use your copy shortcut.'}};
-</script></html>
+bash examples/run.sh</pre>
+        <span id="status" role="status"></span>
+      </div>
+    </section>
+    <section id="clients" class="grid">
+      <div>
+        <small>Private checkout · SDKs</small>
+        <h2>Try a local read.</h2>
+        <p>
+          Choose a runtime. Run the command from the repository root. JVM
+          artifacts stay in the local build directory. Go uses the v2 module
+          path.
+        </p>
+        <p>See docs/quickstart.md in the source archive for prerequisites.</p>
+      </div>
+      <div class="dark">
+        <details>
+          <summary>Kotlin</summary>
+          <pre><code>bash gradlew publish &amp;&amp; bash gradlew -p examples/consumer run forecast</code></pre>
+        </details>
+        <details>
+          <summary>Java</summary>
+          <pre><code>bash gradlew publish &amp;&amp; bash gradlew -p examples/java run conformance</code></pre>
+        </details>
+        <details open>
+          <summary>Python</summary>
+          <pre><code>PYTHONPATH=python/src python3 examples/local_read.py</code></pre>
+        </details>
+        <details>
+          <summary>Go</summary>
+          <pre><code>bash scripts/go_consumer.sh</code></pre>
+        </details>
+        <details>
+          <summary>TypeScript</summary>
+          <pre><code>bash scripts/verify_typescript.sh</code></pre>
+        </details>
+        <details>
+          <summary>C#</summary>
+          <pre><code>bash scripts/verify_dotnet.sh</code></pre>
+        </details>
+      </div>
+    </section>
+    <section id="author">
+      <small>Project lead and methodology</small>
+      <h2>Valentin Telegin</h2>
+      <p>
+        Valentin designed the approach around a mobile account screen served by
+        billing systems with different capacity limits. CacheOnCue explores when
+        a second scheduled fetch is worth its cost.
+      </p>
+      <p>
+        The project uses synthetic workloads and offline evaluation of
+        historical transactions. ChatGPT assisted with implementation, testing,
+        analysis and documentation. Independent replication is pending.
+      </p>
+    </section>
+  </main>
+  <footer>
+    <b>CacheOnCue</b
+    ><a href="https://github.com/balus13/CacheOnCue">Source code</a
+    ><a
+      href="https://github.com/balus13/CacheOnCue/blob/main/docs/reproduction.md"
+      >Reproduce the results</a
+    ><a href="https://www.apache.org/licenses/LICENSE-2.0"
+      >Apache License 2.0</a
+    >
+  </footer>
+  <script>
+    const data = [
+      {
+        regime: "stable",
+        mode: "OPEN",
+        score: "64.71569047619047",
+        fast: "76.19075396825397",
+        stale: "2.1461309523809526",
+        sync: "15.07766666666667",
+        prep: "101.3",
+        verify: "68.92233333333333",
+        total: "185.3",
+        worst_cohort: "22.658333333333335",
+        seeds_above_2pct: "24",
+      },
+      {
+        regime: "stable",
+        mode: "EMPIRICAL",
+        score: "55.43307936507937",
+        fast: "62.67793650793651",
+        stale: "0.2115079365079365",
+        sync: "28.983999999999998",
+        prep: "86.76666666666667",
+        verify: "55.016000000000005",
+        total: "170.76666666666668",
+        worst_cohort: "3.691666666666667",
+        seeds_above_2pct: "0",
+      },
+      {
+        regime: "stable",
+        mode: "WILSON",
+        score: "49.49448809523809",
+        fast: "56.01373015873017",
+        stale: "0.06279761904761905",
+        sync: "35.0665",
+        prep: "74.73333333333333",
+        verify: "48.9335",
+        total: "158.73333333333332",
+        worst_cohort: "1.7666666666666666",
+        seeds_above_2pct: "0",
+      },
+      {
+        regime: "stable",
+        mode: "STRICT",
+        score: "40.09829960317461",
+        fast: "45.84291666666668",
+        stale: "0.0",
+        sync: "44.07391666666667",
+        prep: "56.6",
+        verify: "39.92608333333333",
+        total: "140.6",
+        worst_cohort: "0.0",
+        seeds_above_2pct: "0",
+      },
+      {
+        regime: "stable",
+        mode: "SINGLE",
+        score: "53.24738690476191",
+        fast: "59.54388888888891",
+        stale: "0.20049603174603178",
+        sync: "31.078083333333332",
+        prep: "66.26666666666667",
+        verify: "52.92191666666667",
+        total: "150.26666666666668",
+        worst_cohort: "3.4",
+        seeds_above_2pct: "0",
+      },
+      {
+        regime: "outage",
+        mode: "OPEN",
+        score: "47.48341468253968",
+        fast: "58.45902777777777",
+        stale: "1.7258928571428571",
+        sync: "29.40075000000001",
+        prep: "101.3",
+        verify: "54.59924999999999",
+        total: "185.3",
+        worst_cohort: "20.8",
+        seeds_above_2pct: "3",
+      },
+      {
+        regime: "outage",
+        mode: "EMPIRICAL",
+        score: "41.01623412698414",
+        fast: "48.50025793650795",
+        stale: "0.20168650793650794",
+        sync: "39.854",
+        prep: "86.76666666666667",
+        verify: "44.146",
+        total: "170.76666666666668",
+        worst_cohort: "4.416666666666667",
+        seeds_above_2pct: "0",
+      },
+      {
+        regime: "outage",
+        mode: "WILSON",
+        score: "36.09235714285714",
+        fast: "42.84218253968255",
+        stale: "0.05565476190476191",
+        sync: "45.351000000000006",
+        prep: "74.73333333333333",
+        verify: "38.649",
+        total: "158.73333333333332",
+        worst_cohort: "1.8583333333333334",
+        seeds_above_2pct: "0",
+      },
+      {
+        regime: "outage",
+        mode: "STRICT",
+        score: "28.734680555555556",
+        fast: "34.69218253968254",
+        stale: "0.0",
+        sync: "53.01508333333333",
+        prep: "56.6",
+        verify: "30.98491666666667",
+        total: "140.6",
+        worst_cohort: "0.0",
+        seeds_above_2pct: "0",
+      },
+      {
+        regime: "outage",
+        mode: "SINGLE",
+        score: "37.002720238095236",
+        fast: "43.48178571428571",
+        stale: "0.13045634920634921",
+        sync: "44.629083333333334",
+        prep: "66.26666666666667",
+        verify: "39.370916666666666",
+        total: "150.26666666666668",
+        worst_cohort: "2.9166666666666665",
+        seeds_above_2pct: "0",
+      },
+      {
+        regime: "drift",
+        mode: "OPEN",
+        score: "43.664222222222214",
+        fast: "69.76706349206351",
+        stale: "9.460019841269839",
+        sync: "15.07766666666667",
+        prep: "101.3",
+        verify: "68.92233333333333",
+        total: "185.3",
+        worst_cohort: "46.25833333333333",
+        seeds_above_2pct: "30",
+      },
+      {
+        regime: "drift",
+        mode: "EMPIRICAL",
+        score: "44.99690873015872",
+        fast: "59.46378968253969",
+        stale: "3.8225198412698407",
+        sync: "28.983999999999998",
+        prep: "86.76666666666667",
+        verify: "55.016000000000005",
+        total: "170.76666666666668",
+        worst_cohort: "34.575",
+        seeds_above_2pct: "30",
+      },
+      {
+        regime: "drift",
+        mode: "WILSON",
+        score: "43.563694444444444",
+        fast: "54.17599206349205",
+        stale: "2.109325396825397",
+        sync: "35.0665",
+        prep: "74.73333333333333",
+        verify: "48.9335",
+        total: "158.73333333333332",
+        worst_cohort: "32.03333333333333",
+        seeds_above_2pct: "18",
+      },
+      {
+        regime: "drift",
+        mode: "STRICT",
+        score: "40.09829960317461",
+        fast: "45.84291666666668",
+        stale: "0.0",
+        sync: "44.07391666666667",
+        prep: "56.6",
+        verify: "39.92608333333333",
+        total: "140.6",
+        worst_cohort: "0.0",
+        seeds_above_2pct: "0",
+      },
+      {
+        regime: "drift",
+        mode: "SINGLE",
+        score: "41.39617658730158",
+        fast: "55.98890873015873",
+        stale: "4.3486111111111105",
+        sync: "31.078083333333332",
+        prep: "66.26666666666667",
+        verify: "52.92191666666667",
+        total: "150.26666666666668",
+        worst_cohort: "44.68333333333333",
+        seeds_above_2pct: "30",
+      },
+    ];
+    const el = (id) => document.getElementById(id);
+    function update() {
+      const row = data.find(
+        (d) => d.regime === el("reg").value && d.mode === el("mode").value,
+      );
+      for (const n of ["fast", "stale", "sync", "total"])
+        el(n).textContent = (+row[n]).toFixed(2) + (n === "stale" ? "%" : "");
+      el("bar").value = +row.fast;
+      el("note").textContent =
+        row.seeds_above_2pct +
+        " of 30 trials exceeded 2% wrong displays. " +
+        (row.mode === "STRICT"
+          ? "The model assumes perfect notifications for trusted sources."
+          : "Historical limits cannot guarantee future outcomes.");
+    }
+    el("reg").onchange = el("mode").onchange = update;
+    update();
+    el("copy").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(el("commands").textContent);
+        el("status").textContent = "Copied.";
+      } catch {
+        const s = window.getSelection(),
+          r = document.createRange();
+        r.selectNodeContents(el("commands"));
+        s.removeAllRanges();
+        s.addRange(r);
+        el("status").textContent = "Commands selected. Use your copy shortcut.";
+      }
+    };
+  </script>
+</html>

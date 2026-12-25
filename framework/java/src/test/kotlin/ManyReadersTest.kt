@@ -12,21 +12,26 @@ class ManyReadersTest {
             val calls = AtomicInteger()
             val pool = Executors.newFixedThreadPool(threads)
             val start = CyclicBarrier(threads)
-            val cache = CacheOnCue.builder<Int, Int>()
-                .stripedForReaders(4096, 512, threads)
-                .source { calls.incrementAndGet(); it }
-                .build()
+            val cache =
+                CacheOnCue.builder<Int, Int>()
+                    .stripedForReaders(4096, 512, threads)
+                    .source {
+                        calls.incrementAndGet()
+                        it
+                    }
+                    .build()
             try {
                 repeat(256) { cache.get(it) }
-                val futures = List(threads) { index ->
-                    pool.submit {
-                        start.await(5, TimeUnit.SECONDS)
-                        repeat(4096) {
-                            val key = (index * 17 + it) and 255
-                            check(cache.get(key) == key)
+                val futures =
+                    List(threads) { index ->
+                        pool.submit {
+                            start.await(5, TimeUnit.SECONDS)
+                            repeat(4096) {
+                                val key = (index * 17 + it) and 255
+                                check(cache.get(key) == key)
+                            }
                         }
                     }
-                }
                 futures.forEach { it.get(8, TimeUnit.SECONDS) }
                 assertEquals(256, calls.get())
             } finally {

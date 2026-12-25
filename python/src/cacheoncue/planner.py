@@ -41,8 +41,10 @@ class Job:
         pattern = r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,3})?Z"
         if not all(re.fullmatch(pattern, ts) for ts in (self.due, self.deadline)):
             raise ValueError("Expected UTC instants")
-        return (datetime.fromisoformat(self.due).timestamp(),
-                datetime.fromisoformat(self.deadline).timestamp())
+        return (
+            datetime.fromisoformat(self.due).timestamp(),
+            datetime.fromisoformat(self.deadline).timestamp(),
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,8 +58,14 @@ class Plan:
 class PredictionClient:
     """Only background work calls the engine. Never retries a claim."""
 
-    def __init__(self, port: int, token: str, *, timeout: float = 3,
-                 clock: Callable[[], float] = time.time) -> None:
+    def __init__(
+        self,
+        port: int,
+        token: str,
+        *,
+        timeout: float = 3,
+        clock: Callable[[], float] = time.time,
+    ) -> None:
         if not 1 <= port <= 65535 or not 0 < timeout <= 60:
             raise ValueError("Invalid port or timeout")
         if not re.fullmatch(r"[A-Za-z0-9._~-]{32,256}", token):
@@ -70,14 +78,22 @@ class PredictionClient:
     def _send(self, operation: str, data: bytes) -> dict[str, Any] | None:
         connection = HTTPConnection("127.0.0.1", self._port, timeout=self._timeout)
         try:
-            connection.request("POST", "/v1/" + operation, data, {
-                "Content-Type": "application/json", "Authorization": "Bearer " + self._token,
-            })
+            connection.request(
+                "POST",
+                "/v1/" + operation,
+                data,
+                {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + self._token,
+                },
+            )
             with connection.getresponse() as response:
                 if response.status in (408, 409, 429) or response.status >= 500:
                     return None
                 if response.status != 200:
-                    raise EngineError(f"Engine rejected {operation} (HTTP {response.status})")
+                    raise EngineError(
+                        f"Engine rejected {operation} (HTTP {response.status})"
+                    )
                 raw = response.read(_LIMIT + 1)
                 if len(raw) > _LIMIT:
                     raise EngineError("Engine response exceeds size limit")
@@ -122,23 +138,39 @@ class PredictionClient:
                 if job.key not in allowed or job.tier != "HOT" or start >= end:
                     raise ValueError
             profile = reply["profile"]
-            if profile not in ("DEMAND", "ECONOMY", "COVERAGE") or (profile == "DEMAND" and jobs):
+            if profile not in ("DEMAND", "ECONOMY", "COVERAGE") or (
+                profile == "DEMAND" and jobs
+            ):
                 raise ValueError
             return Plan(scope, profile, reply["reason"], jobs)
         except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
             raise EngineError("Invalid or mismatched plan") from None
 
-    async def prepare(self, cache: AsyncCache[V], plan: Plan, job: Job,
-                      *, authorized: Callable[[str], bool]) -> bool:
+    async def prepare(
+        self,
+        cache: AsyncCache[V],
+        plan: Plan,
+        job: Job,
+        *,
+        authorized: Callable[[str], bool],
+    ) -> bool:
         """Claim immediately before local execution and recheck host authorization."""
-        if job not in plan.jobs or job.tier != "HOT" or plan.profile not in ("ECONOMY", "COVERAGE"):
+        if (
+            job not in plan.jobs
+            or job.tier != "HOT"
+            or plan.profile not in ("ECONOMY", "COVERAGE")
+        ):
             raise ValueError("Job does not belong to an active plan")
         start, end = job.window()
         if not start <= self._clock() < end or authorized(job.key) is not True:
             return False
         data = json.dumps({"scope": asdict(plan.scope), "key": job.key}).encode()
         reply = await self._post("claim", data)
-        if not reply or reply.get("admission") != "ACCEPTED" or reply.get("job") != asdict(job):
+        if (
+            not reply
+            or reply.get("admission") != "ACCEPTED"
+            or reply.get("job") != asdict(job)
+        ):
             return False
         if not start <= self._clock() < end or authorized(job.key) is not True:
             return False

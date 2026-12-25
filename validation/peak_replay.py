@@ -1,4 +1,5 @@
 """Verify calendar concurrency by direct counting, independent of the JVM sweep."""
+
 from collections import Counter
 from pathlib import Path
 import sys
@@ -12,7 +13,9 @@ FIELDS = "loads hits days moves wins losses fallback capped_wins capped_losses".
 
 def replay(folder, totals, detail):
     print("panel", "seed", *FIELDS, sep=",", file=totals)
-    print("panel", "seed", "month", "peak", "proposed_peak", *FIELDS, sep=",", file=detail)
+    print(
+        "panel", "seed", "month", "peak", "proposed_peak", *FIELDS, sep=",", file=detail
+    )
     for name in ALL:
         groups = {}
         for seed, month, rows in load(folder, name, extra=True):
@@ -23,14 +26,26 @@ def replay(folder, totals, detail):
             original = [p[0] for p in baseline(inputs, last)]
             proposal = stable(inputs, original, last)
             moves, _, wins, losses = audit(original, proposal, actual, last)
-            occupied = lambda plan: [sum(a <= d <= b for a, b in plan) for d in range(1, last+1)]
+            occupied = lambda plan: [
+                sum(a <= d <= b for a, b in plan) for d in range(1, last + 1)
+            ]
             before, after = occupied(original), occupied(proposal)
             peak, proposed = max(before), max(after)
             fallback = proposed > peak
             chosen = original if fallback else proposal
             hits = sum(a <= y <= b for (a, b), y in zip(original, actual))
             _, _, cw, cl = audit(original, chosen, actual, last)
-            values = (len(rows), hits, sum(before), moves, wins, losses, int(fallback), cw, cl)
+            values = (
+                len(rows),
+                hits,
+                sum(before),
+                moves,
+                wins,
+                losses,
+                int(fallback),
+                cw,
+                cl,
+            )
             groups.setdefault(seed, Counter()).update(dict(zip(FIELDS, values)))
             if name in NEW:
                 print(name, seed, month, peak, proposed, *values, sep=",", file=detail)

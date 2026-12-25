@@ -1,4 +1,5 @@
 """Smoke-test the isolated demo with synthetic data only."""
+
 import http.client
 import json
 import os
@@ -53,7 +54,10 @@ if mode == "disabled":
         response = conn.getresponse()
         payload = response.read()
         if os.getenv("DEMO_METRICS") == "true":
-            assert response.status == 200 and b'cacheoncue_storage_events_total{event="READ"}' in payload
+            assert (
+                response.status == 200
+                and b'cacheoncue_storage_events_total{event="READ"}' in payload
+            )
             assert b"item-42" not in payload
         else:
             assert response.status == 404

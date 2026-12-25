@@ -1,4 +1,5 @@
 """One source call for two local reads."""
+
 import asyncio
 from cacheoncue import AsyncCache
 

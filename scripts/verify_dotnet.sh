@@ -13,8 +13,8 @@ test -f "$tmp/feed/CacheOnCue.$(cat VERSION).nupkg"
 unzip -Z1 "$tmp/feed/CacheOnCue.$(cat VERSION).nupkg"
 unzip -p "$tmp/feed/CacheOnCue.$(cat VERSION).nupkg" NOTICE | cmp NOTICE -
 for project in dotnet/Checks examples/aspnet; do
-  dotnet restore "$project" --source "$tmp/feed"
-  dotnet build "$project" --configuration Release --no-restore
+    dotnet restore "$project" --source "$tmp/feed"
+    dotnet build "$project" --configuration Release --no-restore
 done
 dotnet dotnet/Checks/bin/Release/net10.0/Checks.dll
 dotnet examples/aspnet/bin/Release/net10.0/Inventory.dll --test

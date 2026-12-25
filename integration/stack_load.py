@@ -1,4 +1,5 @@
 """Open-loop loopback probe for the isolated Spring fixture."""
+
 from concurrent.futures import ThreadPoolExecutor
 import csv
 import http.client
@@ -14,7 +15,9 @@ import latency
 def request(env, path):
     client = http.client.HTTPConnection("127.0.0.1", int(env["DEMO_PORT"]), timeout=5)
     try:
-        client.request("GET", path, headers={"Authorization": "Bearer " + env["ADMIN_TOKEN"]})
+        client.request(
+            "GET", path, headers={"Authorization": "Bearer " + env["ADMIN_TOKEN"]}
+        )
         response = client.getresponse()
         body = response.read()
         if response.status != 200:
@@ -54,8 +57,14 @@ def measure(env, phase, rate, seconds, log, expected, origin):
         except (OSError, http.client.HTTPException):
             status = "transport"
         finished = time.monotonic_ns()
-        return (started - due, finished - due, status, submitted - due,
-                started - submitted, finished - started)
+        return (
+            started - due,
+            finished - due,
+            status,
+            submitted - due,
+            started - submitted,
+            finished - started,
+        )
 
     before = counts()
     if before["SOURCE_CALL"] != origin:
@@ -80,24 +89,54 @@ def measure(env, phase, rate, seconds, log, expected, origin):
         return after[key] - before[key]
 
     def p99(index):
-        return round(sorted(s[index] for s in samples)[ceil(len(samples) * .99) - 1] / 1e6, 3)
+        return round(
+            sorted(s[index] for s in samples)[ceil(len(samples) * 0.99) - 1] / 1e6, 3
+        )
 
     timeouts = sum(s[2] == "timeout" for s in samples)
     categories = ("changed", "invalid_json", "http_status", "transport")
     breakdown = [sum(s[2] == reason for s in samples) for reason in categories]
     errors = sum(breakdown)
     reused = delta("REUSED_HEAD")
-    row = [env["REVISION_REUSE"], phase, rate, len(samples), round(elapsed, 3),
-           p99(0), p99(1), timeouts, errors, delta("HOT_HIT"), delta("BACKING_HIT"),
-           reused, delta("SOURCE_CALL"), sockets, log.read_text().count("connection authorized:"), *breakdown,
-           p99(3), p99(4), p99(5), delta("READ"), *latency.tail(samples)]
+    row = [
+        env["REVISION_REUSE"],
+        phase,
+        rate,
+        len(samples),
+        round(elapsed, 3),
+        p99(0),
+        p99(1),
+        timeouts,
+        errors,
+        delta("HOT_HIT"),
+        delta("BACKING_HIT"),
+        reused,
+        delta("SOURCE_CALL"),
+        sockets,
+        log.read_text().count("connection authorized:"),
+        *breakdown,
+        p99(3),
+        p99(4),
+        p99(5),
+        delta("READ"),
+        *latency.tail(samples),
+    ]
     target = Path("build/stack.csv")
     first = not target.exists()
     with target.open("a", newline="") as output:
         writer = csv.writer(output, lineterminator="\n")
         if first:
-            writer.writerow("reuse phase rps offered seconds queue_p99_ms scheduled_p99_ms timeouts errors hot backing reused source redis_connections pg_sessions_cumulative".split() + list(categories) +
-                            ["dispatch_p99_ms", "worker_p99_ms", "http_p99_ms", "reads", *latency.FIELDS])
+            writer.writerow(
+                "reuse phase rps offered seconds queue_p99_ms scheduled_p99_ms timeouts errors hot backing reused source redis_connections pg_sessions_cumulative".split()
+                + list(categories)
+                + [
+                    "dispatch_p99_ms",
+                    "worker_p99_ms",
+                    "http_p99_ms",
+                    "reads",
+                    *latency.FIELDS,
+                ]
+            )
         writer.writerow(row)
     print("STACK", *row, flush=True)
     if timeouts or errors or delta("SOURCE_CALL") or delta("READ") != len(samples):
@@ -130,7 +169,15 @@ def run(env, log, process, stop, restart, check, full, soak=False):
                     if phase == "recovered":
                         restart()
                         check("ready")
-                    for rate in ((30, 120) if full else (30,)):
-                        measure(env, phase, rate, 10 if soak else 5 if full else 1, log, expected, origin)
+                    for rate in (30, 120) if full else (30,):
+                        measure(
+                            env,
+                            phase,
+                            rate,
+                            10 if soak else 5 if full else 1,
+                            log,
+                            expected,
+                            origin,
+                        )
             finally:
                 app.terminate()

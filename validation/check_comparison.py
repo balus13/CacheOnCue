@@ -1,4 +1,5 @@
 """Cross-check the frozen RC37 report. Optional arguments point to raw replay logs."""
+
 import csv
 from pathlib import Path
 import sys
@@ -48,10 +49,16 @@ def main(args):
         dataset = row.pop("dataset")
         values = list(map(int, row.values()))
         demand, loads, old, new, history, suggested, activity = values
-        require(old == new and all(0 <= n <= loads <= demand for n in values[2:]), dataset)
+        require(
+            old == new and all(0 <= n <= loads <= demand for n in values[2:]), dataset
+        )
         panel = [r for r in windows if r["dataset"] == dataset]
         require(len(panel) == len({r["month"] for r in panel}) == 6, dataset)
-        for key, expected in (("loads", loads), ("rc22", suggested), ("sparse", activity)):
+        for key, expected in (
+            ("loads", loads),
+            ("rc22", suggested),
+            ("sparse", activity),
+        ):
             require(sum(int(r[key]) for r in panel) == expected, dataset)
         if args:
             require(compare(dataset, *map(Path, args)) == values, dataset)

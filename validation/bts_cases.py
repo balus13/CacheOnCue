@@ -1,4 +1,5 @@
 """Extract anonymous monthly local departure events from pinned BTS archives."""
+
 from collections import defaultdict
 import csv
 from hashlib import sha256
@@ -21,12 +22,21 @@ def prepare(folder, out):
         if name != archive.name or sha256(archive.read_bytes()).hexdigest() != digest:
             raise ValueError("Unexpected archive for month " + str(month))
         with ZipFile(archive) as source:
-            member, = [f for f in source.namelist() if f.endswith(".csv")]
-            with source.open(member) as fp, TextIOWrapper(fp, encoding="utf-8-sig", newline="") as stream:
+            (member,) = [f for f in source.namelist() if f.endswith(".csv")]
+            with (
+                source.open(member) as fp,
+                TextIOWrapper(fp, encoding="utf-8-sig", newline="") as stream,
+            ):
                 rows = csv.reader(stream)
                 header = next(rows)
                 if [header[i] for i in (0, 2, 3, 9, 14, 30)] != [
-                        "Year", "Month", "DayofMonth", "Tail_Number", "Origin", "DepTime"]:
+                    "Year",
+                    "Month",
+                    "DayofMonth",
+                    "Tail_Number",
+                    "Origin",
+                    "DepTime",
+                ]:
                     raise ValueError("Unexpected schema")
                 for row in rows:
                     if row[14] not in panels or not row[30].strip():

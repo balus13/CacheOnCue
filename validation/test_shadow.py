@@ -1,4 +1,5 @@
 """Evidence corruption must not silently change a recommendation."""
+
 import csv
 import tempfile
 import unittest
@@ -14,7 +15,15 @@ class ShadowTest(unittest.TestCase):
             original = list(csv.reader(source))
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "shadow.csv"
-            for case in ("missing", "duplicate", "budget", "negative", "impossible", "order", "external"):
+            for case in (
+                "missing",
+                "duplicate",
+                "budget",
+                "negative",
+                "impossible",
+                "order",
+                "external",
+            ):
                 with self.subTest(case=case), patch.object(audit, "TARGET", target):
                     rows = [r.copy() for r in original]
                     if case == "missing":

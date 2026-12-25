@@ -1,4 +1,5 @@
 """Negative checks for the report generator using the archived study."""
+
 import csv
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -24,13 +25,19 @@ class ReportTest(unittest.TestCase):
                 list(render(target, True))
 
     def test_duplicate_policy(self):
-        self.reject("population.csv", population, lambda rows: rows[0].update(arm="SWR"))
+        self.reject(
+            "population.csv", population, lambda rows: rows[0].update(arm="SWR")
+        )
 
     def test_hidden_source_call(self):
-        self.reject("population.csv", population, lambda rows: rows[0].update(background="1"))
+        self.reject(
+            "population.csv", population, lambda rows: rows[0].update(background="1")
+        )
 
     def test_stale_push_read(self):
-        self.reject("population.csv", population, lambda rows: rows[1].update(stale_reads="1"))
+        self.reject(
+            "population.csv", population, lambda rows: rows[1].update(stale_reads="1")
+        )
 
     def test_incomplete_window(self):
         self.reject("soak.csv", soak, lambda rows: rows.pop())

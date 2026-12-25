@@ -1,4 +1,5 @@
 """Local FastAPI demo with synthetic, public inventory identifiers."""
+
 import asyncio
 from contextlib import asynccontextmanager
 from typing import Annotated

@@ -85,18 +85,19 @@ class AdaptiveMemoryTest {
     fun observersSeeEviction() = runBlocking {
         withTimeout(5000) {
             CacheOnCue.create<String, String> {
-                storage = AdaptiveMemoryStorage(1, 1)
-                source { it }
-            }.use { cache ->
-                val events = Channel<Snapshot<String>?>(Channel.UNLIMITED)
-                val watch = launch { cache.observe("a").collect { events.send(it) } }
-                check(events.receive() == null)
-                cache.get("a")
-                check(events.receive()?.value == "a")
-                cache.get("b")
-                check(events.receive() == null)
-                watch.cancelAndJoin()
-            }
+                    storage = AdaptiveMemoryStorage(1, 1)
+                    source { it }
+                }
+                .use { cache ->
+                    val events = Channel<Snapshot<String>?>(Channel.UNLIMITED)
+                    val watch = launch { cache.observe("a").collect { events.send(it) } }
+                    check(events.receive() == null)
+                    cache.get("a")
+                    check(events.receive()?.value == "a")
+                    cache.get("b")
+                    check(events.receive() == null)
+                    watch.cancelAndJoin()
+                }
         }
     }
 }

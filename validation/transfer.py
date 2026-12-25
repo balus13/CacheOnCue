@@ -1,4 +1,5 @@
 """Replay-only width transfers. Plans use inclusive (start, end) pairs."""
+
 from collections import Counter
 from pathlib import Path
 import sys
@@ -27,7 +28,9 @@ def endpoints(inputs, plans, last, width):
 def whole_prefix(left, right):
     # Never select only part of an indistinguishable tie group on either side.
     n = min(len(left), len(right))
-    while n and any(n < len(side) and side[n-1][0] == side[n][0] for side in (left, right)):
+    while n and any(
+        n < len(side) and side[n - 1][0] == side[n][0] for side in (left, right)
+    ):
         n -= 1
     return n
 
@@ -52,7 +55,9 @@ def adaptive(inputs, plans, last):
         for (_, days), (_, before), (_, after) in zip(inputs, plans, proposal):
             require(1 <= len(days) <= 12, "history length")
             if before != after:
-                total += sum(int(d <= after) - int(d <= before) for d in days) * (27720 // len(days))
+                total += sum(int(d <= after) - int(d <= before) for d in days) * (
+                    27720 // len(days)
+                )
         if total > gain:
             best, gain = proposal, total
     return best
@@ -62,10 +67,10 @@ def audit(base, candidate, actual, last):
     require(len(base) == len(candidate) == len(actual), "key count")
     delta = wins = losses = moves = days = 0
     for (a, b), (c, d), y in zip(base, candidate, actual):
-        require(1 <= a == c <= d <= last and abs(b-d) <= 2, "interval")
-        delta += d-b
+        require(1 <= a == c <= d <= last and abs(b - d) <= 2, "interval")
+        delta += d - b
         moves += b != d
-        days += max(0, d-b)
+        days += max(0, d - b)
         wins += b < y <= d
         losses += d < y <= b
     require(delta == 0, "exposure")
@@ -102,26 +107,39 @@ def experiment(folder, name, trace):
         fixed = stable(inputs, base, last)
         require(fixed == stable(inputs[::-1], base[::-1], last)[::-1], "permutation")
         flex = adaptive(inputs, base, last)
-        require(flex == adaptive(inputs[::-1], base[::-1], last)[::-1], "adaptive order")
+        require(
+            flex == adaptive(inputs[::-1], base[::-1], last)[::-1], "adaptive order"
+        )
         enabled = guard.enabled(seed, month)
         shadow = audit(base, flex, actual, last)
         guard.close(shadow[2] - shadow[3])
         print(name, seed, month, int(enabled), *shadow, sep=",", file=trace)
-        yield seed, month, len(base), sum(a <= y <= b for (a,b), y in zip(base, actual)), sum(
-            b-a+1 for a,b in base), sum(x != y for x,y in zip(old, rev)), {
-            "rc52": audit(base, old, actual, last),
-            "adaptive": shadow,
-            "guarded": shadow if enabled else (0, 0, 0, 0),
-            "stable": audit(base, fixed, actual, last),
-        }
+        yield (
+            seed,
+            month,
+            len(base),
+            sum(a <= y <= b for (a, b), y in zip(base, actual)),
+            sum(b - a + 1 for a, b in base),
+            sum(x != y for x, y in zip(old, rev)),
+            {
+                "rc52": audit(base, old, actual, last),
+                "adaptive": shadow,
+                "guarded": shadow if enabled else (0, 0, 0, 0),
+                "stable": audit(base, fixed, actual, last),
+            },
+        )
 
 
 def report(folder, names, trace):
     print("dataset,seed,month,enabled,moved,days,wins,losses", file=trace)
-    print("dataset,seed,policy,loads,hits,exposure,reversed_changes,moved,days,wins,losses")
+    print(
+        "dataset,seed,policy,loads,hits,exposure,reversed_changes,moved,days,wins,losses"
+    )
     for name in names:
         groups = {}
-        for seed, _, n, hits, exposure, changes, trials in experiment(folder, name, trace):
+        for seed, _, n, hits, exposure, changes, trials in experiment(
+            folder, name, trace
+        ):
             for label, values in trials.items():
                 total = groups.setdefault((seed, label), Counter())
                 total.update(dict(enumerate((n, hits, exposure, changes, *values))))

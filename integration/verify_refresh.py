@@ -1,4 +1,5 @@
 """Validate the entire accelerated refresh log, including interrupted runs."""
+
 import csv
 import math
 import os
@@ -24,13 +25,25 @@ def verify(path, cycles):
         phase = ("healthy", "outage", "recovered")[index % 3]
         if (int(row["cycle"]), row["phase"]) != (index // 3 + 1, phase):
             raise ValueError(f"Out of order at phase {index + 1}")
-        reads, first, last, total, hot, backing = (int(row[key]) for key in FIELDS[2:-1])
+        reads, first, last, total, hot, backing = (
+            int(row[key]) for key in FIELDS[2:-1]
+        )
         latency = float(row["p99_ms"])
-        if (None in row or reads != 600 or min(hot, backing) < 0 or hot + backing != reads
-                or (hot == 0) != (phase == "outage") or not math.isfinite(latency) or latency < 0):
+        if (
+            None in row
+            or reads != 600
+            or min(hot, backing) < 0
+            or hot + backing != reads
+            or (hot == 0) != (phase == "outage")
+            or not math.isfinite(latency)
+            or latency < 0
+        ):
             raise ValueError(f"Bad traffic or latency at phase {index + 1}")
-        if not (previous <= first <= last <= total <= last + 1 and
-                last - previous >= 2 and total >= calls):
+        if not (
+            previous <= first <= last <= total <= last + 1
+            and last - previous >= 2
+            and total >= calls
+        ):
             raise ValueError(f"Bad revision at phase {index + 1}")
         previous, calls, peak = last, total, max(latency, peak)
     return len(data) * 600, calls, peak

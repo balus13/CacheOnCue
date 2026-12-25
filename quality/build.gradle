@@ -10,7 +10,15 @@ dependencies { analyzer 'io.gitlab.arturbosch.detekt:detekt-cli:1.23.8' }
 def runtime = fileTree('..') {
     include 'framework/*/src/main/kotlin/**/*.kt', 'framework/*/src/boot3/kotlin/**/*.kt', 'core/src/**/*.kt'
 }
+def formatted = fileTree('..') {
+    include '**/*.kt', '**/*.java'
+    exclude '**/build/**', '**/.gradle/**', '**/node_modules/**', '**/.git/**', '**/.tools/**', '**/.servers/**', '**/.venv/**'
+}
 spotless {
+    java {
+        target fileTree("build/runtime") { include "**/*.java" }
+        googleJavaFormat('1.25.2').aosp()
+    }
     kotlin {
         target fileTree("build/runtime") { include "**/*.kt" }
         ktfmt('0.54').kotlinlangStyle()
@@ -25,11 +33,11 @@ tasks.register('detekt', JavaExec) {
 
 // Keep tooling isolated from the runtime build and never rewrite the checkout.
 tasks.register('stageSources', Sync) {
-    from runtime
+    from formatted
     into layout.buildDirectory.dir('runtime')
     doLast {
         if (runtime.files.empty) throw new GradleException("Missing runtime sources")
-        println "Checking ${runtime.files.size()} Kotlin files"
+        println "Checking ${formatted.files.size()} Kotlin and Java files"
     }
 }
-tasks.matching { it.name == 'spotlessKotlin' }.configureEach { dependsOn 'stageSources' }
+tasks.matching { it.name in ['spotlessKotlin', 'spotlessJava'] }.configureEach { dependsOn 'stageSources' }

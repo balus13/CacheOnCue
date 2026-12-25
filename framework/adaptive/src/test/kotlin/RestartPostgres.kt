@@ -7,7 +7,8 @@ import kotlinx.coroutines.runBlocking
 
 /** Run seed and recover in separate JVMs with a database restart between phases. */
 object RestartPostgres {
-    @JvmStatic fun main(args: Array<String>) = runBlocking {
+    @JvmStatic
+    fun main(args: Array<String>) = runBlocking {
         require(args.size == 3)
         val pg = Class.forName("org.postgresql.ds.PGSimpleDataSource")
         val pool = pg.getConstructor().newInstance() as DataSource
@@ -24,7 +25,9 @@ object RestartPostgres {
                 check(store.find(key)!!.item.revision == 2L)
                 val ui = DisplayReads(store, { Revisioned("after", 7) }, { true })
                 val frames = ui.open(key).toList()
-                check(frames.map { it.state } == listOf(DisplayState.CHECKING, DisplayState.CONFIRMED))
+                check(
+                    frames.map { it.state } == listOf(DisplayState.CHECKING, DisplayState.CONFIRMED)
+                )
                 check(frames.map { it.value } == listOf("before", "after"))
                 check(store.find(key)!!.item.revision == 7L)
             }

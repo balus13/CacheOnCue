@@ -1,4 +1,5 @@
 import io.github.balus13.cacheoncue.prediction.PairedWindows;
+
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.time.YearMonth;
@@ -19,23 +20,27 @@ public class VerifyPairs {
             var end = new int[count];
             for (int i = 0; i < count; i++) {
                 var row = reader.readLine().split(" ");
-                inputs.add(new PairedWindows.Input(month.atDay(Integer.parseInt(row[0])),
-                    Arrays.stream(row[1].split(",")).map(Integer::valueOf).toList()));
+                inputs.add(
+                        new PairedWindows.Input(
+                                month.atDay(Integer.parseInt(row[0])),
+                                Arrays.stream(row[1].split(",")).map(Integer::valueOf).toList()));
                 start[i] = Integer.parseInt(row[2]);
                 end[i] = Integer.parseInt(row[3]);
             }
             var result = PairedWindows.plan(month, inputs);
             if (result.size() != count) throw new AssertionError("missing keys");
             for (int i = 0; i < count; i++) {
-                if (!result.get(i).getStart().equals(month.atDay(start[i])) ||
-                    !result.get(i).getEndInclusive().equals(month.atDay(end[i]))) {
+                if (!result.get(i).getStart().equals(month.atDay(start[i]))
+                        || !result.get(i).getEndInclusive().equals(month.atDay(end[i]))) {
                     throw new AssertionError("batch " + batches + " key " + i);
                 }
             }
             keys += count;
             batches++;
         }
-        if (batches != Integer.parseInt(args[0]) || keys == 0) throw new AssertionError("incomplete stream");
-        System.out.println("PASS JVM and Python agree on " + batches + " batches and " + keys + " windows");
+        if (batches != Integer.parseInt(args[0]) || keys == 0)
+            throw new AssertionError("incomplete stream");
+        System.out.println(
+                "PASS JVM and Python agree on " + batches + " batches and " + keys + " windows");
     }
 }

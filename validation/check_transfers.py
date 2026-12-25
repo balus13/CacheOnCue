@@ -1,4 +1,5 @@
 """Cross-check frozen transfers against prior baselines and monthly feedback."""
+
 from collections import Counter, defaultdict
 
 from forecast_audit import DEVELOPMENT, REFERENCE, require, tables
@@ -31,9 +32,15 @@ def check(rows, trace):
         key = "stack", int(r["seed"])
         stack[key].update(loads=int(r["loads"]), hits=int(r["hits"]))
     for seed in range(212, 232):
-        for name, first in [("wiki", "2007-07"), ("titles", "2016-07"), ("stack", "2015-09")]:
+        for name, first in [
+            ("wiki", "2007-07"),
+            ("titles", "2016-07"),
+            ("stack", "2015-09"),
+        ]:
             year, month = map(int, first.split("-"))
-            months[name, seed] = {f"{year+i//12}-{i%12+1:02}" for i in range(month-1, month+5)}
+            months[name, seed] = {
+                f"{year + i // 12}-{i % 12 + 1:02}" for i in range(month - 1, month + 5)
+            }
     expected = {(k, p) for k in months for p in POLICIES}
     require(len(expected) == 1680 and len(stack) == 20, "panel count")
     sums = defaultdict(Counter)
@@ -58,20 +65,25 @@ def check(rows, trace):
         policy = row["policy"]
         require((key, policy) in expected, key)
         expected.remove((key, policy))
-        n, hits, exposure, flips = (int(row[k]) for k in ("loads","hits","exposure","reversed_changes"))
+        n, hits, exposure, flips = (
+            int(row[k]) for k in ("loads", "hits", "exposure", "reversed_changes")
+        )
         if name == "stack":
-            require((n,hits) == (stack[key]["loads"], stack[key]["hits"]), key)
-        require(base.setdefault(key, (n,hits,exposure)) == (n,hits,exposure), key)
-        require(0 <= flips <= n and n <= exposure <= 7*n, key)
+            require((n, hits) == (stack[key]["loads"], stack[key]["hits"]), key)
+        require(base.setdefault(key, (n, hits, exposure)) == (n, hits, exposure), key)
+        require(0 <= flips <= n and n <= exposure <= 7 * n, key)
         data = values(row)
-        require(data["moved"] <= n and data["wins"] <= n-hits and data["losses"] <= hits, key)
+        require(
+            data["moved"] <= n and data["wins"] <= n - hits and data["losses"] <= hits,
+            key,
+        )
         delta = data["wins"] - data["losses"]
         if policy in ("adaptive", "guarded"):
             require(data == sums[key, policy], key)
         else:
             require(data["days"] == data["moved"], key)
         if policy == "rc52" and name != "stack":
-            require((hits+delta, data["moved"]) == width[key], key)
+            require((hits + delta, data["moved"]) == width[key], key)
         net["dev" if name in DEVELOPMENT else name, seed, policy] += delta
     require(not expected, "missing results")
     for (group, seed, policy), delta in net.items():

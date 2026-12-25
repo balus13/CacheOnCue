@@ -1,4 +1,5 @@
 """Replay a delayed per-dataset choice. No current-month label controls the decision."""
+
 import csv
 from collections import defaultdict, deque
 from pathlib import Path
@@ -12,7 +13,9 @@ def choices(rows):
         index = 12 * year + month
         if previous is not None and index != previous + 1:
             raise ValueError("Expected consecutive closed months")
-        method = "recent-history" if len(prior) == 3 and sum(prior) > 0 else "by-history"
+        method = (
+            "recent-history" if len(prior) == 3 and sum(prior) > 0 else "by-history"
+        )
         yield method
         prior.append(int(row["recent-history"]) - int(row["by-history"]))
         previous = index
@@ -32,11 +35,15 @@ if __name__ == "__main__":
         for i, method in enumerate(selected):
             trial = [dict(r) for r in rows]
             trial[i].update({"recent-history": "0", "by-history": "1000000"})
-            if list(choices(trial))[:i+1] != selected[:i+1]:
+            if list(choices(trial))[: i + 1] != selected[: i + 1]:
                 raise ValueError("A label changed a decision before it closed")
             row = rows[i]
-            group = "extra" if name in ("movielens2000", "movielens2001") else "original"
-            values = [int(row[k]) for k in ("loads", "by-history", "recent-history", method)]
-            totals[group] = [a+b for a, b in zip(totals[group], values)]
+            group = (
+                "extra" if name in ("movielens2000", "movielens2001") else "original"
+            )
+            values = [
+                int(row[k]) for k in ("loads", "by-history", "recent-history", method)
+            ]
+            totals[group] = [a + b for a, b in zip(totals[group], values)]
     for group, values in totals.items():
         print(group, "loads, history, recent, delayed", *values)

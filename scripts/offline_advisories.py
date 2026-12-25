@@ -1,4 +1,5 @@
 """Compare Maven or npm OSV explicit version lists with local inventories."""
+
 from pathlib import Path
 import argparse
 import hashlib
@@ -9,10 +10,17 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("database", type=Path)
 parser.add_argument("--inventory", type=Path, action="append")
 parser.add_argument("--sha256", help="Require a previously reviewed OSV archive digest")
-parser.add_argument("--npm", action="store_true", help="Check the npm lock inventory from private_audit.py")
+parser.add_argument(
+    "--npm",
+    action="store_true",
+    help="Check the npm lock inventory from private_audit.py",
+)
 args = parser.parse_args()
 ecosystem = "npm" if args.npm else "Maven"
-if args.sha256 and hashlib.sha256(args.database.read_bytes()).hexdigest() != args.sha256:
+if (
+    args.sha256
+    and hashlib.sha256(args.database.read_bytes()).hexdigest() != args.sha256
+):
     raise ValueError("Unexpected OSV database digest")
 graphs = {}
 for path in args.inventory or [Path("build/audit.json")]:
@@ -59,7 +67,13 @@ if seen == 0:
     raise ValueError(f"No {ecosystem} records")
 for path, graph in graphs.items():
     matches = sorted(issue for issue in issues if issue[:2] in graph)
-    print(path, f"Explicit {ecosystem} version matches", len(matches), "coordinates checked", len(graph))
+    print(
+        path,
+        f"Explicit {ecosystem} version matches",
+        len(matches),
+        "coordinates checked",
+        len(graph),
+    )
     for issue in matches:
         print(*issue)
 if issues:

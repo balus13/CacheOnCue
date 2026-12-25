@@ -1,4 +1,5 @@
 """Generate a supplemental single-key oracle without changing the v1 fixtures."""
+
 import csv
 import random
 import sys
@@ -13,8 +14,16 @@ now = calls = 0
 verified = None
 # Each block starts with a fresh value. Hit exactly at maxAge, reload
 # just beyond it, then roll back and force an invalidation at equal time.
-edges = ((0, "REFRESH"), (0, "READ"), (59, "READ"), (60, "READ"),
-         (61, "READ"), (60, "READ"), (60, "INVALIDATE_READ"), (120, "READ"))
+edges = (
+    (0, "REFRESH"),
+    (0, "READ"),
+    (59, "READ"),
+    (60, "READ"),
+    (61, "READ"),
+    (60, "READ"),
+    (60, "INVALIDATE_READ"),
+    (120, "READ"),
+)
 for i in range(2048):
     now += rng.choice((-61, -1, 0, 1, 30, 59, 60, 61, 3600))
     op = rng.choice(("READ",) * 8 + ("REFRESH", "INVALIDATE_READ"))

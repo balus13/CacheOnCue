@@ -1,4 +1,5 @@
 """Time replay-only alternatives, excluding file reads and SDK forecasting."""
+
 from pathlib import Path
 from statistics import median
 from time import perf_counter_ns
@@ -8,12 +9,17 @@ from forecast_audit import DEVELOPMENT, ensemble, load, month_length, require, s
 
 
 def main(folder):
-    rows = [(o, c, h, month_length(m)) for dataset in DEVELOPMENT
-            for seed, m, group in load(folder, dataset) if seed == 212 for o, c, h, _ in group]
+    rows = [
+        (o, c, h, month_length(m))
+        for dataset in DEVELOPMENT
+        for seed, m, group in load(folder, dataset)
+        if seed == 212
+        for o, c, h, _ in group
+    ]
     require(len(rows) == 9510, "development budget")
     results = {"segment": [], "vote": []}
     for round_id in range(12):
-        for mode in (("segment", "vote") if round_id % 2 == 0 else ("vote", "segment")):
+        for mode in ("segment", "vote") if round_id % 2 == 0 else ("vote", "segment"):
             start = perf_counter_ns()
             if mode == "segment":
                 checksum = sum(segment(c, h) == "regular" for _, c, h, _ in rows)

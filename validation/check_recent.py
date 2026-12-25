@@ -1,4 +1,5 @@
 """Check paired budgets and report the cost of narrower windows and shorter lists."""
+
 import csv
 from collections import defaultdict
 from pathlib import Path
@@ -6,9 +7,24 @@ import sys
 
 base = Path(__file__).parent
 methods = ["by-day", "by-history", "recent-history", "reduced-day", "reduced-history"]
-fields = ["dataset", "month", "loads", *methods[:3], "reduced", *methods[3:], "days_saved", "missed"]
-old = {(r["dataset"], r["month"]): r for r in csv.DictReader((base / "history.csv").open())}
-fresh = {(f"movielens{year}", f"{year}-{m:02d}") for year in (2000, 2001) for m in range(6, 12)}
+fields = [
+    "dataset",
+    "month",
+    "loads",
+    *methods[:3],
+    "reduced",
+    *methods[3:],
+    "days_saved",
+    "missed",
+]
+old = {
+    (r["dataset"], r["month"]): r for r in csv.DictReader((base / "history.csv").open())
+}
+fresh = {
+    (f"movielens{year}", f"{year}-{m:02d}")
+    for year in (2000, 2001)
+    for m in range(6, 12)
+}
 expected = set(old) | fresh
 
 
@@ -51,9 +67,21 @@ for name, month, *values in rows:
         raise ValueError(key)
     seen.add(key)
     n, day, history, recent, cap, d, h, saved, lost = numbers = list(map(int, values))
-    if min(numbers) < 0 or max(day, history, recent) > n or cap != 3*n//4 or max(d,h) > cap:
+    if (
+        min(numbers) < 0
+        or max(day, history, recent) > n
+        or cap != 3 * n // 4
+        or max(d, h) > cap
+    ):
         raise ValueError(key)
-    if h > history or history-h > n-cap or d > day or day-d > n-cap or lost > min(history,saved) or saved > 4*n:
+    if (
+        h > history
+        or history - h > n - cap
+        or d > day
+        or day - d > n - cap
+        or lost > min(history, saved)
+        or saved > 4 * n
+    ):
         raise ValueError(key)
     if key in old and [n, day, history] != [int(old[key][k]) for k in fields[2:5]]:
         raise ValueError("RC12 control changed")

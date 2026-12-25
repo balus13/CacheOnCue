@@ -4,6 +4,7 @@ import io.github.balus13.cacheoncue.adaptive.DispatchBudget;
 import io.github.balus13.cacheoncue.adaptive.PrefetchProfile;
 import io.github.balus13.cacheoncue.cohorts.PreparationWindow;
 import io.github.balus13.cacheoncue.prediction.*;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -12,36 +13,53 @@ import java.util.*;
 
 public final class Conformance {
     private static void cacheTrace(Path root) throws IOException {
-        var clock = new Clock() {
-            Instant now = Instant.EPOCH;
+        var clock =
+                new Clock() {
+                    Instant now = Instant.EPOCH;
 
-            public ZoneId getZone() { return ZoneOffset.UTC; }
-            public Clock withZone(ZoneId zone) { return Clock.fixed(now, zone); }
-            public Instant instant() { return now; }
-        };
+                    public ZoneId getZone() {
+                        return ZoneOffset.UTC;
+                    }
+
+                    public Clock withZone(ZoneId zone) {
+                        return Clock.fixed(now, zone);
+                    }
+
+                    public Instant instant() {
+                        return now;
+                    }
+                };
         var calls = new java.util.concurrent.atomic.AtomicInteger();
-        try (var cache = io.github.balus13.cacheoncue.jdk.CacheOnCue.<String, Integer>builder()
-                .clock(clock).maxAge(Duration.ofSeconds(60)).withoutBackgroundRefresh()
-                .source(key -> calls.incrementAndGet()).build()) {
+        try (var cache =
+                io.github.balus13.cacheoncue.jdk.CacheOnCue.<String, Integer>builder()
+                        .clock(clock)
+                        .maxAge(Duration.ofSeconds(60))
+                        .withoutBackgroundRefresh()
+                        .source(key -> calls.incrementAndGet())
+                        .build()) {
             for (var row : cases(root, "cache", 7)) {
                 clock.now = seconds(row[1]);
-                int result = switch (row[2]) {
-                    case "READ" -> cache.get("x");
-                    case "REFRESH" -> cache.refresh("x").getValue();
-                    case "INVALIDATE_READ" -> {
-                        cache.invalidate("x");
-                        yield cache.get("x");
-                    }
-                    default -> throw new AssertionError(row[2]);
-                };
+                int result =
+                        switch (row[2]) {
+                            case "READ" -> cache.get("x");
+                            case "REFRESH" -> cache.refresh("x").getValue();
+                            case "INVALIDATE_READ" -> {
+                                cache.invalidate("x");
+                                yield cache.get("x");
+                            }
+                            default -> throw new AssertionError(row[2]);
+                        };
                 check(row, Integer.toString(result));
             }
         }
     }
 
     private static List<String[]> cases(Path root, String name, int count) throws IOException {
-        var rows = Files.readAllLines(root.resolve(name + ".csv")).stream()
-                .skip(1).map(line -> line.split(",", -1)).toList();
+        var rows =
+                Files.readAllLines(root.resolve(name + ".csv")).stream()
+                        .skip(1)
+                        .map(line -> line.split(",", -1))
+                        .toList();
         if (rows.size() != count) {
             throw new AssertionError("Missing or extra cases in " + name);
         }
@@ -55,11 +73,19 @@ public final class Conformance {
         var payments = new ArrayList<Observation<String>>();
         for (String day : row[3].split("[|]")) {
             var time = LocalDate.parse(day).atTime(LocalTime.NOON).atZone(zone).toInstant();
-            payments.add(new Observation<>(row[0], Integer.toString(payments.size()),
-                    time, time, Signal.CYCLE, false, false));
+            payments.add(
+                    new Observation<>(
+                            row[0],
+                            Integer.toString(payments.size()),
+                            time,
+                            time,
+                            Signal.CYCLE,
+                            false,
+                            false));
         }
-        var prediction = new MonthlyPredictor().predict(
-                row[0], payments, window, Boolean.parseBoolean(row[4]));
+        var prediction =
+                new MonthlyPredictor()
+                        .predict(row[0], payments, window, Boolean.parseBoolean(row[4]));
         if (prediction instanceof Prediction.Skipped skipped) {
             return skipped.getReason().name();
         }
@@ -67,11 +93,16 @@ public final class Conformance {
         var result = new StringJoiner("|").add(date.toString());
         for (int days : new int[] {3, 1}) {
             var tier = days == 3 ? Tier.BACKING : Tier.HOT;
-            var interval = new PreparationWindow(days, tier, LocalTime.of(1, 0), LocalTime.of(5, 0))
-                    .resolve(date, zone, cutoff);
+            var interval =
+                    new PreparationWindow(days, tier, LocalTime.of(1, 0), LocalTime.of(5, 0))
+                            .resolve(date, zone, cutoff);
             if (interval != null) {
-                result.add(tier.name() + ":" + interval.getFirst().getEpochSecond()
-                        + ":" + interval.getSecond().getEpochSecond());
+                result.add(
+                        tier.name()
+                                + ":"
+                                + interval.getFirst().getEpochSecond()
+                                + ":"
+                                + interval.getSecond().getEpochSecond());
             }
         }
         return result.toString();
@@ -96,9 +127,17 @@ public final class Conformance {
         }
         var budgets = new HashMap<String, DispatchBudget<String>>();
         for (var row : cases(root, "admission", 11)) {
-            var budget = budgets.computeIfAbsent(row[1], source -> new DispatchBudget<>(
-                    source, Instant.EPOCH, Instant.ofEpochSecond(7200),
-                    Integer.parseInt(row[2]), Integer.parseInt(row[3]), key -> source));
+            var budget =
+                    budgets.computeIfAbsent(
+                            row[1],
+                            source ->
+                                    new DispatchBudget<>(
+                                            source,
+                                            Instant.EPOCH,
+                                            Instant.ofEpochSecond(7200),
+                                            Integer.parseInt(row[2]),
+                                            Integer.parseInt(row[3]),
+                                            key -> source));
             var job = new Preparation<>(row[4], Tier.HOT, seconds(row[6]), seconds(row[7]));
             check(row, budget.claim(job, seconds(row[5]), PrefetchProfile.valueOf(row[8])).name());
         }

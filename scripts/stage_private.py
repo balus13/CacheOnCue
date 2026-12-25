@@ -1,4 +1,5 @@
 """Assemble a local, checksum-verified kit. No registry or upload client."""
+
 from pathlib import Path
 from hashlib import sha256
 from zipfile import ZipFile, ZIP_DEFLATED
@@ -51,7 +52,11 @@ for name in ("LICENSE", "NOTICE", "SECURITY.md", "site/index.html", "build/audit
     add(root / name, name)
 if set(entries) != expected_names():
     raise ValueError("Unexpected package or Maven module inventory")
-manifest = {"version": version, "private": True, "sha256": {k: v[1] for k, v in entries.items()}}
+manifest = {
+    "version": version,
+    "private": True,
+    "sha256": {k: v[1] for k, v in entries.items()},
+}
 target = build / f"CacheOnCue-{version}-private.zip"
 with tempfile.TemporaryDirectory(dir=build) as tmp:
     file = Path(tmp) / target.name
@@ -60,7 +65,10 @@ with tempfile.TemporaryDirectory(dir=build) as tmp:
             out.write(path, name)
         out.writestr("manifest.json", json.dumps(manifest, indent=2, sort_keys=True))
     with ZipFile(file) as archive:
-        if archive.testzip() or any(sha256(archive.read(k)).hexdigest() != v for k, v in manifest["sha256"].items()):
+        if archive.testzip() or any(
+            sha256(archive.read(k)).hexdigest() != v
+            for k, v in manifest["sha256"].items()
+        ):
             raise ValueError("Private kit verification failed")
     os.replace(file, target)
 print("PRIVATE_KIT", target.name, len(entries), sha256(target.read_bytes()).hexdigest())

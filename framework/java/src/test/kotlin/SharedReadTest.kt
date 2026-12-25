@@ -7,19 +7,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class SharedReadTest {
-    @Test(timeout = 20000)
-    fun concurrentReadersRespectCompletedMutations() = checkMutations(false)
+    @Test(timeout = 20000) fun concurrentReadersRespectCompletedMutations() = checkMutations(false)
 
-    @Test(timeout = 20000)
-    fun stripedReadersRespectCompletedMutations() = checkMutations(true)
+    @Test(timeout = 20000) fun stripedReadersRespectCompletedMutations() = checkMutations(true)
 
     private fun checkMutations(striped: Boolean) {
         val generation = AtomicInteger()
         val readers = Executors.newFixedThreadPool(4)
         val cache =
-            CacheOnCue.builder<String, Int>().apply {
-                if (striped) stripedCapacity(64, 16, 8)
-            }.source { generation.incrementAndGet() }.build()
+            CacheOnCue.builder<String, Int>()
+                .apply { if (striped) stripedCapacity(64, 16, 8) }
+                .source { generation.incrementAndGet() }
+                .build()
         try {
             val ready = CountDownLatch(4)
             val stop = CountDownLatch(1)
@@ -79,11 +78,9 @@ class SharedReadTest {
             }
     }
 
-    @Test(timeout = 10000)
-    fun aPublishedHitExpires() = checkExpiry(false)
+    @Test(timeout = 10000) fun aPublishedHitExpires() = checkExpiry(false)
 
-    @Test(timeout = 10000)
-    fun stripedHitExpires() = checkExpiry(true)
+    @Test(timeout = 10000) fun stripedHitExpires() = checkExpiry(true)
 
     private fun checkExpiry(striped: Boolean) {
         val calls = AtomicInteger()

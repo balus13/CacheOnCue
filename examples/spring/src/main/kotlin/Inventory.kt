@@ -30,7 +30,8 @@ fun main(args: Array<String>) {
 
 @RestController
 @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(
-    name = ["demo.metrics"], havingValue = "true"
+    name = ["demo.metrics"],
+    havingValue = "true",
 )
 class StorageExport(private val cache: TieredCache<String>) {
     @GetMapping("/internal/metrics", produces = ["text/plain;version=0.0.4;charset=utf-8"])

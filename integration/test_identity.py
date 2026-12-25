@@ -17,16 +17,33 @@ class TrialIdentity(unittest.TestCase):
             for part in ("api", "core", "storage", "spring-boot4-starter"):
                 (lib / f"cacheoncue-{part}-v.jar").touch()
             (root / "integration").mkdir()
-            for module in ("trial_identity", "soak", "probe", "stack_load", "latency", "verify_soak"):
+            for module in (
+                "trial_identity",
+                "soak",
+                "probe",
+                "stack_load",
+                "latency",
+                "verify_soak",
+            ):
                 (root / "integration" / f"{module}.py").touch()
             (root / "build").mkdir()
             csv = root / "build/stack.csv"
             csv.write_bytes(b"fixture")
             identity = identify(root)
             save(root, identity, 720, 86400 * 10**9)
-            report = dict(status="verified", cycles=720, sha256=digest(csv), slowest_percent={"requests": 1})
+            report = dict(
+                status="verified",
+                cycles=720,
+                sha256=digest(csv),
+                slowest_percent={"requests": 1},
+            )
             self.assertEqual(check_day(root, root, report)["version"], "v")
-            for patch in (dict(status="partial"), dict(cycles=1), dict(sha256="other"), dict(slowest_percent=None)):
+            for patch in (
+                dict(status="partial"),
+                dict(cycles=1),
+                dict(sha256="other"),
+                dict(slowest_percent=None),
+            ):
                 with self.assertRaises(ValueError):
                     check_day(root, root, dict(report, **patch))
             path = root / "build/trial.json"

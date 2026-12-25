@@ -1,4 +1,5 @@
 """Verify saved P6 aggregates without importing the simulator or NumPy."""
+
 import csv
 import math
 from pathlib import Path
@@ -6,8 +7,11 @@ from statistics import fmean
 
 ROOT = Path(__file__).resolve().parents[1] / "research"
 METRICS = "score fast stale sync prep verify total worst_cohort".split()
-GROUPS = {(r, m) for r in ("stable", "outage", "drift")
-          for m in ("OPEN", "EMPIRICAL", "WILSON", "STRICT", "SINGLE")}
+GROUPS = {
+    (r, m)
+    for r in ("stable", "outage", "drift")
+    for m in ("OPEN", "EMPIRICAL", "WILSON", "STRICT", "SINGLE")
+}
 
 
 def read(name):
@@ -33,8 +37,11 @@ def main():
         check(values["sync"] + values["verify"], 84, label + " reads")
         check(values["total"], 84 + values["prep"], label + " calls")
         cost = (4 * (values["prep"] + values["sync"]) + 2 * values["verify"]) / 84
-        check(values["score"], values["fast"] - 2 * values["stale"] - cost,
-              label + " score")
+        check(
+            values["score"],
+            values["fast"] - 2 * values["stale"] - cost,
+            label + " score",
+        )
 
     seen = set()
     for row in read("summary.csv"):
@@ -45,8 +52,11 @@ def main():
         rows = groups[key].values()
         for k in METRICS:
             check(float(row[k]), fmean(r[k] for r in rows), f"{key} {k}")
-        check(int(row["seeds_above_2pct"]), sum(r["stale"] > 2 for r in rows),
-              f"{key} trials over 2%")
+        check(
+            int(row["seeds_above_2pct"]),
+            sum(r["stale"] > 2 for r in rows),
+            f"{key} trials over 2%",
+        )
     if seen != GROUPS:
         raise SystemExit(f"Missing summaries {GROUPS - seen}")
     print("PASS 450 observations and 15 summaries across 30 paired seeds")

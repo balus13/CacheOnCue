@@ -12,7 +12,9 @@ jars() {
     version=$(cat "$root/VERSION")
     for name in api core java billing cohorts prediction; do
         file="$root/framework/$name/build/libs/cacheoncue-$name-$version.jar"
-        test -f "$file" || { echo "Missing $file" >&2; return 1; }
+        test -f "$file" || {
+            echo "Missing $file" >&2; return 1
+        }
         printf '%s:' "$file"
     done
     printf '%s' "$tools/kotlin-stdlib-2.1.21.jar:$tools/kotlinx-coroutines-core-jvm-1.8.0.jar"

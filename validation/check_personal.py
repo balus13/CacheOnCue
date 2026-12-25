@@ -1,4 +1,5 @@
 """Pair RC38 timing and ordering changes with the frozen RC37 incumbent by month and order."""
+
 import csv
 from pathlib import Path
 import sys
@@ -30,9 +31,16 @@ def main(logs):
                 kind, seed, month, loads, hits, moves, gained, lost = line.split()
                 key = dataset, int(seed), month
                 require(baseline[key] == (int(loads), int(hits)), key)
-                require((kind == "LOCAL" and key not in changes) or
-                        (kind == "ORDER" and len(changes.get(key, ())) == 3), key)
-                changes[key] = changes.get(key, ()) + (int(moves), int(gained), int(lost))
+                require(
+                    (kind == "LOCAL" and key not in changes)
+                    or (kind == "ORDER" and len(changes.get(key, ())) == 3),
+                    key,
+                )
+                changes[key] = changes.get(key, ()) + (
+                    int(moves),
+                    int(gained),
+                    int(lost),
+                )
     else:
         with TARGET.open() as source:
             rows = csv.reader(source)
@@ -48,11 +56,26 @@ def main(logs):
         require(0 <= gained <= loads - hits and 0 <= lost <= hits, key)
         require(gained + lost <= moves <= loads, key)
         require(0 <= added <= swaps <= loads, key)
-        require(0 <= removed <= min(swaps, hits) and swaps - removed <= loads - hits, key)
-        values = loads, hits, moves, gained, lost, hits + gained - lost, swaps, added, removed, hits + added - removed
+        require(
+            0 <= removed <= min(swaps, hits) and swaps - removed <= loads - hits, key
+        )
+        values = (
+            loads,
+            hits,
+            moves,
+            gained,
+            lost,
+            hits + gained - lost,
+            swaps,
+            added,
+            removed,
+            hits + added - removed,
+        )
         prior = totals.get(key[1], (0,) * len(values))
         totals[key[1]] = tuple(a + b for a, b in zip(prior, values))
-    require(totals[212] == (9510, 7200, 170, 22, 26, 7196, 1106, 716, 727, 7189), "seed 212")
+    require(
+        totals[212] == (9510, 7200, 170, 22, 26, 7196, 1106, 716, 727, 7189), "seed 212"
+    )
     require(set(totals) == set(range(212, 232)), "orders")
     if logs:
         with TARGET.open("w", newline="") as target:
@@ -62,8 +85,18 @@ def main(logs):
                 writer.writerow((*key, *changes[key]))
     deltas = [v[5] - v[1] for v in totals.values()]
     order = [v[-1] - v[1] for v in totals.values()]
-    print("PASS personal timing paired months", len(changes), "seed 212", totals[212],
-          "net range", min(deltas), max(deltas), "order range", min(order), max(order))
+    print(
+        "PASS personal timing paired months",
+        len(changes),
+        "seed 212",
+        totals[212],
+        "net range",
+        min(deltas),
+        max(deltas),
+        "order range",
+        min(order),
+        max(order),
+    )
 
 
 if __name__ == "__main__":

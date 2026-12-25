@@ -1,4 +1,5 @@
 """Rebuild the private release candidate from its own packaged source."""
+
 import hashlib
 import os
 from pathlib import Path
@@ -12,11 +13,28 @@ ROOT = Path(__file__).resolve().parents[1]
 GROUP = "io.github.balus13.cacheoncue"
 VERSION = (ROOT / "VERSION").read_text().strip()
 PREFIX = f"CacheOnCue-{VERSION}"
-MODULES = ("api", "core", "prediction", "cohorts", "adaptive", "scheduler", "storage",
-           "cluster", "observability", "billing", "spring-boot-starter", "spring-boot4-starter", "redis-lettuce", "java", "engine")
+MODULES = (
+    "api",
+    "core",
+    "prediction",
+    "cohorts",
+    "adaptive",
+    "scheduler",
+    "storage",
+    "cluster",
+    "observability",
+    "billing",
+    "spring-boot-starter",
+    "spring-boot4-starter",
+    "redis-lettuce",
+    "java",
+    "engine",
+)
 
 
-BOOT4_ONLY = os.getenv("GITHUB_ACTIONS") == "true" or os.getenv("CACHEONCUE_BOOT4_ONLY") == "1"
+BOOT4_ONLY = (
+    os.getenv("GITHUB_ACTIONS") == "true" or os.getenv("CACHEONCUE_BOOT4_ONLY") == "1"
+)
 if BOOT4_ONLY:
     MODULES = tuple(m for m in MODULES if m != "spring-boot-starter")
 
@@ -36,13 +54,18 @@ def artifacts(root):
         repo = root / "build/repository" / GROUP.replace(".", "/") / name / VERSION
         base = f"{name}-{VERSION}"
         pom = ET.parse(repo / (base + ".pom")).getroot()
-        coordinates = [pom.findtext("{*}" + field) for field in ("groupId", "artifactId", "version")]
+        coordinates = [
+            pom.findtext("{*}" + field)
+            for field in ("groupId", "artifactId", "version")
+        ]
         if coordinates != [GROUP, name, VERSION]:
             raise ValueError(f"Unexpected coordinates for {name}")
         for dep in pom.findall("./{*}dependencies/{*}dependency"):
             if dep.findtext("{*}groupId") == GROUP and (
-                    dep.findtext("{*}version") != VERSION or
-                    dep.findtext("{*}artifactId") not in {"cacheoncue-" + m for m in MODULES}):
+                dep.findtext("{*}version") != VERSION
+                or dep.findtext("{*}artifactId")
+                not in {"cacheoncue-" + m for m in MODULES}
+            ):
                 raise ValueError(f"Inconsistent internal dependency for {name}")
         for suffix in (".jar", "-sources.jar", ".pom", ".module"):
             path = repo / (base + suffix)
@@ -62,8 +85,19 @@ def main():
     archive = ROOT / "build" / (PREFIX + "-source.zip")
     with tempfile.TemporaryDirectory(prefix="cacheoncue-rc-") as temp:
         copy = Path(temp) / "checkout"
-        run(ROOT, "git", "clone", "--quiet", "--no-local", "--no-checkout", str(ROOT), str(copy))
-        head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        run(
+            ROOT,
+            "git",
+            "clone",
+            "--quiet",
+            "--no-local",
+            "--no-checkout",
+            str(ROOT),
+            str(copy),
+        )
+        head = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+        ).strip()
         run(copy, "git", "checkout", "--quiet", "--detach", head)
         run(copy, sys.executable, "scripts/package_source.py")
         other = copy / "build" / archive.name
@@ -76,7 +110,9 @@ def main():
         run(clean, *gradle, "publish")
         actual = artifacts(clean)
         if expected != actual:
-            raise ValueError([key for key in expected if expected[key] != actual.get(key)])
+            raise ValueError(
+                [key for key in expected if expected[key] != actual.get(key)]
+            )
         run(clean, sys.executable, "scripts/check_jvm_api.py")
         run(clean, *gradle, "-p", "examples/consumer", "clean", "run")
         run(clean, *gradle, "-p", "examples/java", "clean", "run", "conformance")
@@ -84,7 +120,9 @@ def main():
     manifest = ROOT / "build/candidate.sha256"
     expected[archive.name] = digest(archive)
     manifest.write_text("".join(f"{v}  {k}\n" for k, v in sorted(expected.items())))
-    print(f"PASS {len(expected)} byte-identical files including the source ZIP and {len(MODULES)} module sets")
+    print(
+        f"PASS {len(expected)} byte-identical files including the source ZIP and {len(MODULES)} module sets"
+    )
 
 
 if __name__ == "__main__":

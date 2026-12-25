@@ -1,4 +1,5 @@
 """Replay trusted Verify shell steps in a disposable checkout. Requires PyYAML 6."""
+
 import argparse
 import os
 from pathlib import Path
@@ -12,7 +13,9 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("java", choices=["17", "21"])
 parser.add_argument("--list", action="store_true")
 args = parser.parse_args()
-job = yaml.safe_load((root / ".github/workflows/verify.yml").read_text())["jobs"]["test"]
+job = yaml.safe_load((root / ".github/workflows/verify.yml").read_text())["jobs"][
+    "test"
+]
 if job["strategy"]["matrix"]["java"] != [17, 21]:
     raise SystemExit("Review changed JDK matrix")
 steps = []
@@ -22,7 +25,11 @@ for step in job["steps"]:
     if set(step) - {"name", "run", "if", "working-directory"}:
         raise SystemExit("Unsupported step: " + str(step.keys()))
     condition = step.get("if")
-    if condition not in (None, "matrix.java == 21", "github.event_name == 'push' && matrix.java == 21"):
+    if condition not in (
+        None,
+        "matrix.java == 21",
+        "github.event_name == 'push' && matrix.java == 21",
+    ):
         raise SystemExit("Unsupported condition: " + str(condition))
     if condition and args.java != "21":
         continue
@@ -51,7 +58,9 @@ with tempfile.TemporaryDirectory() as tmp:
         print("STEP", name, flush=True)
         for key in ("GITHUB_ENV", "GITHUB_PATH"):
             Path(env[key]).write_text("")
-        subprocess.run(["bash", "-eo", "pipefail", "-c", script], cwd=cwd, env=env, check=True)
+        subprocess.run(
+            ["bash", "-eo", "pipefail", "-c", script], cwd=cwd, env=env, check=True
+        )
         for line in Path(env["GITHUB_ENV"]).read_text().splitlines():
             key, value = line.split("=", 1)
             env[key] = value

@@ -17,17 +17,21 @@ class ReusedEntryTest {
         val pool = Executors.newFixedThreadPool(4)
         val start = CyclicBarrier(5)
         try {
-            val readers = List(4) {
-                pool.submit {
-                    start.await(5, TimeUnit.SECONDS)
-                    var prior = 0
-                    repeat(50000) {
-                        val item = checkNotNull(store.read(1))
-                        check(item.value >= prior && item.verifiedAt.epochSecond == item.value.toLong())
-                        prior = item.value
+            val readers =
+                List(4) {
+                    pool.submit {
+                        start.await(5, TimeUnit.SECONDS)
+                        var prior = 0
+                        repeat(50000) {
+                            val item = checkNotNull(store.read(1))
+                            check(
+                                item.value >= prior &&
+                                    item.verifiedAt.epochSecond == item.value.toLong()
+                            )
+                            prior = item.value
+                        }
                     }
                 }
-            }
             start.await(5, TimeUnit.SECONDS)
             for (n in 1..10000) write(n)
             readers.forEach { it.get(10, TimeUnit.SECONDS) }

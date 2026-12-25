@@ -34,7 +34,7 @@ for row in rows:
           row['secondaryMetrics']['gc.alloc.rate.norm']['score'])
 PY
 for method in hit refresh reload; do
-  "$launcher" "profile.CacheBench.$method" -f 1 -wi 2 -i 3 -r 1s -w 1s \
-    -jvmArgsAppend "-XX:StartFlightRecording=filename=$out/$method.jfr,settings=profile,dumponexit=true"
-  jfr print --json --stack-depth 40 --events jdk.ExecutionSample,jdk.ObjectAllocationSample,jdk.ThreadPark "$method.jfr" | python3 "$tmp/study/jfr.py" "$method"
+    "$launcher" "profile.CacheBench.$method" -f 1 -wi 2 -i 3 -r 1s -w 1s \
+        -jvmArgsAppend "-XX:StartFlightRecording=filename=$out/$method.jfr,settings=profile,dumponexit=true"
+    jfr print --json --stack-depth 40 --events jdk.ExecutionSample,jdk.ObjectAllocationSample,jdk.ThreadPark "$method.jfr" | python3 "$tmp/study/jfr.py" "$method"
 done

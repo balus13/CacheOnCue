@@ -1,4 +1,5 @@
 """Replay-only comparisons. CASE lines stay local and contain no key identifiers."""
+
 from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
@@ -18,8 +19,10 @@ def tables(name):
         return list(csv.DictReader(source))
 
 
-REFERENCE = {(r["dataset"], int(r["seed"]), r["month"]): (int(r["loads"]), int(r["hits"]))
-             for r in tables("shadow.csv")}
+REFERENCE = {
+    (r["dataset"], int(r["seed"]), r["month"]): (int(r["loads"]), int(r["hits"]))
+    for r in tables("shadow.csv")
+}
 DEVELOPMENT = sorted({name for name, _, _ in REFERENCE} - {"superuser"})
 
 
@@ -29,8 +32,14 @@ def load(folder, name, extra=False):
         for line in source:
             if line.startswith("CASE "):
                 _, seed, month, original, center, history, actual = line.split()
-                events[int(seed), month].append((int(original), int(center),
-                                                 tuple(map(int, history.split(","))), int(actual)))
+                events[int(seed), month].append(
+                    (
+                        int(original),
+                        int(center),
+                        tuple(map(int, history.split(","))),
+                        int(actual),
+                    )
+                )
             elif line.startswith("TOTAL "):
                 _, seed, month, n, hits = line.split()
                 key = int(seed), month
@@ -40,36 +49,70 @@ def load(folder, name, extra=False):
     if expected:
         require(totals == expected, name)
     elif extra and name in ("atl", "den"):
-        require(set(totals) == {(s, f"2019-{m:02}") for s in range(212, 232) for m in range(7, 13)}, name)
+        require(
+            set(totals)
+            == {(s, f"2019-{m:02}") for s in range(212, 232) for m in range(7, 13)},
+            name,
+        )
     elif extra and name in ("houston", "nyc23"):
         year = 2011 if name == "houston" else 2023
-        require(set(totals) == {(s, f"{year}-{m:02}") for s in range(212, 232) for m in range(7, 13)}, name)
+        require(
+            set(totals)
+            == {(s, f"{year}-{m:02}") for s in range(212, 232) for m in range(7, 13)},
+            name,
+        )
     elif extra and name in ("flights", "alpha", "otc"):
-        months = ([f"2013-{m:02}" for m in range(7, 13)] if name == "flights" else
-                  [f"2014-{m:02}" for m in range(1, 7)])
+        months = (
+            [f"2013-{m:02}" for m in range(7, 13)]
+            if name == "flights"
+            else [f"2014-{m:02}" for m in range(1, 7)]
+        )
         require(set(totals) == {(s, m) for s in range(212, 232) for m in months}, name)
     elif extra and name in ("stack1", "stack2", "stack3", "stack4", "stack5"):
         months = "2015-09 2015-10 2015-11 2015-12 2016-01 2016-02".split()
         require(set(totals) == {(s, m) for s in range(212, 232) for m in months}, name)
     elif name == "stack":
-        reference = {(int(r["seed"]), r["month"]): (int(r["loads"]), int(r["hits"]))
-                     for r in tables("stack-reference.csv")}
+        reference = {
+            (int(r["seed"]), r["month"]): (int(r["loads"]), int(r["hits"]))
+            for r in tables("stack-reference.csv")
+        }
         months = "2015-09 2015-10 2015-11 2015-12 2016-01 2016-02".split()
-        require(totals == reference and set(totals) == {
-            (seed, month) for seed in range(212, 232) for month in months}, name)
+        require(
+            totals == reference
+            and set(totals)
+            == {(seed, month) for seed in range(212, 232) for month in months},
+            name,
+        )
     elif name == "titles":
-        reference = {(int(r["seed"]), r["month"]): (int(r["loads"]), int(r["hits"]))
-                     for r in tables("title-reference.csv")}
+        reference = {
+            (int(r["seed"]), r["month"]): (int(r["loads"]), int(r["hits"]))
+            for r in tables("title-reference.csv")
+        }
         require(totals == reference, "title monthly counts")
-        require(set(totals) == {(seed, f"2016-{m:02}") for seed in range(212, 232) for m in range(7, 13)}, name)
+        require(
+            set(totals)
+            == {
+                (seed, f"2016-{m:02}") for seed in range(212, 232) for m in range(7, 13)
+            },
+            name,
+        )
     elif name == "wiki":
-        require(set(totals) == {(seed, f"2007-{m:02}") for seed in range(212, 232) for m in range(7, 13)}, name)
+        require(
+            set(totals)
+            == {
+                (seed, f"2007-{m:02}") for seed in range(212, 232) for m in range(7, 13)
+            },
+            name,
+        )
     else:
         raise ValueError("Unexpected panel")
     require(set(events) <= set(totals) and len(totals) == 120, name)
     for (seed, month), (n, hits) in sorted(totals.items()):
         rows = events[seed, month]
-        require(len(rows) == n and sum(hit(c, y) for _, c, _, y in rows) == hits, (name, seed, month))
+        require(
+            len(rows) == n and sum(hit(c, y) for _, c, _, y in rows) == hits,
+            (name, seed, month),
+        )
         yield seed, month, rows
 
 
@@ -85,7 +128,9 @@ def bounds(original, last):
 
 def cause(original, center, actual, last):
     low, high = bounds(original, last)
-    require(1 <= original <= last and low <= center <= high and 0 <= actual <= last, "date")
+    require(
+        1 <= original <= last and low <= center <= high and 0 <= actual <= last, "date"
+    )
     if hit(center, actual):
         return "hits"
     if not actual:
@@ -114,7 +159,6 @@ def summary(folder, names):
         print(name, *(counts[f] for f in fields), sep=",")
 
 
-
 GROUPS = ("limited", "regular", "variable")
 
 
@@ -123,7 +167,11 @@ def segment(center, history):
     active = sum(d > 0 for d in history)
     if active < 6:
         return "limited"
-    return "regular" if 4 * sum(hit(center, d) for d in history) >= 3 * len(history) else "variable"
+    return (
+        "regular"
+        if 4 * sum(hit(center, d) for d in history) >= 3 * len(history)
+        else "variable"
+    )
 
 
 def segments(folder, names):
@@ -139,8 +187,15 @@ def segments(folder, names):
                 bucket["loads"] += 1
                 bucket[cause(original, center, actual, last).split("_")[-1]] += 1
         for label in GROUPS:
-            print(name, label, *(buckets[label][f] for f in ("loads", "hits", "absent", "inside", "outside")), sep=",")
-
+            print(
+                name,
+                label,
+                *(
+                    buckets[label][f]
+                    for f in ("loads", "hits", "absent", "inside", "outside")
+                ),
+                sep=",",
+            )
 
 
 def ensemble(original, center, history, last):
@@ -151,8 +206,14 @@ def ensemble(original, center, history, last):
 
     def vote(days):
         def score(candidate):
-            return sum(hit(candidate, d) for d in days), -abs(candidate - center), -candidate
+            return (
+                sum(hit(candidate, d) for d in days),
+                -abs(candidate - center),
+                -candidate,
+            )
+
         return max(range(low, high + 1), key=score)
+
     return sorted((center, vote(history), vote(history[-3:])))[1]
 
 
@@ -172,15 +233,25 @@ def comparisons(folder, names):
                 total["gains"] += after > before
                 total["losses"] += after < before
         for seed, total in sums.items():
-            print(name, seed, *(total[k] for k in ("loads", "hits", "moved", "gains", "losses")), sep=",")
-
+            print(
+                name,
+                seed,
+                *(total[k] for k in ("loads", "hits", "moved", "gains", "losses")),
+                sep=",",
+            )
 
 
 METRICS = ("loads", "hits", "moved", "gains", "losses", "enabled")
 
 
 def adaptive(folder, names):
-    print("dataset", "seed", "month", *(g + "_" + m for g in GROUPS for m in METRICS), sep=",")
+    print(
+        "dataset",
+        "seed",
+        "month",
+        *(g + "_" + m for g in GROUPS for m in METRICS),
+        sep=",",
+    )
     for name in names:
         past = defaultdict(list)
         for seed, month, rows in load(folder, name):
@@ -204,11 +275,25 @@ def adaptive(folder, names):
                 target["losses"] += after < before
             for label, bucket in buckets.items():
                 past[seed, label].append((serial, bucket["gains"] - bucket["losses"]))
-            print(name, seed, month, *(buckets[g][m] for g in GROUPS for m in METRICS), sep=",")
+            print(
+                name,
+                seed,
+                month,
+                *(buckets[g][m] for g in GROUPS for m in METRICS),
+                sep=",",
+            )
 
 
 if __name__ == "__main__":
-    actions = {"misses": summary, "segments": segments, "ensemble": comparisons, "adaptive": adaptive}
-    require(len(sys.argv) in (3, 4) and (len(sys.argv) == 3 or sys.argv[3] == "--external"), "arguments")
+    actions = {
+        "misses": summary,
+        "segments": segments,
+        "ensemble": comparisons,
+        "adaptive": adaptive,
+    }
+    require(
+        len(sys.argv) in (3, 4) and (len(sys.argv) == 3 or sys.argv[3] == "--external"),
+        "arguments",
+    )
     names = ["superuser", "wiki"] if len(sys.argv) == 4 else DEVELOPMENT
     actions[sys.argv[1]](Path(sys.argv[2]), names)

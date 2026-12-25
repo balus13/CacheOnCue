@@ -14,7 +14,7 @@ message Scope {
   string version = 1;
   string domain = 2;
   string source = 3;
-  string cycle = 4; // YYYY-MM in the server's configured zone
+  string cycle = 4;  // YYYY-MM in the server's configured zone
   int64 revision = 5;
   string cutoff = 6;
 }
@@ -22,7 +22,7 @@ message Scope {
 message Candidate {
   string key = 1;
   string cohort = 2;
-  repeated string payments = 3; // finalized payment instants known at cutoff
+  repeated string payments = 3;  // finalized payment instants known at cutoff
   bool overdue = 4;
   bool automatic = 5;
   optional uint32 local_hour = 6;
@@ -31,7 +31,7 @@ message Candidate {
 message Sample {
   string id = 1;
   string cohort = 2;
-  string anchor = 3; // local date-time without offset
+  string anchor = 3;  // local date-time without offset
   string issued_at = 4;
   string finalized_at = 5;
   string first_visit = 6;
@@ -82,5 +82,5 @@ message ClaimRequest {
 
 message ClaimReply {
   string admission = 1;
-  Job job = 2; // only populated for ACCEPTED
+  Job job = 2;  // only populated for ACCEPTED
 }

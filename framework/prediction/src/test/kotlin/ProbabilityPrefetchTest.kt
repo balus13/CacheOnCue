@@ -168,13 +168,17 @@ class ProbabilityPrefetchTest {
     fun cautiousModeDiscountsSparseEvidenceAndIgnoresFutureOutcomes() {
         val candidates = listOf("sku" to estimate(3, 0.8))
         fun cautious(rows: List<PrefetchOutcome>) =
-            ProbabilityPrefetch.fitCautious(month, zone, rows, 2.0, 1.0).plan(candidates, 1).single()
+            ProbabilityPrefetch.fitCautious(month, zone, rows, 2.0, 1.0)
+                .plan(candidates, 1)
+                .single()
 
         val original = model().plan(candidates, 1).single()
         val sparse = cautious(emptyList())
         assertEquals(PrefetchReason.SELECTED, original.reason)
         assertEquals(PrefetchReason.LOW_VALUE, sparse.reason)
-        assertTrue(checkNotNull(sparse.usefulProbability) < checkNotNull(original.usefulProbability))
+        assertTrue(
+            checkNotNull(sparse.usefulProbability) < checkNotNull(original.usefulProbability)
+        )
         val late = List(100) { row(3, 3).copy(knownAt = cutoff.plusSeconds(1)) }
         assertEquals(sparse.usefulProbability, cautious(late).usefulProbability)
         assertEquals(PrefetchReason.SELECTED, cautious(List(100) { row(3, 3) }).reason)
@@ -184,8 +188,13 @@ class ProbabilityPrefetchTest {
     fun dayRankingChangesOnlyOrderAmongEligibleKeys() {
         val rows = List(40) { row(10, 25) } + List(40) { row(15, 15) }
         val policy = model(rows)
-        val inputs = listOf("a" to estimate(10, 0.99), "b" to estimate(15, 0.95),
-            "c" to estimate(15, 0.5), "d" to estimate(null, null))
+        val inputs =
+            listOf(
+                "a" to estimate(10, 0.99),
+                "b" to estimate(15, 0.95),
+                "c" to estimate(15, 0.5),
+                "d" to estimate(null, null),
+            )
         val original = policy.plan(inputs, 1)
         val ranked = policy.planByDay(inputs, 1)
         assertEquals("a", original.single { it.reason == PrefetchReason.SELECTED }.key)
@@ -201,12 +210,18 @@ class ProbabilityPrefetchTest {
 
     @Test
     fun dayWeightsIgnoreUnclosedAndExpiredObservations() {
-        val rows = listOf(row(10, 25, 4), row(10, 25).copy(knownAt = cutoff.plusSeconds(1)),
-            row(10, 25, 0))
+        val rows =
+            listOf(
+                row(10, 25, 4),
+                row(10, 25).copy(knownAt = cutoff.plusSeconds(1)),
+                row(10, 25, 0),
+            )
         val inputs = listOf("a" to estimate(10, 0.99), "b" to estimate(15, 0.99))
         assertEquals(PrefetchReason.SELECTED, model(rows).planByDay(inputs, 1).first().reason)
-        assertEquals(model().plan(inputs, 1).map { it.reason },
-            model(rows).planByDay(inputs, 1).map { it.reason })
+        assertEquals(
+            model().plan(inputs, 1).map { it.reason },
+            model(rows).planByDay(inputs, 1).map { it.reason },
+        )
     }
 
     @Test
@@ -249,15 +264,24 @@ class ProbabilityPrefetchTest {
             model().planByHistory(inputs, 1, emptyMap())
         }
         val missing = listOf("a" to estimate(null, null))
-        assertEquals(PrefetchReason.NO_DATE, model().planByHistory(missing, 1, emptyMap()).single().reason)
+        assertEquals(
+            PrefetchReason.NO_DATE,
+            model().planByHistory(missing, 1, emptyMap()).single().reason,
+        )
     }
 
     @Test
     fun recentReversalBreaksHistoryTieWithoutAdmittingIneligibleKeys() {
-        val keys = listOf("a" to estimate(12, 1.0), "b" to estimate(12, 1.0), "c" to estimate(12, .01))
-        val days = mapOf("a" to listOf(12,12,12,22,22,22), "b" to listOf(22,22,22,12,12,12), "c" to List(6) { 12 })
-        val base = model().planByHistory(keys,1,days)
-        val ranked = model().planByRecentHistory(keys,1,days)
+        val keys =
+            listOf("a" to estimate(12, 1.0), "b" to estimate(12, 1.0), "c" to estimate(12, .01))
+        val days =
+            mapOf(
+                "a" to listOf(12, 12, 12, 22, 22, 22),
+                "b" to listOf(22, 22, 22, 12, 12, 12),
+                "c" to List(6) { 12 },
+            )
+        val base = model().planByHistory(keys, 1, days)
+        val ranked = model().planByRecentHistory(keys, 1, days)
         assertEquals(PrefetchReason.SELECTED, base.first().reason)
         assertEquals(PrefetchReason.SELECTED, ranked[1].reason)
         assertEquals(PrefetchReason.LOW_VALUE, ranked[2].reason)
@@ -267,19 +291,24 @@ class ProbabilityPrefetchTest {
     @Test
     fun shortHistoryFallsBackToCalendarOrdering() {
         val keys = listOf(1 to estimate(12, .99), 2 to estimate(12, .95))
-        val days = mapOf(1 to listOf(22,22),2 to listOf(12,12))
-        assertEquals(PrefetchReason.SELECTED, model().planByRecentHistory(keys,1,days).first().reason)
+        val days = mapOf(1 to listOf(22, 22), 2 to listOf(12, 12))
+        assertEquals(
+            PrefetchReason.SELECTED,
+            model().planByRecentHistory(keys, 1, days).first().reason,
+        )
     }
 
     @Test
     fun radiusAdviceIsBoundedAndRequiresSixObservedReturns() {
         val date = month.atDay(12)
-        assertEquals(1,model().suggestedRadius(date,List(6) { 12 }))
-        assertEquals(2,model().suggestedRadius(date,List(6) { 11 }))
-        assertEquals(3,model().suggestedRadius(date,List(5) { 12 }))
-        assertEquals(3,model().suggestedRadius(date,listOf(0,12,12,12,12,12)))
-        assertEquals(0,model(radius=0).suggestedRadius(date,List(6) { 12 }))
-        assertThrows(IllegalArgumentException::class.java) { model().suggestedRadius(date,listOf(32)) }
+        assertEquals(1, model().suggestedRadius(date, List(6) { 12 }))
+        assertEquals(2, model().suggestedRadius(date, List(6) { 11 }))
+        assertEquals(3, model().suggestedRadius(date, List(5) { 12 }))
+        assertEquals(3, model().suggestedRadius(date, listOf(0, 12, 12, 12, 12, 12)))
+        assertEquals(0, model(radius = 0).suggestedRadius(date, List(6) { 12 }))
+        assertThrows(IllegalArgumentException::class.java) {
+            model().suggestedRadius(date, listOf(32))
+        }
     }
 
     @Test
@@ -289,7 +318,10 @@ class ProbabilityPrefetchTest {
         assertEquals(month.atDay(10), model(rows.drop(1)).suggestedCenter(month.atDay(10)))
         assertEquals(month.atDay(8), model(rows).suggestedCenter(month.atDay(8)))
         assertEquals(month.atDay(2), model(List(20) { row(2, 7) }).suggestedCenter(month.atDay(2)))
-        assertEquals(month.atDay(28), model(List(20) { row(28, 24) }).suggestedCenter(month.atDay(28)))
+        assertEquals(
+            month.atDay(28),
+            model(List(20) { row(28, 24) }).suggestedCenter(month.atDay(28)),
+        )
         assertEquals(month.atDay(10), model(rows, radius = 0).suggestedCenter(month.atDay(10)))
         assertThrows(IllegalArgumentException::class.java) {
             model(rows).suggestedCenter(month.plusMonths(1).atDay(10))
@@ -300,10 +332,13 @@ class ProbabilityPrefetchTest {
     fun timingIgnoresLateExpiredFutureAndNullOutcomes() {
         val day = month.atDay(10)
         val valid = List(19) { row(10, 15) }
-        val excluded = listOf(
-            row(10, 15, 4), row(10, 15, 0), row(10, null),
-            row(10, 15).copy(knownAt = cutoff.plusSeconds(1)),
-        )
+        val excluded =
+            listOf(
+                row(10, 15, 4),
+                row(10, 15, 0),
+                row(10, null),
+                row(10, 15).copy(knownAt = cutoff.plusSeconds(1)),
+            )
         assertEquals(day, model(valid + excluded).suggestedCenter(day))
         assertEquals(month.atDay(12), model(valid + row(11, 15)).suggestedCenter(day))
     }
@@ -313,7 +348,13 @@ class ProbabilityPrefetchTest {
         val day = month.atDay(10)
         val neutral = row(10, 10)
         assertEquals(day, model(List(19) { neutral } + row(10, 15)).suggestedCenter(day))
-        assertEquals(day, model(List(39) { neutral } + List(2) { row(10, 15) }).suggestedCenter(day))
-        assertEquals(month.atDay(12), model(List(38) { neutral } + List(2) { row(10, 15) }).suggestedCenter(day))
+        assertEquals(
+            day,
+            model(List(39) { neutral } + List(2) { row(10, 15) }).suggestedCenter(day),
+        )
+        assertEquals(
+            month.atDay(12),
+            model(List(38) { neutral } + List(2) { row(10, 15) }).suggestedCenter(day),
+        )
     }
 }

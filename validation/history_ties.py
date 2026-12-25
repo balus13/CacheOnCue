@@ -1,4 +1,5 @@
 """Verify sensitivity to candidate ordering across identical budgets and observations."""
+
 from collections import defaultdict
 import csv
 from pathlib import Path
@@ -19,7 +20,10 @@ def add(name, values):
     seed, loads, day, personal = map(int, values)
     if name not in control or seed in results[name] or not 212 <= seed <= 231:
         raise ValueError((name, seed))
-    if loads != control[name][0] or not 0 <= min(day, personal) <= max(day, personal) <= loads:
+    if (
+        loads != control[name][0]
+        or not 0 <= min(day, personal) <= max(day, personal) <= loads
+    ):
         raise ValueError("Invalid hit count or changed budget")
     results[name][seed] = [loads, day, personal]
 
@@ -49,7 +53,21 @@ if len(sys.argv) > 1:
         for seed, values in sorted(results[name].items()):
             writer.writerow([name, seed, *values])
 else:
-    for label, names in [("all", list(control)), ("without Journey", sorted(set(control) - {"journey"})),
-                         ("2002", ["movielens2002"])]:
-        gains = [sum(results[n][s][2] - results[n][s][1] for n in names) for s in range(212, 232)]
-        print(label, "min", min(gains), "max", max(gains), "wins", sum(x > 0 for x in gains))
+    for label, names in [
+        ("all", list(control)),
+        ("without Journey", sorted(set(control) - {"journey"})),
+        ("2002", ["movielens2002"]),
+    ]:
+        gains = [
+            sum(results[n][s][2] - results[n][s][1] for n in names)
+            for s in range(212, 232)
+        ]
+        print(
+            label,
+            "min",
+            min(gains),
+            "max",
+            max(gains),
+            "wins",
+            sum(x > 0 for x in gains),
+        )

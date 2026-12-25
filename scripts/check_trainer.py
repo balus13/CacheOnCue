@@ -1,4 +1,5 @@
 """Offline PyPI OSV check for exact pinned training versions. Exit nonzero on matches."""
+
 import argparse
 import hashlib
 import json
@@ -21,8 +22,10 @@ def includes(version, affected):
             if kind == "introduced":
                 active = bound == "0" or version >= Version(bound)
             elif kind in ("fixed", "limit", "last_affected"):
-                if active and (version < Version(bound) or
-                               (kind == "last_affected" and version == Version(bound))):
+                if active and (
+                    version < Version(bound)
+                    or (kind == "last_affected" and version == Version(bound))
+                ):
                     return True
                 active = False
             else:
@@ -40,7 +43,7 @@ def check(path, digest):
     packages = {}
     for line in lock.read_text().splitlines():
         req = Requirement(line)
-        pin, = req.specifier
+        (pin,) = req.specifier
         name = canonicalize_name(req.name)
         if pin.operator != "==" or name in packages:
             raise ValueError(line)

@@ -1,4 +1,5 @@
 """Rebuild or validate the RC28 paired tables. No customer identifiers or raw logs."""
+
 import csv
 from pathlib import Path
 import sys
@@ -21,7 +22,11 @@ def check(values):
     loads, baseline, pooled, drift, sparse, kept, hits, gained, lost = values
     assert min(values) >= 0 and max(baseline, pooled, drift, sparse, kept) <= loads
     assert hits <= min(kept, sparse) and sparse - hits <= loads - kept
-    assert lost <= baseline and gained <= loads - baseline and sparse == baseline + gained - lost
+    assert (
+        lost <= baseline
+        and gained <= loads - baseline
+        and sparse == baseline + gained - lost
+    )
 
 
 def total(items):
@@ -36,13 +41,16 @@ def save(name, columns, data):
             writer.writerow([*key, *values])
 
 
-reference = {(r["dataset"], r["month"]): (int(r["loads"]), int(r["after"])) for r in read("center.csv")}
+reference = {
+    (r["dataset"], r["month"]): (int(r["loads"]), int(r["after"]))
+    for r in read("center.csv")
+}
 months = set(reference)
 assert len(months) == 84
 for dataset, year in (("email", 2001), ("math", 2015), ("ubuntu", 2015)):
     start = 11 if dataset == "email" else 8
     for i in range(start, start + 6):
-        months.add((dataset, f"{year+i//12}-{1+i%12:02}"))
+        months.add((dataset, f"{year + i // 12}-{1 + i % 12:02}"))
 names = sorted(set(d for d, m in months))
 orders = {(d, s) for d in names for s in seeds}
 if len(sys.argv) == 2:
@@ -85,7 +93,9 @@ for r in read("windows.csv"):
     moves, drift, activity, equal, good, expensive, kept = values[13:]
     assert 0 <= min(moves, drift, activity) <= max(moves, drift, activity) <= values[0]
     assert moves >= abs(values[2] - values[1])
-    assert drift >= abs(values[3] - values[2]) and activity >= abs(values[4] - values[3])
+    assert drift >= abs(values[3] - values[2]) and activity >= abs(
+        values[4] - values[3]
+    )
     assert 0 <= kept <= good <= values[6] and 0 <= expensive <= equal <= values[5]
     assert kept <= expensive and good - kept <= equal - expensive
     assert values[6] - good <= values[5] - equal
@@ -101,16 +111,32 @@ for r in read("window-orders.csv"):
     check(aggregate[key])
 assert set(aggregate) == orders
 for r in read("center-orders.csv"):
-    assert aggregate[r["dataset"], int(r["seed"])][:2] == (int(r["loads"]), int(r["after"]))
+    assert aggregate[r["dataset"], int(r["seed"])][:2] == (
+        int(r["loads"]),
+        int(r["after"]),
+    )
 for d in names:
-    assert aggregate[d, 212] == total(v[:9] for (source, m), v in monthly.items() if source == d)
+    assert aggregate[d, 212] == total(
+        v[:9] for (source, m), v in monthly.items() if source == d
+    )
     assert len({aggregate[d, s][0] for s in seeds}) == 1
 for group in ("development", "email", "math", "ubuntu", "external"):
-    datasets = [d for d in names if (d not in ("email", "math", "ubuntu") if group == "development"
-                else d in ("math", "ubuntu") if group == "external" else d == group)]
+    datasets = [
+        d
+        for d in names
+        if (
+            d not in ("email", "math", "ubuntu")
+            if group == "development"
+            else d in ("math", "ubuntu")
+            if group == "external"
+            else d == group
+        )
+    ]
     primary = total(v for (d, m), v in monthly.items() if d in datasets)
     print(group, dict(zip(fields + cold + audit, primary)))
     scores = [total(aggregate[d, s] for d in datasets) for s in seeds]
-    for label, delta in (("sparse vs RC22", [v[4] - v[1] for v in scores]),
-                         ("veto utility vs sparse", [v[0] - v[5] - 3*(v[4]-v[6]) for v in scores])):
+    for label, delta in (
+        ("sparse vs RC22", [v[4] - v[1] for v in scores]),
+        ("veto utility vs sparse", [v[0] - v[5] - 3 * (v[4] - v[6]) for v in scores]),
+    ):
         print(label, min(delta), max(delta), "wins", sum(x > 0 for x in delta))

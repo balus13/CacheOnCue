@@ -1,4 +1,5 @@
 """Prepare local anonymous monthly cases from pinned SNAP interaction streams."""
+
 from collections import defaultdict
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -7,18 +8,42 @@ import gzip
 import sys
 
 sources = {
-    "stack": ("sx-stackoverflow", 2015, 0,
-              "fc04264de1652bbf91c10eb8ec2465df082fc0aec2012e5f4a8edc6400f0d7a3"),
-    "wiki": ("wiki-talk-temporal", 2007, 0,
-             "2053b1f5bb3c46320f8e4da91aa6d7d79ec8d78e2c8cc99cede609c0c375f33e"),
-    "superuser": ("sx-superuser", 2015, 0,
-                  "35367fa1357d28ba92b06f75a2616cdf983e0c5b70b9560f36440e39648cc928"),
-    "ubuntu": ("sx-askubuntu", 2015, 0,
-               "54af4be03bf77030e8894e445679c4e20614f0b82d68fc8cb49431f70e07a0f6"),
-    "email": ("email-Eu-core-temporal", 2001, 978307200,
-              "f6cc93249978e59d1aba111b55ea10ec553917419a3be1210012b5db3580efa6"),
-    "math": ("sx-mathoverflow", 2015, 0,
-             "cdc635fda76dab06ab02ca242563fa333bb83d096571342ef0326d85ff0c04da"),
+    "stack": (
+        "sx-stackoverflow",
+        2015,
+        0,
+        "fc04264de1652bbf91c10eb8ec2465df082fc0aec2012e5f4a8edc6400f0d7a3",
+    ),
+    "wiki": (
+        "wiki-talk-temporal",
+        2007,
+        0,
+        "2053b1f5bb3c46320f8e4da91aa6d7d79ec8d78e2c8cc99cede609c0c375f33e",
+    ),
+    "superuser": (
+        "sx-superuser",
+        2015,
+        0,
+        "35367fa1357d28ba92b06f75a2616cdf983e0c5b70b9560f36440e39648cc928",
+    ),
+    "ubuntu": (
+        "sx-askubuntu",
+        2015,
+        0,
+        "54af4be03bf77030e8894e445679c4e20614f0b82d68fc8cb49431f70e07a0f6",
+    ),
+    "email": (
+        "email-Eu-core-temporal",
+        2001,
+        978307200,
+        "f6cc93249978e59d1aba111b55ea10ec553917419a3be1210012b5db3580efa6",
+    ),
+    "math": (
+        "sx-mathoverflow",
+        2015,
+        0,
+        "cdc635fda76dab06ab02ca242563fa333bb83d096571342ef0326d85ff0c04da",
+    ),
 }
 
 
@@ -65,8 +90,16 @@ def write_cases(dataset, events, start, out):
                     recent = [history.get(i, 0) for i in range(m - 3, m)]
                     if not any(recent):
                         continue
-                    days = [history.get(i, 0) for i in range(max(m - 24, min(history)), m)]
-                    print(f"{m // 12}-{m % 12 + 1:02}", *recent, *days, history.get(m, 0), file=target)
+                    days = [
+                        history.get(i, 0) for i in range(max(m - 24, min(history)), m)
+                    ]
+                    print(
+                        f"{m // 12}-{m % 12 + 1:02}",
+                        *recent,
+                        *days,
+                        history.get(m, 0),
+                        file=target,
+                    )
 
 
 if __name__ == "__main__":

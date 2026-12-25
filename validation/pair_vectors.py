@@ -1,4 +1,5 @@
 """Stream local reference vectors to VerifyPairs without exporting outcomes."""
+
 from pathlib import Path
 import sys
 

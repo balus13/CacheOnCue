@@ -11,7 +11,7 @@ diff -u build/pinned.list build/deps.list
 test "$(wc -l <build/deps.list)" -eq 7
 # Narrow smoke check. Does not replace an independent rights or security review.
 if grep -Eril 'BEGIN .*PRIVATE KEY|AKIA[A-Z0-9]{16}|jdbc:|postgres://|redis://|[[:alnum:]._%+-]+@[[:alnum:].-]+\.[[:alpha:]]{2,}' core local sample testkit tests expected.txt; then
-  echo 'Unexpected data marker. Inspect files.' >&2
-  exit 1
+    echo 'Unexpected data marker. Inspect files.' >&2
+    exit 1
 fi
 echo 'T20 PASS local scope: dependency pins, marker scan and rollback instructions'

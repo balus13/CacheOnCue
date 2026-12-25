@@ -1,4 +1,5 @@
 """Use only the first recorded outgoing title link per source community and month."""
+
 from collections import defaultdict
 from datetime import datetime
 from hashlib import file_digest
@@ -17,7 +18,12 @@ def prepare(path, out):
     start = 2016 * 12 + 6
     events = defaultdict(dict)
     with path.open(encoding="utf8") as source:
-        if next(source).split("\t")[:4] != ["SOURCE_SUBREDDIT", "TARGET_SUBREDDIT", "POST_ID", "TIMESTAMP"]:
+        if next(source).split("\t")[:4] != [
+            "SOURCE_SUBREDDIT",
+            "TARGET_SUBREDDIT",
+            "POST_ID",
+            "TIMESTAMP",
+        ]:
             raise ValueError("Unexpected title link header")
         for line in source:
             key, _, _, timestamp, _ = line.split("\t", 4)

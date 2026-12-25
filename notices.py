@@ -1,4 +1,5 @@
 """Package Kotlin output and notices independently of local ZIP timestamps and zlib."""
+
 from pathlib import Path
 import sys
 from zipfile import ZipFile, ZipInfo

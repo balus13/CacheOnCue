@@ -1,4 +1,5 @@
 """Run an uninterrupted recovery trial and preserve the previous log on restart."""
+
 import os
 from pathlib import Path
 import subprocess
@@ -19,12 +20,18 @@ status = directory / "soak.status"
 
 def record(state):
     temp = status.with_suffix(".tmp")
-    temp.write_text(f"{state} cycles={cycles} pid={os.getpid()} utc_epoch={int(time.time())}\n")
+    temp.write_text(
+        f"{state} cycles={cycles} pid={os.getpid()} utc_epoch={int(time.time())}\n"
+    )
     temp.replace(status)
 
 
 if __name__ == "__main__":
-    if (directory / "stack.csv").exists() or status.exists() or (directory / "trial.json").exists():
+    if (
+        (directory / "stack.csv").exists()
+        or status.exists()
+        or (directory / "trial.json").exists()
+    ):
         raise SystemExit("Preserve the existing trial and run in a fresh checkout")
     status.touch(exist_ok=False)
     record("started")

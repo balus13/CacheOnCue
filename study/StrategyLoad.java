@@ -1,4 +1,5 @@
 import io.github.balus13.cacheoncue.prediction.*;
+
 import java.time.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -50,7 +51,9 @@ public class StrategyLoad {
                 check((s == snapshot.getGroups().get(key)) == !key.equals(name));
                 var a = s.score(actual, CLOSED);
                 var b = r.score(actual, CLOSED);
-                check(a.getStrategy() == b.getStrategy() && a.getSelectedHits() == b.getSelectedHits());
+                check(
+                        a.getStrategy() == b.getStrategy()
+                                && a.getSelectedHits() == b.getSelectedHits());
                 check(a.getPaired().getProposedHits() == b.getPaired().getProposedHits());
                 check(a.getAdaptive().getProposedHits() == b.getAdaptive().getProposedHits());
             }
@@ -58,21 +61,33 @@ public class StrategyLoad {
         }
         Arrays.sort(full);
         Arrays.sort(partial);
-        System.out.println("100 groups x 1000 keys, one replacement, median ns full " +
-            full[9] + " incremental " + partial[9]);
+        System.out.println(
+                "100 groups x 1000 keys, one replacement, median ns full "
+                        + full[9]
+                        + " incremental "
+                        + partial[9]);
         var shared = snapshot;
         var pool = Executors.newFixedThreadPool(4);
         try {
             var work = new ArrayList<Callable<Boolean>>();
             for (int i = 0; i < 400; i++) {
                 int seed = i;
-                work.add(() -> {
-                    var copy = shared.update(Map.of("g0", data(seed)), Set.of("g1"));
-                    check(copy.getGroups().size() == 99 && shared.getGroups().size() == 100);
-                    check(copy.getGroups().get("g2") == shared.getGroups().get("g2"));
-                    check(copy.getGroups().get("g0").score(actual, CLOSED).getPaired().getLoads() == 1000);
-                    return true;
-                });
+                work.add(
+                        () -> {
+                            var copy = shared.update(Map.of("g0", data(seed)), Set.of("g1"));
+                            check(
+                                    copy.getGroups().size() == 99
+                                            && shared.getGroups().size() == 100);
+                            check(copy.getGroups().get("g2") == shared.getGroups().get("g2"));
+                            check(
+                                    copy.getGroups()
+                                                    .get("g0")
+                                                    .score(actual, CLOSED)
+                                                    .getPaired()
+                                                    .getLoads()
+                                            == 1000);
+                            return true;
+                        });
             }
             for (var task : pool.invokeAll(work)) check(task.get());
         } finally {

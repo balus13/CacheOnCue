@@ -1,4 +1,5 @@
 """Join JMH throughput and sampled latency from the shared read fixture."""
+
 import json
 from pathlib import Path
 import sys
@@ -22,8 +23,12 @@ def results(path):
         raise ValueError("Incomplete JMH results")
     for key, (rate, allocated) in throughput.items():
         p = samples[key]
-        yield (*key, f"{rate:.3f}", *(int(p[q]) for q in ("50.0", "95.0", "99.0")),
-               f"{allocated:.3f}")
+        yield (
+            *key,
+            f"{rate:.3f}",
+            *(int(p[q]) for q in ("50.0", "95.0", "99.0")),
+            f"{allocated:.3f}",
+        )
 
 
 if __name__ == "__main__":

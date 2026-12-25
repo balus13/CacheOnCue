@@ -1,4 +1,5 @@
 """Check paired load budgets and report changes in first-event hits."""
+
 import csv
 from collections import defaultdict
 from pathlib import Path
@@ -50,7 +51,9 @@ if len(data) != 11 or any(len(v) != 6 for v in data.values()):
     raise ValueError("Expected eleven six-month windows")
 with target.with_name("calendar.csv").open() as stream:
     baseline = list(csv.DictReader(stream))
-if len(baseline) != 60 or set(data) != {r["dataset"] for r in baseline} | {"movielens2002"}:
+if len(baseline) != 60 or set(data) != {r["dataset"] for r in baseline} | {
+    "movielens2002"
+}:
     raise ValueError("Unexpected baseline")
 for row in baseline:
     expected = [int(row[field]) for field in fields[2:-1]]

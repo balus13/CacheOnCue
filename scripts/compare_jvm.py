@@ -1,4 +1,5 @@
 """Compare public JVM declarations with a previously built checkout, including nested classes."""
+
 import os
 from pathlib import Path
 import subprocess
@@ -6,8 +7,21 @@ import sys
 import zipfile
 
 
-COMMON = {"api", "core", "prediction", "cohorts", "adaptive", "scheduler", "storage",
-          "cluster", "observability", "billing", "redis-lettuce", "java", "engine"}
+COMMON = {
+    "api",
+    "core",
+    "prediction",
+    "cohorts",
+    "adaptive",
+    "scheduler",
+    "storage",
+    "cluster",
+    "observability",
+    "billing",
+    "redis-lettuce",
+    "java",
+    "engine",
+}
 
 
 def members(root, common=False):
@@ -22,14 +36,29 @@ def members(root, common=False):
     result = set()
     for jar in jars:
         with zipfile.ZipFile(jar) as archive:
-            classes = sorted(p[:-6].replace("/", ".") for p in archive.namelist()
-                             if p.endswith(".class") and not p.startswith("META-INF/"))
-        output = subprocess.check_output([str(Path(os.environ["JAVA_HOME"]) / "bin/javap"),
-                                          "-public", "-classpath", str(jar), *classes], text=True)
+            classes = sorted(
+                p[:-6].replace("/", ".")
+                for p in archive.namelist()
+                if p.endswith(".class") and not p.startswith("META-INF/")
+            )
+        output = subprocess.check_output(
+            [
+                str(Path(os.environ["JAVA_HOME"]) / "bin/javap"),
+                "-public",
+                "-classpath",
+                str(jar),
+                *classes,
+            ],
+            text=True,
+        )
         owner = None
         for line in output.splitlines():
             if line.endswith("{"):
-                owner = (jar.parents[2].name, line[:-2]) if line.startswith("public ") else None
+                owner = (
+                    (jar.parents[2].name, line[:-2])
+                    if line.startswith("public ")
+                    else None
+                )
                 if owner:
                     result.add((*owner, ""))
             elif line == "}":
@@ -51,4 +80,9 @@ if __name__ == "__main__":
         print("REMOVED", *item)
     if before - after:
         raise SystemExit("Review removed or changed signatures")
-    print("PASS preserved", len(before), "public declarations and members, added", len(after - before))
+    print(
+        "PASS preserved",
+        len(before),
+        "public declarations and members, added",
+        len(after - before),
+    )

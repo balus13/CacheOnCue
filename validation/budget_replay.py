@@ -1,4 +1,5 @@
 """Budgeted alternatives for the RC50 diagnostic logs. No changes to the SDK."""
+
 from collections import Counter
 from time import perf_counter_ns
 from math import exp, log
@@ -18,7 +19,9 @@ def baseline(inputs, last):
 
 
 def skip(inputs, base):
-    return [() if absence(days) >= 0.5 else plan for (_, days), plan in zip(inputs, base)]
+    return [
+        () if absence(days) >= 0.5 else plan for (_, days), plan in zip(inputs, base)
+    ]
 
 
 def score(plans, outcomes, last):
@@ -28,7 +31,10 @@ def score(plans, outcomes, last):
         previous = -1
         require(0 <= y <= last, "invalid outcome")
         for start, end in plan:
-            require(1 <= start <= end <= last and start > previous + 1, "overlapping or invalid windows")
+            require(
+                1 <= start <= end <= last and start > previous + 1,
+                "overlapping or invalid windows",
+            )
             counts["loads"] += 1
             counts["days"] += end - start + 1
             counts["hits"] += start <= y <= end
@@ -109,8 +115,14 @@ def economic(inputs, base):
 def features(center, days):
     # Binary features are known before the target month.
     matches = [int(d > 0 and abs(d - center) <= 3) for d in days]
-    return (int(len(days) >= 6), int(0 not in days), int(sum(matches) * 4 >= 3 * len(days)),
-            int(sum(matches[-3:]) >= 2), matches[-1], int(center <= 4))
+    return (
+        int(len(days) >= 6),
+        int(0 not in days),
+        int(sum(matches) * 4 >= 3 * len(days)),
+        int(sum(matches[-3:]) >= 2),
+        matches[-1],
+        int(center <= 4),
+    )
 
 
 def train(state):
@@ -129,8 +141,10 @@ def train(state):
         if min(size, n - size) < 10:
             continue
         yes = sum(x[j] * y * k for (x, y), k in counts.items())
-        gain = yes ** 2 / size + (positives - yes) ** 2 / (n - size)
-        splits.append((gain, -j, (positives - yes + 1) / (n - size + 2), (yes + 1) / (size + 2)))
+        gain = yes**2 / size + (positives - yes) ** 2 / (n - size)
+        splits.append(
+            (gain, -j, (positives - yes + 1) / (n - size + 2), (yes + 1) / (size + 2))
+        )
     split = max(splits) if splits else None
     rate = (positives + 1) / (n + 2)
     # Batch logistic regression with a regularized slope and free intercept.
@@ -139,14 +153,19 @@ def train(state):
         gradient = [0.0] + [0.02 * w for w in weights[1:]]
         for (x, y), k in sorted(counts.items()):
             vector = (1,) + x
-            error = (1 / (1 + exp(-sum(w*v for w, v in zip(weights, vector)))) - y) * k / n
+            error = (
+                (1 / (1 + exp(-sum(w * v for w, v in zip(weights, vector)))) - y)
+                * k
+                / n
+            )
             for j, v in enumerate(vector):
                 gradient[j] += v * error
         weights = [w - g for w, g in zip(weights, gradient)]
 
     def predict(x):
         tree = split[2 + x[-split[1]]] if split else rate
-        return tree, 1 / (1 + exp(-sum(w*v for w, v in zip(weights, (1,) + x))))
+        return tree, 1 / (1 + exp(-sum(w * v for w, v in zip(weights, (1,) + x))))
+
     return predict
 
 
@@ -158,14 +177,19 @@ def learned(inputs, base, state):
     for (center, days), plan in zip(inputs, base):
         start, end = plan[0]
         for label, p in zip(("tree", "logistic"), model(features(center, days))):
-            result[label].append(plan if 2*p >= 1 + (end-start+1)*0.01 else ())
+            result[label].append(plan if 2 * p >= 1 + (end - start + 1) * 0.01 else ())
     return result
 
 
 def strategies(inputs, base, last, state):
-    return {"base": base, "absence": skip(inputs, base), "width": resize(inputs, base, last),
-            "multiple": multiple(inputs, base, last), "economic": economic(inputs, base),
-            **learned(inputs, base, state)}
+    return {
+        "base": base,
+        "absence": skip(inputs, base),
+        "width": resize(inputs, base, last),
+        "multiple": multiple(inputs, base, last),
+        "economic": economic(inputs, base),
+        **learned(inputs, base, state),
+    }
 
 
 def replay(folder, name, timings=None):
@@ -185,12 +209,19 @@ def replay(folder, name, timings=None):
         ref = score(base, outcomes, last)
         for policy, plans in candidates.items():
             measured = score(plans, outcomes, last)
-            require(all(measured[k] <= ref[k] for k in ("loads", "days")), (name, seed, month, policy))
+            require(
+                all(measured[k] <= ref[k] for k in ("loads", "days")),
+                (name, seed, month, policy),
+            )
             measured["changed"] = sum(a != b for a, b in zip(plans, base))
             totals[seed].setdefault(policy, Counter()).update(measured)
         # Finalize labels only after every plan for this month is fixed.
-        state.append(Counter((features(c, h), int(y > 0 and abs(y-c) <= 3))
-                             for (c, h), y in zip(inputs, outcomes)))
+        state.append(
+            Counter(
+                (features(c, h), int(y > 0 and abs(y - c) <= 3))
+                for (c, h), y in zip(inputs, outcomes)
+            )
+        )
     return totals
 
 
@@ -199,7 +230,13 @@ def report(folder, names):
     for name in names:
         for seed, policies in replay(folder, name).items():
             for policy, result in policies.items():
-                print(name, seed, policy, *(result[k] for k in ("loads", "hits", "days", "split", "changed")), sep=",")
+                print(
+                    name,
+                    seed,
+                    policy,
+                    *(result[k] for k in ("loads", "hits", "days", "split", "changed")),
+                    sep=",",
+                )
 
 
 if __name__ == "__main__":

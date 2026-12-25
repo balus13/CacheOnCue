@@ -3,11 +3,13 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
 case "${1:-reads}" in
-    reads) fixture=Reads ;;
-    shared) fixture=SharedReads ;;
-    costs) fixture=StripeCosts ;;
-    scale) fixture=ReaderScale ;;
-    *) echo "Usage: bash study/reads.sh [shared|costs|scale [revision]]" >&2; exit 2 ;;
+reads) fixture=Reads ;;
+shared) fixture=SharedReads ;;
+costs) fixture=StripeCosts ;;
+scale) fixture=ReaderScale ;;
+*)
+    echo "Usage: bash study/reads.sh [shared|costs|scale [revision]]" >&2; exit 2
+    ;;
 esac
 out="$PWD/build/reads"
 mkdir -p "$out"

@@ -8,9 +8,8 @@ class AdaptiveBuilderTest {
     @Test
     fun independentCachesProtectReusedKeysFromScans() {
         val calls = AtomicInteger()
-        val builder = CacheOnCue.builder<Int, Int>()
-            .adaptiveCapacity(8, 2)
-            .source { calls.incrementAndGet() }
+        val builder =
+            CacheOnCue.builder<Int, Int>().adaptiveCapacity(8, 2).source { calls.incrementAndGet() }
         builder.build().use { a ->
             builder.build().use { b ->
                 repeat(4) { assertEquals(1, a.get(0)) }

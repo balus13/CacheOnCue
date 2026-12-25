@@ -1,4 +1,5 @@
 """Summarize separate JFR runs without copying recordings outside the runner."""
+
 import collections
 import json
 import sys
@@ -10,8 +11,13 @@ for event in json.load(sys.stdin)["recording"]["events"]:
     frames = (values.get("stackTrace") or {}).get("frames") or []
     if not frames:
         continue
-    methods = [f["method"]["type"]["name"].replace("/", ".") + "." + f["method"]["name"] for f in frames]
-    if not any(m.startswith(("profile.", "io.github.balus13.cacheoncue.")) for m in methods):
+    methods = [
+        f["method"]["type"]["name"].replace("/", ".") + "." + f["method"]["name"]
+        for f in frames
+    ]
+    if not any(
+        m.startswith(("profile.", "io.github.balus13.cacheoncue.")) for m in methods
+    ):
         continue
     name = methods[0]
     if kind == "ObjectAllocationSample":

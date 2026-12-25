@@ -1,4 +1,5 @@
 """Local microbenchmark. Separate GC samples from timed blocks. Not a service SLO."""
+
 import asyncio
 import gc
 import time
@@ -16,7 +17,9 @@ async def main():
 
     tracemalloc.start()
     print("batch,reads,origin,elapsed_ms,retained_bytes")
-    async with AsyncCache(source, capacity=128, max_age=3600, refresh_after=None) as cache:
+    async with AsyncCache(
+        source, capacity=128, max_age=3600, refresh_after=None
+    ) as cache:
         for batch in range(12):
             before = calls
             start = time.perf_counter_ns()
@@ -32,8 +35,15 @@ async def main():
             gc.collect()
             if calls - before != (227 if batch == 0 else 100):
                 raise AssertionError("Unexpected demand load count")
-            print(batch, 100000, calls-before, round(elapsed, 2),
-                  tracemalloc.get_traced_memory()[0], sep=",", flush=True)
+            print(
+                batch,
+                100000,
+                calls - before,
+                round(elapsed, 2),
+                tracemalloc.get_traced_memory()[0],
+                sep=",",
+                flush=True,
+            )
     tracemalloc.stop()
 
 

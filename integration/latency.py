@@ -1,7 +1,14 @@
 """Attribute the same slow requests to stages. Separate marginal p99s are not additive."""
+
 import math
 
-FIELDS = ("tail_count", "tail_dispatch_ns", "tail_worker_ns", "tail_http_ns", "tail_total_ns")
+FIELDS = (
+    "tail_count",
+    "tail_dispatch_ns",
+    "tail_worker_ns",
+    "tail_http_ns",
+    "tail_total_ns",
+)
 
 
 def tail(samples):
@@ -33,6 +40,15 @@ def summarize(rows):
     if not all(values):
         raise ValueError("Mixed latency schemas")
     n, dispatch, worker, http, total = map(sum, zip(*values))
-    return dict(requests=n, mean_ms=round(total / n / 1e6, 3),
-                share_percent={key: round(value * 100 / total, 2) for key, value in
-                               (("dispatch", dispatch), ("worker", worker), ("http", http))})
+    return dict(
+        requests=n,
+        mean_ms=round(total / n / 1e6, 3),
+        share_percent={
+            key: round(value * 100 / total, 2)
+            for key, value in (
+                ("dispatch", dispatch),
+                ("worker", worker),
+                ("http", http),
+            )
+        },
+    )

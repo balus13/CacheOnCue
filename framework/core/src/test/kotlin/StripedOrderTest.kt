@@ -14,10 +14,11 @@ class StripedOrderTest {
                 val size = count + random.nextInt(90)
                 val hot = if (run % 4 == 0) 0 else random.nextInt(count, size + 1)
                 val striped = StripedMemoryStorage<Int, Int>(size, hot, count)
-                val reference = List(count) { i ->
-                    fun share(n: Int) = n / count + if (i < n % count) 1 else 0
-                    MemoryStorage<Int, Int>(share(size), share(hot))
-                }
+                val reference =
+                    List(count) { i ->
+                        fun share(n: Int) = n / count + if (i < n % count) 1 else 0
+                        MemoryStorage<Int, Int>(share(size), share(hot))
+                    }
                 var key = 0
                 repeat(10000) { step ->
                     if (random.nextInt(3) != 0) key = random.nextInt(-size, size)
@@ -66,6 +67,7 @@ class StripedOrderTest {
         var comparisons = 0
         class Key(val id: Int) {
             override fun hashCode() = id
+
             override fun equals(other: Any?): Boolean {
                 comparisons++
                 return other is Key && other.id == id

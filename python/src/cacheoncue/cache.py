@@ -123,8 +123,11 @@ class AsyncCache(Generic[V]):
         if interval is None or age < interval:
             return snapshot
         last = self._attempts.get(key, snapshot.verified_at)
-        if ((now < last or now - last >= interval)
-                and key not in self._loads and len(self._tasks) < self._pending):
+        if (
+            (now < last or now - last >= interval)
+            and key not in self._loads
+            and len(self._tasks) < self._pending
+        ):
             self._attempts[key] = now
             self._start(key, background=True)
         return snapshot

@@ -12,7 +12,7 @@ for job in mixed:0 miss:0 calendar:0 stable:0 stable:100000000; do
     n=1200000
     if [[ $label == stable ]]; then n=12000000; fi
     python3 "$here/generate.py" "$seed" "$n" "$label"
-    ./replay "$n" --shadow > replay.csv
+    ./replay "$n" --shadow >replay.csv
     cmp "$here/shadow/$label$seed.csv" replay.csv
 done
 python3 "$here/shadow.py" | diff - "$here/shadow-summary.csv"

@@ -1,4 +1,5 @@
 """Check paired synthetic trials and print a pooled, visit-weighted comparison."""
+
 import csv
 import itertools
 from collections import Counter, defaultdict
@@ -18,7 +19,9 @@ with (root / "verification/prefetch-holdout.csv").open() as stream:
         assert min(counts.values()) >= 0
         assert counts["reads"] == 4 * counts["visits"]
         assert counts["fresh_openings"] <= counts["opening_hits"] <= counts["visits"]
-        assert counts["calls"] == sum(counts[k] for k in ("foreground", "preloads", "background"))
+        assert counts["calls"] == sum(
+            counts[k] for k in ("foreground", "preloads", "background")
+        )
         assert key[2] == "false" or counts["stale_reads"] == 0
         assert (*key, arm) not in seen
         seen[(*key, arm)] = counts["visits"]
@@ -29,12 +32,16 @@ for key in itertools.product(range(902, 907), cases, modes):
     assert len({seen[(*key, arm)] for arm in arms}) == 1
 
 print("### Synthetic prefetch comparison, seeds 902–906\n")
-print("| Push | Policy | Calls | vs v0.8 | Fresh openings | Fresh share | Stale reads |")
+print(
+    "| Push | Policy | Calls | vs v0.8 | Fresh openings | Fresh share | Stale reads |"
+)
 print("|---|---|---:|---:|---:|---:|---:|")
 for mode, arm in itertools.product(modes, arms):
     data = totals[mode, arm]
     delta = data["calls"] / totals[mode, "V08"]["calls"] - 1
     fresh = data["fresh_openings"]
     visits = data["visits"]
-    print(f"| {mode} | {arm} | {data['calls']} | {delta:+.2%} | {fresh}/{visits} "
-          f"| {fresh/visits:.2%} | {data['stale_reads']} |")
+    print(
+        f"| {mode} | {arm} | {data['calls']} | {delta:+.2%} | {fresh}/{visits} "
+        f"| {fresh / visits:.2%} | {data['stale_reads']} |"
+    )

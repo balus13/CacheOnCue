@@ -15,16 +15,29 @@ fun main(args: Array<String>) {
     EngineServer.start(PredictionEngine(config, clock), token, 0, 0).use { server ->
         val builder =
             if (args.singleOrNull() == "go") {
-                ProcessBuilder(java.io.File("build/go.test").absolutePath, "-test.run=^TestJVM$", "-test.v").apply {
-                    directory(java.io.File("go"))
-                    environment()["CACHEONCUE_TEST_PORT"] = server.httpPort.toString()
-                }
+                ProcessBuilder(
+                        java.io.File("build/go.test").absolutePath,
+                        "-test.run=^TestJVM$",
+                        "-test.v",
+                    )
+                    .apply {
+                        directory(java.io.File("go"))
+                        environment()["CACHEONCUE_TEST_PORT"] = server.httpPort.toString()
+                    }
             } else if (args.singleOrNull() == "dotnet") {
-                ProcessBuilder("dotnet", "dotnet/Checks/bin/Release/net10.0/Checks.dll", server.httpPort.toString())
+                ProcessBuilder(
+                    "dotnet",
+                    "dotnet/Checks/bin/Release/net10.0/Checks.dll",
+                    server.httpPort.toString(),
+                )
             } else if (args.singleOrNull() == "typescript") {
                 ProcessBuilder("node", "typescript/test/engine.mjs", server.httpPort.toString())
             } else {
-                ProcessBuilder("python3", "integration/python_engine.py", server.httpPort.toString())
+                ProcessBuilder(
+                    "python3",
+                    "integration/python_engine.py",
+                    server.httpPort.toString(),
+                )
             }
         builder.environment()["CACHEONCUE_TOKEN"] = token
         val child = builder.inheritIO().start()

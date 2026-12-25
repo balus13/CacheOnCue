@@ -1,4 +1,5 @@
 """Run the wheel tutorial. The default always requires a separate Jupyter kernel."""
+
 import argparse
 import asyncio
 import os
@@ -31,7 +32,9 @@ async def local_cells(book, directory):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--in-process", action="store_true", help="Diagnostic only, no TCP coverage")
+    parser.add_argument(
+        "--in-process", action="store_true", help="Diagnostic only, no TCP coverage"
+    )
     args = parser.parse_args()
     path = Path(__file__).resolve().parents[1] / "examples/python/cacheoncue.ipynb"
     book = nbformat.read(path, as_version=4)
@@ -41,9 +44,15 @@ def main():
         raise ValueError("No code cells")
     if args.in_process:
         asyncio.run(local_cells(book, path.parent))
-        print("PASS in-process diagnostic", count, "code cells. Separate kernel unverified.")
+        print(
+            "PASS in-process diagnostic",
+            count,
+            "code cells. Separate kernel unverified.",
+        )
     else:
-        NotebookClient(book, kernel_name="python3", timeout=45).execute(cwd=str(path.parent))
+        NotebookClient(book, kernel_name="python3", timeout=45).execute(
+            cwd=str(path.parent)
+        )
         print("PASS Jupyter tutorial", count, "code cells")
 
 

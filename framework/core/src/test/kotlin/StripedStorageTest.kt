@@ -32,8 +32,14 @@ class StripedStorageTest {
 
     @Test
     fun configurationAndCollisions() {
-        for ((total, hot, parts) in listOf(Triple(4, 0, 0), Triple(4, 1, 2), Triple(4, 4, 3),
-                Triple(3, 0, 4), Triple(4, 5, 2))) {
+        for ((total, hot, parts) in
+            listOf(
+                Triple(4, 0, 0),
+                Triple(4, 1, 2),
+                Triple(4, 4, 3),
+                Triple(3, 0, 4),
+                Triple(4, 5, 2),
+            )) {
             assertThrows(IllegalArgumentException::class.java) {
                 StripedMemoryStorage<String, Int>(total, hot, parts)
             }
@@ -50,20 +56,21 @@ class StripedStorageTest {
     fun evictionSignalsOnlyTheAffectedStripe() = runBlocking {
         withTimeout(5000) {
             CacheOnCue.create<Int, Int> {
-                storage = StripedMemoryStorage(2, 0, 2)
-                source { it }
-            }.use { cache ->
-                val events = Channel<Snapshot<Int>?>(Channel.UNLIMITED)
-                val watch = launch { cache.observe(0).collect { events.send(it) } }
-                check(events.receive() == null)
-                repeat(6) { cache.get(0) }
-                check(events.receive()?.value == 0)
-                cache.get(1)
-                check(events.tryReceive().isFailure)
-                cache.get(2)
-                check(events.receive() == null)
-                watch.cancelAndJoin()
-            }
+                    storage = StripedMemoryStorage(2, 0, 2)
+                    source { it }
+                }
+                .use { cache ->
+                    val events = Channel<Snapshot<Int>?>(Channel.UNLIMITED)
+                    val watch = launch { cache.observe(0).collect { events.send(it) } }
+                    check(events.receive() == null)
+                    repeat(6) { cache.get(0) }
+                    check(events.receive()?.value == 0)
+                    cache.get(1)
+                    check(events.tryReceive().isFailure)
+                    cache.get(2)
+                    check(events.receive() == null)
+                    watch.cancelAndJoin()
+                }
         }
     }
 }
