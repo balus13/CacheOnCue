@@ -3,7 +3,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 git rev-parse --show-toplevel >/dev/null
-mapfile -d '' -t py < <(git ls-files -z '*.py' '*.ipynb')
+# The study sources are frozen byte-for-byte. Verify them before formatting checks.
+(cd research && sha256sum -c freeze.sha256)
+mapfile -d '' -t py < <(git ls-files -z '*.py' '*.ipynb' ':(exclude)research/p5.py' ':(exclude)research/study.py')
 mapfile -d '' -t web < <(git ls-files -z '*.ts' '*.mjs' '*.cjs' '*.js' '*.html')
 mapfile -d '' -t shell < <(git ls-files -z '*.sh')
 mapfile -d '' -t native < <(git ls-files -z '*.cpp' '*.proto')
