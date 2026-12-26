@@ -113,14 +113,15 @@ def verify_packages():
             "Incomplete wheel",
         )
     with zipfile.ZipFile(nupkg) as z:
-        expected = {"lib/net10.0/CacheOnCue.dll", "README.md", "NOTICE"}
+        expected = {"lib/net10.0/CacheOnCue.dll", "README.md", "NOTICE", "LICENSE"}
         missing = expected.difference(z.namelist())
         require(
             z.testzip() is None and not missing,
             f"Invalid NuGet package, missing {sorted(missing)}",
         )
         require(
-            z.read("NOTICE") == (root / "NOTICE").read_bytes(), "NuGet notice mismatch"
+            all(z.read(n) == (root / n).read_bytes() for n in ("NOTICE", "LICENSE")),
+            "NuGet attribution mismatch",
         )
     with tarfile.open(npm) as z:
         names = set(z.getnames())

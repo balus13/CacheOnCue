@@ -2,6 +2,8 @@
 
 ## v3.0.0-RC92 (unreleased)
 
+- Add a local SDK archive without AI training dependencies, two CycloneDX inventories and full Apache license text in NuGet.
+
 - Restore the frozen research files and verify their hashes during formatting checks.
 - Separate saved snapshots from confirmed current data and measure complete screens across seven sources.
 - Join concurrent revision repairs after missed updates. Exercise outage recovery and PostgreSQL scope isolation.

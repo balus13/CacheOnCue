@@ -90,3 +90,21 @@ array. No other removed entries were reported. Do not link to generated
 implementation classes or infer universal binary compatibility from these
 four examples. Test existing host binaries before rollout. The reviewed
 RC92 declaration baseline is a separate check.
+
+### Upgrading an existing JVM application
+
+| Change | Entries removed | How to check your application |
+|---|---:|---|
+| Two generated inline comparators | 6 | Search reflection configuration, saved class names and shrinker rules for references to generated comparator classes. Replace those references with calls to the public planner. |
+| Synthetic constructor bridge | 1 | Use the public factory. Review generated call sites and any reflective constructor access before switching jars. |
+
+Keep the original 2.20.0 binaries and a copy of the dependency lock. First
+run the existing consumer without recompiling against the new runtime.
+Exercise both default and explicit planner arguments. Then compile and
+run the same scenarios against RC92. On a linkage error, restore the
+previous dependency set as a unit and capture the failing method descriptor.
+Do not suppress the seven removals in a strict compatibility report.
+
+The Boot 4 starter declares a Gradle capability that a Maven POM cannot
+represent. Use just one Spring starter. Never combine the Boot 3 compatibility
+sources with the Boot 4 starter in the same application.

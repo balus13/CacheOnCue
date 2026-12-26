@@ -1,0 +1,67 @@
+# Local SDK preview
+
+The preview packages the six language SDKs for local evaluation. The full
+source archive contains the optional training project. The SDK ZIP uses
+an explicit file list and omits the trainer, optional scoring modules,
+model files and Boot 3 starter. External JVM dependencies are resolved by
+the consuming application. The ZIP is not an offline dependency mirror.
+
+## Build from a clean checkout
+
+Use Linux, Python 3.12 with pip and venv, JDK 21, Node 22 or later, .NET 10,
+Go 1.22 or later, Bash and unzip. Run from the repository root. To demonstrate
+independence, extract only the non-AI sources into a new directory.
+
+```bash
+set -euo pipefail
+dest="$(mktemp -d)"
+git archive HEAD -- . ':(exclude)optional-ai' | tar -xf - -C "$dest"
+cd "$dest"
+export CACHEONCUE_BOOT4_ONLY=1
+bash gradlew -I scripts/resolved.gradle inventoryResolved publish
+python3 -m venv .venv
+.venv/bin/python -m pip wheel --no-deps ./python -w build/python
+bash scripts/verify_typescript.sh
+bash scripts/verify_dotnet.sh
+bash scripts/go_consumer.sh
+bash gradlew -p examples/java run
+bash gradlew -p examples/consumer run forecast
+python3 scripts/sdk_preview.py
+python3 scripts/test_sdk_preview.py
+echo "$dest/build"
+```
+
+The Gradle publish task writes to the local build directory. Keep the
+result private. Inspect the [third-party notices](../THIRD_PARTY.md)
+before any redistribution.
+
+## Verify a saved copy
+
+Obtain the expected SHA-256 separately from the trusted build record. For
+a local comparison, set EXPECTED_SHA256 to that value and run in the build
+directory.
+
+```bash
+set -euo pipefail
+file=CacheOnCue-3.0.0-RC92-sdk-preview.zip
+printf '%s  %s\n' "${EXPECTED_SHA256:?missing trusted digest}" "$file" | sha256sum -c -
+target="$(mktemp -d)"
+unzip -q "$file" -d "$target"
+(cd "$target" && sha256sum -c SHA256SUMS)
+```
+
+On macOS use `shasum -a 256 -c -` and `shasum -a 256 -c SHA256SUMS`.
+A checksum beside an archive cannot establish who produced it. No signing
+key or attestation is included. Validate the origin separately before use.
+
+## Inventory scope
+
+- `components.cdx.json` covers 14 first-party JVM modules and the Python,
+  .NET, npm and Go SDKs. The internal manifest also covers individual Go
+  source files, Maven metadata and source JARs.
+- `build-inputs.cdx.json` covers the resolved JVM compile, runtime and
+  test graphs and npm locks for the SDK and NestJS example. This flat
+  inventory excludes system packages, build plugins, Python extras,
+  the training stack and dependencies supplied by the consuming host.
+
+The [release status](../RELEASE.md) describes verification limits.

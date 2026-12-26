@@ -6,7 +6,7 @@ title: "[Bug] "
 For suspected security problems, stop here and follow the [security policy](https://github.com/balus13/CacheOnCue/security/policy). Do not post sensitive details.
 
 ## Environment
-Revision, Linux distribution, Java version and Python version.
+Revision, operating system, CPU architecture, SDK and runtime versions. For containers, include the guest architecture and whether emulation was used.
 
 ## Steps
 Give the smallest synthetic input and exact command. Include the time zone and source limits for scheduling issues.
