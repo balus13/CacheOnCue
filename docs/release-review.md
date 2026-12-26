@@ -1,10 +1,11 @@
 # RC92 publication review
 
-December 25, 2026 · Private evaluation · **Distribution on hold**
+December 26, 2026 · Private evaluation · **Distribution on hold**
 
-This review starts at `281c5cb`. The GitHub landing page still uses
-`main` at `87a6741`. Branch content becomes the landing page only after
-an approved update. Repository visibility is a separate decision.
+The original review began at `281c5cb`. On December 26 the private default
+branch was at `375ff65`. The Mac verification used a separate local repair
+at `1379028`. See the [verification matrix](verification.md#rc92-readiness)
+for results by revision.
 
 ## Review checklist
 
@@ -33,25 +34,19 @@ an approved update. Repository visibility is a separate decision.
 
 ## GitHub presentation
 
-The repository identifies Apache-2.0 and has 14 topics. Leave the website
-field empty until a public destination is approved. Suggested short About text:
-
-> Predictive caching for recurring visits. In a 12M-account simulation, 98.32% of first monthly opens had a saved snapshot in under one second. 29.62% had confirmed current data.
-
-The [simulation](snapshot-study.md) counts one billing per account.
-[Whole screens](../study/invoice/screens.md) use a separate denominator.
-Neither measurement is a production guarantee or prediction accuracy.
+Lead with saved snapshot availability. Keep freshness and the denominator
+in the [simulation results](snapshot-study.md). The [seven-source screen
+study](../study/invoice/screens.md) has a different denominator.
 
 ## Before opening the repository
 
-- Resolve the historical email exposure and recheck closed pull requests
-  2 through 21, including commit links, before changing visibility.
-- Review the completed MacBook day report. The earlier Compose, Kubernetes
-  and smoke results cover 87a6741 with local chart adjustments. Repeat
-  container verification on the exact frozen candidate.
-- Run hosted Verify on the intended commit and confirm the separate notebook
-  kernel test. Review the optional training dependency finding and the seven
-  strict binary comparison findings in the [previous review](rc92-116-130.md).
-- Reconcile [verification status](verification.md#rc92-readiness), obtain
-  explicit release approval and verify the final commit and artifacts.
-  This checklist authorizes no merge, tag, registry upload or visibility change.
+- Review all commits and cached links for closed pull requests 2 through 21.
+  All 20 heads were retrievable on December 26. The metadata response did
+  not expose the author email. A branch-only audit cannot clear this risk.
+- Verify the chosen revision on a clean host, including Compose, Kubernetes,
+  both hosted jobs and the Python notebook in a separate kernel.
+- Keep the [optional trainer](../SECURITY.md#rc92-training-recheck) on hold.
+  Review [generated JVM differences](migration-v3.md#binary-migration-trial-december-25)
+  for each host that upgrades without recompiling.
+- Review package contents, dependency notices, checksums and the final SHA.
+  Get explicit approval before opening the repository or distributing artifacts.

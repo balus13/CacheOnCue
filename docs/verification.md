@@ -497,14 +497,14 @@ current profile. Results are scoped to the revision that produced them.
 
 | Check | Latest evidence | Remaining work |
 |---|---|---|
-| Local JVM and SDK checks | [RC92 follow-up](rc92-followup.md) covers JDK 17 and 21, SDK traces and restart checks. | Rerun hosted jobs and validate the selected deployment. |
-| Hosted Verify | [Run 51726884159](https://github.com/balus13/CacheOnCue/actions/runs/51726884159) stopped before either job started. | Resolve the account billing restriction and run both jobs. |
-| Apple Silicon | RC22 passed 720 cycles, 8,640 intervals and 6,480,000 reads with no errors or timeouts. | RC92 smoke passed on 87a6741. Day trial pending at 34/8,640 intervals in the December 25 10:46 EST report. |
-| Docker Compose | At 87a6741 the live read, Redis degradation, PostgreSQL outage and recovery passed on Apple Silicon. | Keep the result scoped to this fixture. |
-| Kubernetes | December 25, Apple Silicon, single-node Minikube 1.39 with Kubernetes 1.37, Calico and containerd 2.3.4. At 87a6741 with temporary service links disabled and image pull policy Never, the preloaded arm64 image passed Java startup, Helm, isolation, Pod replacement, Redis fallback, PostgreSQL recovery, four dashboard queries, three rules and rollback. | The earlier Pod hit ImagePullBackOff. Repeat on the selected branch before claiming branch coverage. |
-| Notebook | All five wheel-backed cells passed in a dedicated Python child process using ipykernel 6.30.1 and its in-process client. | Separate kernel startup failed on TCP and IPC in the sandbox. Run the default notebook check on a supported host. |
-| Optional training | LightGBM removed from new training. [Pillow advisory](../SECURITY.md#optional-training-review) matches a transitive dependency. | The December 25 PyPI OSV recheck still matched one advisory. Review a fixed trainer before distribution. |
-| Git privacy | At e7aa41e all 432 identity fields reachable through 58 branches used GitHub noreply addresses. | Resolve historical pull request references and cached commits before changing visibility. |
+| Local JVM and SDK checks | Local repair `1379028` restored the frozen study sources. Four JDK 17 steps and 18 JDK 21 steps passed with the Linux notebook run separately. | The combined JDK 21 run failed on kernel startup. |
+| Hosted Verify | The push run for `375ff65` failed. | Check both jobs on the selected commit. |
+| Apple Silicon | RC92 `87a6741` completed 720 cycles in 24.13 h, with 8,640 intervals and 6,480,000 reads at 75.10 requests/s. No errors, timeouts or source calls were recorded. | The worst interval P99 was 160.347 ms. This is not a pooled percentile or a test of the later commits. |
+| Docker Compose | Mac runs at `87a6741` and `375ff65` passed live reads, Redis degradation, PostgreSQL outage and recovery. | Repeat on the selected commit. |
+| Kubernetes | The single-node Minikube run at `375ff65` passed image loading, Helm, Calico isolation, pod replacement, Prometheus, datastore recovery and rollback. | Repeat on the selected commit. Production deployment remains untested. |
+| Notebook | Native macOS logs at `375ff65` include both notebook and smoke success markers. At `1379028` all five cells passed in a separate Linux ARM64 kernel. Linux AMD64 on the same Apple Silicon host timed out on both the default and diagnostic attempts. | Verify on a native AMD64 host before claiming AMD64 coverage. |
+| Optional training | [Pillow 13.0.0](../SECURITY.md#rc92-training-recheck) remains flagged. | Keep trainer distribution on hold. |
+| Git privacy | The `375ff65` audit covered 242 commits including 21 reviewed GitHub merges, with no unexpected identity fields in branches or tags. | Resolve historical pull requests and cached links separately. |
 
 The current matrix covers Spring Boot 4 only. Baseline scheduling remains
 enabled. See [verification procedures](#rc56-readiness) and [Spring scope](../SECURITY.md).

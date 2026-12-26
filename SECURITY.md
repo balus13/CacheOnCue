@@ -250,7 +250,10 @@ the full lock on each target platform. It is a snapshot, not a signed lock.
 On December 25 the isolated CPython 3.12 environment passed dependency
 consistency checks for 26 pins. The PyPI OSV snapshot contained one matching
 advisory, GHSA-rr9w-vmjp-9cg9 for Pillow 13.0.0. The reviewed advisory listed
-no patched release. Keep trainer distribution on hold. The optional trainer
+no patched release. The [GitHub advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)
+still listed no fix on December 26. The affected operations are integer
+division and modulo in ImageMath. A dependency match alone does not show
+that the trainer exercises those operations. Keep trainer distribution on hold. The optional trainer
 is separate from serving and the Python SDK. Do not import untrusted images
 into this environment.
 

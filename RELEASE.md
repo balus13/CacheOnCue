@@ -4,6 +4,19 @@
 
 **Private evaluation only. Distribution is on hold.** There is no published 3.0.0 package from this build.
 
+## Evaluation results
+
+In a simulation of 12 million accounts, **98.32% of first monthly opens**
+had a saved snapshot available within one second under the study assumptions.
+Check the [freshness measurements](docs/snapshot-study.md#how-to-read-the-results)
+before using historical values. Confirm a current balance before payment.
+
+The separate 24.13-hour Mac trial at `87a6741` completed 6,480,000 reads
+with no errors or timeouts. This synthetic trial does not measure the
+monthly availability rate. See [results by commit](docs/verification.md#rc92-readiness).
+
+## Scope and compatibility
+
 The [release review](docs/release-review.md) records reproducible local checks and remaining blockers. The [snapshot study](docs/snapshot-study.md) and [whole-screen comparison](study/invoice/screens.md) cover different workloads. The prediction and retention defaults are unchanged.
 
 See the [Apple Silicon trial](docs/macos.md)
