@@ -1,4 +1,4 @@
-# Private verification record
+# Verification record
 
 See [current RC92 checks](#rc92-readiness) before consulting this historical log.
 
@@ -487,24 +487,20 @@ The [prior readiness checks](#rc80-readiness) remain in force.
 
 ## RC92 readiness
 
-Keep baseline scheduling and Go /v2. [Incremental evaluation and loss
-limits](incremental-strategy.md) preserve the [RC86 decision](#rc86-readiness).
-See the [RC92 review of steps 116–130](rc92-116-130.md) for SDK parity,
-whole-screen availability and upgrade results.
+The [Mac verification candidate](https://github.com/balus13/CacheOnCue/commit/dd440c0a99bea43ffcfbaade5c02f19ed198c8ad) was tested on December 26, 2026. The overall run failed. The table separates the checks so a successful component is not mistaken for release approval.
 
-Keep distribution on hold. This table supersedes earlier checklists for the
-current profile. Results are scoped to the revision that produced them.
+| Check | Result and scope |
+|---|---|
+| JDK and SDKs | Four JDK 17 steps and 18 independent JDK 21 steps passed on Linux AMD64 on Apple Silicon. The latter include SDK integration, formatting, source reconstruction and package checks. Jupyter ran separately. |
+| Notebook | The native macOS check passed. In isolated Linux ARM64, a separate kernel ran all five cells. The AMD64 check on Apple Silicon failed. Native Linux AMD64 remains unverified. |
+| Application | Native smoke, Spring Boot 4 build and Docker Compose passed, including Redis degradation and PostgreSQL outage and recovery. |
+| Kubernetes | The single-node Minikube run with Calico and a local ARM64 image passed Helm installation, network isolation, pod replacement, four dashboard queries, three rules, datastore recovery and rollback. |
+| Hosted CI | Neither job in [Verify](https://github.com/balus13/CacheOnCue/actions/runs/52000757067) started. Both need a successful hosted run. |
+| Source review | Two pattern matches in Kotlin tests were qualified receiver expressions. A separate review of historical pull requests remains open. |
+| Optional training | The [training environment](../SECURITY.md#rc92-training-recheck) remains on hold. |
 
-| Check | Latest evidence | Remaining work |
-|---|---|---|
-| Local JVM and SDK checks | Local repair `1379028` restored the frozen study sources. Four JDK 17 steps and 18 JDK 21 steps passed with the Linux notebook run separately. | The combined JDK 21 run failed on kernel startup. |
-| Hosted Verify | The push run for `375ff65` failed. | Check both jobs on the selected commit. |
-| Apple Silicon | RC92 `87a6741` completed 720 cycles in 24.13 h, with 8,640 intervals and 6,480,000 reads at 75.10 requests/s. No errors, timeouts or source calls were recorded. | The worst interval P99 was 160.347 ms. This is not a pooled percentile or a test of the later commits. |
-| Docker Compose | Mac runs at `87a6741` and `375ff65` passed live reads, Redis degradation, PostgreSQL outage and recovery. | Repeat on the selected commit. |
-| Kubernetes | The single-node Minikube run at `375ff65` passed image loading, Helm, Calico isolation, pod replacement, Prometheus, datastore recovery and rollback. | Repeat on the selected commit. Production deployment remains untested. |
-| Notebook | Native macOS logs at `375ff65` include both notebook and smoke success markers. At `1379028` all five cells passed in a separate Linux ARM64 kernel. Linux AMD64 on the same Apple Silicon host timed out on both the default and diagnostic attempts. | Verify on a native AMD64 host before claiming AMD64 coverage. |
-| Optional training | [Pillow 13.0.0](../SECURITY.md#rc92-training-recheck) remains flagged. | Keep trainer distribution on hold. |
-| Git privacy | The `375ff65` audit covered 242 commits including 21 reviewed GitHub merges, with no unexpected identity fields in branches or tags. | Resolve historical pull requests and cached links separately. |
+### Earlier endurance run
 
-The current matrix covers Spring Boot 4 only. Baseline scheduling remains
-enabled. See [verification procedures](#rc56-readiness) and [Spring scope](../SECURITY.md).
+On `87a6741`, 720 cycles completed in 24.13 hours. Across 8,640 intervals there were 6,480,000 reads at 75.10 requests/s with no errors, timeouts or origin calls. The highest interval P99 was 160.347 ms. This is a synthetic storage test on an earlier revision. It does not measure [monthly snapshot availability](snapshot-study.md).
+
+The baseline scheduler remains enabled. The [Go module](../go/go.mod) retains its v2 path. See [verification procedures](#rc56-readiness), [Spring scope](../SECURITY.md) and [migration results](migration-v3.md).

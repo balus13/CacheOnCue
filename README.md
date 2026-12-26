@@ -9,7 +9,7 @@
 
 CacheOnCue prepares snapshots ahead of likely visits and limits refreshes per source. An authorized user can see the last saved snapshot while the application checks for updates in the background.
 
-> **Evaluation build.** Use synthetic data. A saved balance may be from a previous bill. Always confirm the current amount before accepting a payment. [Release status](RELEASE.md)
+> **Source preview.** Build locally with [the SDK guide](docs/quickstart.md) and use synthetic data. A saved balance may be from a previous bill. Always confirm the current amount before accepting a payment. [Release status](RELEASE.md)
 
 [Quick start](#quick-start) · [Architecture](#how-it-works) · [Performance](#performance-highlights) · [Documentation](DOCUMENTATION.md) · [Upgrade from 2.20.0](docs/migration-v3.md)
 

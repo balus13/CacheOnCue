@@ -1,6 +1,6 @@
 # Changelog
 
-## v3.0.0-RC92 (private development)
+## v3.0.0-RC92 (unreleased)
 
 - Restore the frozen research files and verify their hashes during formatting checks.
 - Separate saved snapshots from confirmed current data and measure complete screens across seven sources.

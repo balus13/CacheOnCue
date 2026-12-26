@@ -2,10 +2,9 @@
 
 December 26, 2026 · Private evaluation · **Distribution on hold**
 
-The original review began at `281c5cb`. On December 26 the private default
-branch was at `375ff65`. The Mac verification used a separate local repair
-at `1379028`. See the [verification matrix](verification.md#rc92-readiness)
-for results by revision.
+The [verification matrix](verification.md#rc92-readiness) records the checks on
+`dd440c0`, the candidate promoted to the default branch on December 26.
+The list below is a historical record of the earlier formatting review.
 
 ## Review checklist
 
@@ -41,8 +40,9 @@ study](../study/invoice/screens.md) has a different denominator.
 ## Before opening the repository
 
 - Review all commits and cached links for closed pull requests 2 through 21.
-  All 20 heads were retrievable on December 26. The metadata response did
-  not expose the author email. A branch-only audit cannot clear this risk.
+  All 20 heads were retrievable on December 26. The local audit flagged
+  38 commit occurrences across these requests. They may overlap.
+  Branch and tag checks do not cover these records.
 - Verify the chosen revision on a clean host, including Compose, Kubernetes,
   both hosted jobs and the Python notebook in a separate kernel.
 - Keep the [optional trainer](../SECURITY.md#rc92-training-recheck) on hold.

@@ -21,13 +21,13 @@
 - [Spring Boot integration](docs/spring.md)
 - [Prediction Engine](docs/engine.md)
 - [Upgrade from 2.20.0 to 3.0.0](docs/migration-v3.md)
-- [CacheOnCue 2.0 private release checklist](docs/v2.md)
-- [Private build verification and upgrade history](docs/candidates.md)
+- [Migration from v1 to v2](docs/v2.md)
+- [Upgrade history](docs/candidates.md)
 
 ## Plan visits
 
 - [Equal-budget calendar replay](study/invoice/README.md)
-- [Sizing a private trial](docs/rc92-sizing.md)
+- [Sizing a local trial](docs/rc92-sizing.md)
 - [Monthly demand and cohort planning](docs/prediction.md)
 - [Personal monthly forecasts](docs/personal-forecast.md)
 - [Monthly model selection](docs/monthly-selection.md)
@@ -66,9 +66,8 @@
 ## Evaluate the evidence
 
 - [CacheOnCue technical white paper](docs/white-paper.md)
-- [Private verification record](docs/verification.md)
+- [Verification results by revision](docs/verification.md)
 - [Reproduce a CacheOnCue result](docs/reproduction.md)
-- [Readiness review for v0.15.0](docs/readiness.md)
 
 ## Examples
 
