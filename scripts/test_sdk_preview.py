@@ -23,6 +23,17 @@ class SdkPreviewTest(unittest.TestCase):
             checksum, path = row.split("  ")
             self.assertEqual(sdk.digest(files[path]), checksum)
 
+    def test_license(self):
+        files = sdk.assemble()
+        poms = [v for k, v in files.items() if k.endswith(".pom")]
+        self.assertEqual(len(poms), 14)
+        for pom in poms:
+            sdk.check_license(pom)
+            with self.assertRaisesRegex(ValueError, "Maven license"):
+                sdk.check_license(pom.replace(b"Apache License", b"Other License"))
+        with self.assertRaisesRegex(ValueError, "Maven license"):
+            sdk.check_license(b"<project/>")
+
     def test_mixed_starter(self):
         files = sdk.assemble()
         pom, module = [

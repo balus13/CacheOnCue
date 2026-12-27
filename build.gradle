@@ -33,7 +33,20 @@ subprojects {
         from(rootProject.files('LICENSE', 'NOTICE')) { into 'META-INF' }
     }
     publishing {
-        publications { library(MavenPublication) { from components.java } }
+        publications {
+            library(MavenPublication) {
+                from components.java
+                pom {
+                    licenses {
+                        license {
+                            name = 'Apache License, Version 2.0'
+                            url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
+                            distribution = 'repo'
+                        }
+                    }
+                }
+            }
+        }
         repositories { maven { url = rootProject.layout.buildDirectory.dir('repository') } }
     }
 }

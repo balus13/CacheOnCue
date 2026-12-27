@@ -4,6 +4,7 @@ import hashlib
 import json
 import tarfile
 import zipfile
+from xml.etree import ElementTree
 from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 
@@ -80,6 +81,18 @@ def bom(items):
     )
 
 
+def check_license(pom):
+    licenses = ElementTree.fromstring(pom).findall("{*}licenses/{*}license")
+    require(
+        len(licenses) == 1
+        and licenses[0].findtext("{*}name") == "Apache License, Version 2.0"
+        and licenses[0].findtext("{*}url")
+        == "https://www.apache.org/licenses/LICENSE-2.0.txt"
+        and licenses[0].findtext("{*}distribution") == "repo",
+        "Unexpected Maven license",
+    )
+
+
 def assemble():
     require(VERSION == "3.0.0-RC92", "Review changed version")
     files = {
@@ -122,6 +135,8 @@ def assemble():
         for ext in [".pom", ".module", "-sources.jar", ".jar"]:
             file = directory / (stem + ext)
             target = "maven/" + (rel / file.name).as_posix()
+            if ext == ".pom":
+                check_license(file.read_bytes())
             if ext.endswith("jar"):
                 with zipfile.ZipFile(file) as z:
                     check(z, "META-INF/")
