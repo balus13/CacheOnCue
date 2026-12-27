@@ -1,13 +1,25 @@
 """Offline distribution audit. Never print matched content or Git addresses."""
 
 from pathlib import Path
+import argparse
 import hashlib
 import json
 import re
 import subprocess
-import sys
 import tomllib
 import xml.etree.ElementTree as ET
+
+from release_policy import review_history
+
+parser = argparse.ArgumentParser(description=__doc__)
+mode = parser.add_mutually_exclusive_group()
+mode.add_argument(
+    "--public-check", action="store_true", help="Review both starter lines"
+)
+mode.add_argument(
+    "--sdk-check", action="store_true", help="Verify only the Boot 4 SDK ZIP"
+)
+args = parser.parse_args()
 
 root = Path(__file__).resolve().parents[1]
 
@@ -125,21 +137,27 @@ print(
     "literal Gradle coordinates",
     len(coordinates),
 )
-addresses = git("log", "HEAD", "--format=%ae%n%ce").lower().splitlines()
-outside = [a for a in addresses if not a.endswith(b"@users.noreply.github.com")]
+history = git("--no-replace-objects", "log", "HEAD", "--format=%H%x00%P%x00%ae%x00%ce")
+total, reviewed, rejected = review_history(history.decode().splitlines())
 shallow = git("rev-parse", "--is-shallow-repository").strip() != b"false"
 print(
-    "PRIVACY non-noreply fields",
-    len(outside),
-    "of",
-    len(addresses),
-    "distinct",
-    len(set(outside)),
+    "PRIVACY commits",
+    total,
+    "reviewed merges",
+    reviewed,
+    "unexpected fields",
+    rejected,
     "shallow",
     shallow,
 )
-if "--public-check" in sys.argv:
-    require(not shallow and not outside, "Hold public distribution for history review")
+if args.public_check or args.sdk_check:
+    require(not shallow and not rejected, "Hold public distribution for history review")
+if args.sdk_check:
+    from sdk_preview import verify_preview
+
+    verify_preview()
+    print("PASS SDK ZIP only, full source and other artifacts excluded")
+if args.public_check:
     # The compatibility demo may override transitive versions. Consumers still
     # receive the starter's declared dependencies, so check those independently.
     from spring_review import require_fixes

@@ -7,6 +7,8 @@ import zipfile
 from pathlib import Path, PurePosixPath
 from urllib.parse import quote
 
+from release_policy import check_sdk_graph, check_starter_metadata
+
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 VERSION = (ROOT / "VERSION").read_text().strip()
@@ -39,10 +41,10 @@ def inventory():
     # Keep the build/test inventory separate from shipped components.
     resolved = json.loads((BUILD / "resolved.json").read_text())["declared_gradle"]
     require(resolved, "Run inventoryResolved")
+    check_sdk_graph(resolved)
     entries = {}
     for coordinate in resolved:
         group, name, v = coordinate.split(":")
-        require("onnxruntime" not in group and "catboost" not in group, "AI dependency")
         uri = f"pkg:maven/{group}/{name}@{v}"
         entries[uri] = component(name, v, uri, "optional")
     for folder in ["typescript", "examples/nestjs"]:
@@ -131,6 +133,9 @@ def assemble():
                 )
             else:
                 files[target] = file.read_bytes()
+        if module == "spring-boot4-starter":
+            prefix = "maven/" + (rel / stem).as_posix()
+            check_starter_metadata(files[prefix + ".pom"], files[prefix + ".module"])
     py = VERSION.replace("-RC", "rc")
     wheel = BUILD / "python" / f"cacheoncue-{py}-py3-none-any.whl"
     with zipfile.ZipFile(wheel) as z:
@@ -225,6 +230,22 @@ def assemble():
         f"{digest(data)}  {name}\n" for name, data in sorted(files.items())
     ).encode()
     return files
+
+
+def verify_preview():
+    inventory()
+    expected = assemble()
+    target = BUILD / f"CacheOnCue-{VERSION}-sdk-preview.zip"
+    require(not target.is_symlink(), "Unexpected SDK symlink")
+    with zipfile.ZipFile(target) as archive:
+        require(archive.namelist() == sorted(expected), "SDK file list changed")
+        for name, data in expected.items():
+            require(archive.read(name) == data, "SDK entry changed")
+    checksum = digest(target.read_bytes())
+    require(
+        target.with_suffix(".zip.sha256").read_text() == f"{checksum}  {target.name}\n",
+        "SDK checksum mismatch",
+    )
 
 
 def main():

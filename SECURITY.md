@@ -70,7 +70,7 @@ The FastAPI, NestJS and ASP.NET Core inventory examples have no user authenticat
 
 Run `python3 scripts/private_audit.py` from a full checkout. Inspect build/audit.json for npm lock entries, literal Gradle coordinates and Python extras. Checks cover tracked files, selected credential signatures, action references, the wrapper, npm registry and integrity fields, Python and Go runtime dependency policy. They do not resolve all transitive JVM dependencies, query vulnerability feeds or certify the absence of secrets. Run a separate advisory and full-history scan before any public distribution.
 
-Use `python3 scripts/private_audit.py --public-check` to block distribution on incomplete history or author and committer addresses outside GitHub noreply. No addresses appear in the log. Review identities with contributors before any export. Never rewrite shared history automatically.
+Use `python3 scripts/private_audit.py --public-check` to block distribution on incomplete history or author and committer addresses outside GitHub noreply. The sole service exception is the committer field of 21 previously reviewed two-parent GitHub merges, pinned by full object ID in scripts/release_policy.py. Every author and every new committer must use a GitHub user noreply address. The audit covers HEAD ancestry only. Check other refs, old PRs and cached links separately. No addresses appear in the log. Review identities with contributors before any export. Never rewrite shared history automatically.
 
 Run `python3 scripts/history_audit.py` from a complete, non-shallow mirror
 containing all intended refs. The scanner examines reachable Git blobs and commit

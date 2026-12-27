@@ -35,6 +35,24 @@ The Gradle publish task writes to the local build directory. Keep the
 result private. Inspect the [third-party notices](../THIRD_PARTY.md)
 before any redistribution.
 
+## Review the Boot 4 SDK ZIP
+
+Use a clean, full Git checkout for this check. Run the build commands above
+from the export of CACHEONCUE_BOOT4_ONLY onward in the checkout itself.
+The separate tar extraction has no Git history. Keep the virtual environment
+outside the working tree. Then run the following from the checkout.
+
+```bash
+python3 scripts/private_audit.py --sdk-check
+```
+
+This verifies HEAD identities, Spring versions in the resolved inventory,
+the exact SDK file list and bytes against the local build, and its digest.
+Build inputs must be trusted. The result applies only to the SDK ZIP.
+The full source ZIP still contains experimental Boot 3 and optional AI
+sources. Keep the full distribution under the separate `--public-check`
+policy. Neither command publishes artifacts or changes repository visibility.
+
 ## Verify a saved copy
 
 Obtain the expected SHA-256 separately from the trusted build record. For
