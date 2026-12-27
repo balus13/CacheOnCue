@@ -8,7 +8,17 @@ trap 'rm -rf "$tmp"' EXIT
 export NUGET_PACKAGES="$tmp/packages"
 mkdir -p "$tmp/feed"
 dotnet restore dotnet/CacheOnCue --source "$tmp/feed"
-dotnet pack dotnet/CacheOnCue -c Release --no-restore -o "$tmp/feed"
+if [[ -n "${CACHEONCUE_SDK_REVISION:-}" ]]; then
+    rev=$CACHEONCUE_SDK_REVISION
+    [[ $rev =~ ^[0-9a-f]{40}$ ]]
+    pkg="CacheOnCue.$(cat VERSION).nupkg"
+    dotnet pack dotnet/CacheOnCue -c Release --no-restore -o "$tmp/raw" \
+        -p:RepositoryUrl=https://github.com/balus13/CacheOnCue \
+        -p:RepositoryType=git -p:RepositoryCommit="$rev" -p:SourceRevisionId="$rev"
+    python3 scripts/normalize_nuget.py "$tmp/raw/$pkg" "$tmp/feed/$pkg" "$rev"
+else
+    dotnet pack dotnet/CacheOnCue -c Release --no-restore -o "$tmp/feed"
+fi
 test -f "$tmp/feed/CacheOnCue.$(cat VERSION).nupkg"
 unzip -Z1 "$tmp/feed/CacheOnCue.$(cat VERSION).nupkg"
 unzip -p "$tmp/feed/CacheOnCue.$(cat VERSION).nupkg" NOTICE | cmp NOTICE -

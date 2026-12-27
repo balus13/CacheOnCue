@@ -6,6 +6,21 @@ an explicit file list and omits the trainer, optional scoring modules,
 model files and Boot 3 starter. External JVM dependencies are resolved by
 the consuming application. The ZIP is not an offline dependency mirror.
 
+## Reproduce the SDK before distribution
+
+Use the Linux prerequisites below with the Python build frontend installed.
+From a clean Git checkout, run `bash scripts/reproduce_sdk.sh`. Use a fresh
+checkout for each invocation. Existing output directories are preserved.
+The script exports HEAD twice without optional AI, sets SOURCE_DATE_EPOCH
+from the commit time and embeds the full commit ID in NuGet metadata.
+It normalizes only the expected unsigned RC92 package before consumer tests.
+The two local Gradle builds bypass the task cache. Dependency downloads
+may be shared. Use identical toolchains and dependency versions for comparisons.
+
+The SDK ZIP, checksum, two inventories and source revision with Unix timestamp
+appear under `build/reproduced-<commit>/` after byte comparison. Nothing is
+signed or uploaded. The single-pass workflow below is for development only.
+
 ## Build from a clean checkout
 
 Use Linux, Python 3.12 with pip and venv, JDK 21, Node 22 or later, .NET 10,
