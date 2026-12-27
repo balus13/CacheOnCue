@@ -31,7 +31,8 @@ final class OnnxCheck {
                     error = Math.max(error, Math.abs(scores[i] - expected[i]));
                 }
                 if (!(error < 0.0001)) throw new AssertionError("Score mismatch " + error);
-                System.out.println("PASS ONNX " + name + " rows=" + scores.length + " max=" + error);
+                System.out.println(
+                        "PASS ONNX " + name + " rows=" + scores.length + " max=" + error);
             }
         }
     }
