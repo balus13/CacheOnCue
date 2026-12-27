@@ -40,7 +40,6 @@ and the [local deployment guide](deploy/README.md).
 With JDK 17 or 21 and Bash, run the [Kotlin example](examples/consumer/src/forecast/kotlin/Forecast.kt). Gradle downloads dependencies on first use. The first task writes artifacts to the local build directory.
 
 ```bash
-export CACHEONCUE_BOOT4_ONLY=1
 bash gradlew publish
 bash gradlew -p examples/consumer forecast
 ```

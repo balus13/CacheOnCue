@@ -7,13 +7,13 @@ from check_spring_host import inspect
 from spring_review import MARKERS, references
 
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("line", choices=["3", "4"])
+parser.add_argument("line", choices=["4"])
 parser.add_argument("--require-fixes", action="store_true")
 args = parser.parse_args()
 base = Path("examples/spring/build/install/cacheoncue-demo/lib")
 inspect(base, args.line, args.require_fixes)
 version = Path("VERSION").read_text().strip()
-name = "spring-boot4-starter" if args.line == "4" else "spring-boot-starter"
+name = "spring-boot4-starter"
 expected = base / f"cacheoncue-{name}-{version}.jar"
 if list(base.glob("cacheoncue-spring-*.jar")) != [expected]:
     raise SystemExit("Expected a single matching CacheOnCue starter")
@@ -35,10 +35,8 @@ with zipfile.ZipFile(expected) as archive:
 print("PASS isolated Spring Boot", args.line, expected.name)
 
 # Review triggers for this demo only. Hosts have their own dependency graphs.
-boot = ("3.5.18" if args.require_fixes else "3.5.16") if args.line == "3" else "4.0.10"
-framework = (
-    ("6.2.20" if args.require_fixes else "6.2.19") if args.line == "3" else "7.0.11"
-)
+boot = "4.0.10"
+framework = "7.0.11"
 for artifact, pin in (
     ("spring-boot", boot),
     ("spring-boot-autoconfigure", boot),
@@ -64,7 +62,3 @@ for jar in sorted(base.glob("cacheoncue-*.jar")):
             if findings:
                 raise SystemExit(f"Review {', '.join(findings)} in {jar.name}/{name}")
 print(f"PASS {len(MARKERS)} advisory marker checks across installed CacheOnCue JARs")
-if args.line == "3" and not args.require_fixes:
-    print(
-        "HOLD: Boot 3 demo uses affected dependency versions. Marker checks do not clear advisories."
-    )

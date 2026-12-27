@@ -39,9 +39,9 @@ def references(data):
 
 def require_fixes(names, line):
     """Reject unreviewed release lines, missing, pre-release, mixed and affected JARs."""
-    boot, framework = {"3": ((3, 5, 18), (6, 2, 20)), "4": ((4, 0, 10), (7, 0, 9))}[
-        line
-    ]
+    if line != "4":
+        raise ValueError("Only Spring Boot 4 is supported")
+    boot, framework = (4, 0, 10), (7, 0, 9)
     checked = {}
     for module in (
         "spring-boot",

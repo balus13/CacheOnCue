@@ -195,9 +195,8 @@ project(':cacheoncue-storage') {
     }
 }
 
-// Both lines define the same CacheOnCue classes. Retain each module's own
-// capability and reject a mixed classpath for consumers of Gradle metadata.
-configure(subprojects.findAll { it.name in ['cacheoncue-spring-boot-starter', 'cacheoncue-spring-boot4-starter'] }) { module ->
+// Preserve the capability conflict guard for consumers with older starter metadata.
+project(':cacheoncue-spring-boot4-starter') { module ->
     ['apiElements', 'runtimeElements'].each { variant ->
         module.configurations.named(variant) {
             outgoing.capability("${module.group}:${module.name}:${module.version}")
@@ -207,11 +206,6 @@ configure(subprojects.findAll { it.name in ['cacheoncue-spring-boot-starter', 'c
 }
 
 project(':cacheoncue-spring-boot4-starter') {
-    // Share the implementation, configuration metadata and tests with the Boot 3 line.
-    def shared = rootProject.file('framework/spring-boot-starter/src')
-    kotlin.sourceSets.main.kotlin.srcDir(new File(shared, 'main/kotlin'))
-    kotlin.sourceSets.test.kotlin.srcDir(new File(shared, 'test/kotlin'))
-    sourceSets.main.resources.srcDir(new File(shared, 'main/resources'))
     dependencies {
         api project(':cacheoncue-storage')
         api 'org.springframework.boot:spring-boot-starter-jdbc:4.0.10'
@@ -225,26 +219,6 @@ project(':cacheoncue-spring-boot4-starter') {
         implementation 'org.jetbrains.kotlin:kotlin-reflect:2.2.21'
         implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-reactor:1.10.2'
         // Spring MVC 7 invokes context propagation hooks absent from the coroutine bridge minimum.
-        implementation 'io.projectreactor:reactor-core:3.8.9'
-    }
-}
-
-findProject(':cacheoncue-spring-boot-starter')?.with {
-    kotlin.sourceSets.main.kotlin.srcDir('src/boot3/kotlin')
-    dependencies {
-        api project(':cacheoncue-storage')
-        api platform('com.fasterxml.jackson:jackson-bom:2.21.10')
-        api platform('org.apache.logging.log4j:log4j-bom:2.25.6')
-        constraints {
-            api 'org.apache.tomcat.embed:tomcat-embed-core:10.1.63'
-            api 'org.apache.tomcat.embed:tomcat-embed-el:10.1.63'
-            api 'org.apache.tomcat.embed:tomcat-embed-websocket:10.1.63'
-        }
-        api 'org.springframework.boot:spring-boot-starter-jdbc:3.5.16'
-        api 'org.springframework.boot:spring-boot-starter-actuator:3.5.16'
-        api 'org.springframework.boot:spring-boot-starter-web:3.5.16'
-        implementation 'org.jetbrains.kotlin:kotlin-reflect:2.1.21'
-        implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-reactor:1.8.0'
         implementation 'io.projectreactor:reactor-core:3.8.9'
     }
 }

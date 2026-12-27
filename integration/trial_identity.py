@@ -18,10 +18,7 @@ def identify(root):
         *(f"cacheoncue-{m}-{version}.jar" for m in ("api", "core", "storage")),
     }
     names = {p.name for p in jars if p.name.startswith("cacheoncue-")}
-    starters = {
-        f"cacheoncue-{s}-{version}.jar"
-        for s in ("spring-boot-starter", "spring-boot4-starter")
-    }
+    starters = {f"cacheoncue-spring-boot4-starter-{version}.jar"}
     if not required <= names or len(names - required) != 1 or not names & starters:
         raise ValueError("Incomplete, mixed or outdated demo installation")
     files = [

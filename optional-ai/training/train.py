@@ -3,7 +3,7 @@
 import numpy as np, csv, json, pathlib, os
 from history import history, sample, classic, FEATURES
 from sklearn.linear_model import LogisticRegression
-from catboost import CatBoostClassifier
+from numeric_boost import NumericBoost
 from skl2onnx import to_onnx
 
 
@@ -38,14 +38,7 @@ def fit(x, y, root):
     root.mkdir(parents=True, exist_ok=False)
     models = {
         "lr": LogisticRegression(max_iter=300),
-        "cat": CatBoostClassifier(
-            iterations=45,
-            depth=5,
-            thread_count=2,
-            allow_writing_files=False,
-            verbose=False,
-            random_seed=17,
-        ),
+        "cat": NumericBoost(10),
     }
     scores = {}
     for name, m in models.items():

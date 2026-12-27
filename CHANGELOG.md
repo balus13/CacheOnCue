@@ -2,6 +2,10 @@
 
 ## v3.0.0-RC92 (unreleased)
 
+- Support Spring Boot 4 exclusively. Move configuration, resources and tests into the Boot 4 starter.
+- Fit numeric trees with the verified CatBoost CLI and remove Pillow and plotting dependencies from the Python training lock.
+- Verify both exported classifiers against their Java ONNX predictions and check calendar scores separately.
+
 - Add a local SDK archive without AI training dependencies, two CycloneDX inventories and full Apache license text in NuGet.
 
 - Restore the frozen research files and verify their hashes during formatting checks.

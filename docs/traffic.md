@@ -56,7 +56,7 @@ Before retiring a cycle, stop workers, verify all writer closures, all shard cou
 ./gradlew :cacheoncue-observability:boundedStudy -PstudyUsers=4000000
 cmp build/bounded.csv verification/traffic/bounded.csv
 python3 scripts/traffic_report.py --archive
-./gradlew :cacheoncue-adaptive:test :cacheoncue-spring-boot-starter:test
+./gradlew :cacheoncue-adaptive:test :cacheoncue-spring-boot4-starter:test
 ./gradlew :cacheoncue-storage:verifyStorage publish
 ./gradlew -p examples/spring clean installDist
 python3 integration/probe.py --stack-full

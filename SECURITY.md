@@ -4,14 +4,20 @@ CacheOnCue v3.0.0-RC92 is an evaluation build for synthetic and offline evaluati
 
 ## RC92 verification scope
 
-The automated matrix and private binary kit target Spring Boot 4 only.
-Set `CACHEONCUE_BOOT4_ONLY=1` for equivalent local Gradle checks.
-Boot 3 compatibility sources remain in the source archive. They are outside
-this matrix. Do not distribute or recommend the experimental starter without
-separate remediation and review. Review the contents of any source release
-independently. The historical findings below still apply to the affected versions.
+The sole Spring module is cacheoncue-spring-boot4-starter. The default
+Gradle graph contains 14 JVM modules. Earlier Boot 3 findings below apply
+to older artifacts and their consumers. Do not add those artifacts back.
+The trainer is separate from both the core and the SDK preview.
 
 ## Optional training review
+
+The current [numeric trainer](optional-ai/README.md#training-and-retraining)
+uses a digest-checked CatBoost 1.2.10 CLI and a dedicated Python environment.
+It no longer installs the Python CatBoost, Matplotlib or Pillow packages.
+Use only trusted inputs. Temporary numeric samples are written to a private
+working directory. Choose a private filesystem with enough free space.
+Review the CLI and ONNX Runtime independently of the Python package scan.
+The following historical findings document previously used dependencies.
 
 [GHSA-fhjh-xqqj-cjf5](https://osv.dev/vulnerability/GHSA-fhjh-xqqj-cjf5)
 covers LightGBM 4.7.0 previously pinned by the optional Python trainer. It concerns
@@ -45,14 +51,9 @@ references in compiled CacheOnCue classes. Review host routes, streaming data
 and configuration independently. Absence of markers does not remove the risk
 from the dependency graph.
 
-For these findings Spring lists Boot 3.5.18 and Framework 6.2.20 under
-enterprise support. See the [patched host procedure](docs/spring.md#patched-boot-3-check).
-The ordinary Boot 3 starter still declares 3.5.16. Distribution of that starter remains on hold.
 Before running private_audit.py --public-check, regenerate build/resolved.json
-with inventoryResolved from the current checkout. The check compares Boot 3
-declarations to the resolved graph and checks both Spring lines. It also
-requires the separate history review. A consumer override cannot clear a
-vulnerable starter declaration.
+with inventoryResolved from the current checkout. The audit checks the Boot 4
+declarations against the resolved graph and requires a full history review.
 
 ## Report a suspected vulnerability
 
@@ -94,7 +95,7 @@ production roll-out. Keep downloaded advisory databases outside the source tree.
 
 Run these steps from the repository root with a populated Gradle cache.
 The init script enumerates resolved compile, runtime and test runtime artifacts
-of the fifteen JVM modules, including transitive dependencies. Run with
+of the fourteen JVM modules, including transitive dependencies. Run with
 `-p examples/spring` separately after the local Maven build to check that consumer.
 Use examples/spring/build/resolved.json as its inventory.
 
@@ -239,7 +240,7 @@ in compiled classes. It cannot rule out reflective calls, framework defaults,
 external configuration or other host code. Keep the Boot 3 findings open
 even when the marker check passes. Review the host's resolved graph separately.
 
-The Linux CPython 3.12 training inventory (linux-py312-lock.txt) includes
+The former Linux CPython 3.12 training inventory included
 Pillow 13.0.0 via CatBoost and matplotlib. [GHSA-rr9w-vmjp-9cg9](https://osv.dev/vulnerability/GHSA-rr9w-vmjp-9cg9)
 concerns ImageMath. These numeric training scripts do not process images.
 Keep this environment separate and private pending a reviewed fix. Recheck
@@ -247,15 +248,10 @@ the full lock on each target platform. It is a snapshot, not a signed lock.
 
 ### RC92 training recheck
 
-On December 25 the isolated CPython 3.12 environment passed dependency
-consistency checks for 26 pins. The PyPI OSV snapshot contained one matching
-advisory, GHSA-rr9w-vmjp-9cg9 for Pillow 13.0.0. The reviewed advisory listed
-no patched release. The [GitHub advisory](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9)
-still listed no fix on December 26. The affected operations are integer
-division and modulo in ImageMath. A dependency match alone does not show
-that the trainer exercises those operations. Keep trainer distribution on hold. The optional trainer
-is separate from serving and the Python SDK. Do not import untrusted images
-into this environment.
+The 11-package Linux CPython 3.12 training lock excludes the original
+CatBoost to Matplotlib to Pillow dependency chain. Recreate the environment
+instead of upgrading one containing those packages. The CLI is a separate
+binary and is not covered by the PyPI scan.
 
 For a repeat check, download the [PyPI OSV archive](https://osv-vulnerabilities.storage.googleapis.com/PyPI/all.zip)
 and review its digest. The command below uses the archived digest and exits
@@ -264,5 +260,5 @@ It checks explicit affected versions and PyPI ecosystem ranges. It does not
 audit other platforms or dependencies outside this inventory.
 
 ```bash
-python3 scripts/check_trainer.py /path/to/PyPI.zip --sha256 7548a654612af3a5163864567793a6df2dedc2d52a9ecd08874a9d7ec067f0c7
+python3 scripts/check_trainer.py /path/to/PyPI.zip --sha256 576d298fbafbad97c73224e97d94f87815206cd9189a9a73ecbcc5f2423e643a
 ```

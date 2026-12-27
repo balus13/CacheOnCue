@@ -3,7 +3,7 @@
 The preview packages the six language SDKs for local evaluation. The full
 source archive contains the optional training project. The SDK ZIP uses
 an explicit file list and omits the trainer, optional scoring modules,
-model files and Boot 3 starter. External JVM dependencies are resolved by
+and model files. External JVM dependencies are resolved by
 the consuming application. The ZIP is not an offline dependency mirror.
 
 ## Reproduce the SDK before distribution
@@ -32,7 +32,6 @@ set -euo pipefail
 dest="$(mktemp -d)"
 git archive HEAD -- . ':(exclude)optional-ai' | tar -xf - -C "$dest"
 cd "$dest"
-export CACHEONCUE_BOOT4_ONLY=1
 bash gradlew -I scripts/resolved.gradle inventoryResolved publish
 python3 -m venv .venv
 .venv/bin/python -m pip wheel --no-deps ./python -w build/python
@@ -53,7 +52,7 @@ before any redistribution.
 ## Review the Boot 4 SDK ZIP
 
 Use a clean, full Git checkout for this check. Run the build commands above
-from the export of CACHEONCUE_BOOT4_ONLY onward in the checkout itself.
+from the Gradle inventory step onward in the checkout itself.
 The separate tar extraction has no Git history. Keep the virtual environment
 outside the working tree. Then run the following from the checkout.
 
@@ -64,7 +63,7 @@ python3 scripts/private_audit.py --sdk-check
 This verifies HEAD identities, Spring versions in the resolved inventory,
 the exact SDK file list and bytes against the local build, and its digest.
 Build inputs must be trusted. The result applies only to the SDK ZIP.
-The full source ZIP still contains experimental Boot 3 and optional AI
+The full source ZIP includes optional AI
 sources. Keep the full distribution under the separate `--public-check`
 policy. Neither command publishes artifacts or changes repository visibility.
 

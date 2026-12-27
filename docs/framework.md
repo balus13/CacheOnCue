@@ -23,8 +23,7 @@ See [shared reads](../study/shared-reads.md) for concurrent readers, allocation 
 | cacheoncue-redis-lettuce | Optional shared Redis connection | storage, Lettuce |
 | cacheoncue-cluster | [Distributed queue, leases and source limits](cluster.md) | scheduler |
 | cacheoncue-observability | [Counters, histograms and trace propagation](observability.md) | api, adaptive, Micrometer, OpenTelemetry |
-| cacheoncue-spring-boot4-starter | [Spring Boot 4, recommended](spring.md) | storage, Spring MVC 7, JDBC, Actuator |
-| cacheoncue-spring-boot-starter | [Spring Boot 3 compatibility](spring.md) | storage, Spring Boot MVC, JDBC, Actuator |
+| cacheoncue-spring-boot4-starter | [Spring Boot 4](spring.md) | storage, Spring MVC 7, JDBC, Actuator |
 | cacheoncue-billing | Optional payment history adapters plus the original Kotlin reference sources | api, cohorts |
 
 The generic library does not import account types. The billing adapter uses the same

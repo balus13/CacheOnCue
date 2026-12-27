@@ -2,7 +2,6 @@
 # A local subset of Verify. Never clean the developer's worktree or write to a registry.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export CACHEONCUE_BOOT4_ONLY=1
 mode=${1:---source}
 [[ $# -le 1 && ($mode == --source || $mode == --jvm) ]] || {
     echo "Usage: bash scripts/local-ci.sh [--source|--jvm]" >&2; exit 2

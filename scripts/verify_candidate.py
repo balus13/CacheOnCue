@@ -1,7 +1,6 @@
 """Rebuild the private release candidate from its own packaged source."""
 
 import hashlib
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -24,19 +23,11 @@ MODULES = (
     "cluster",
     "observability",
     "billing",
-    "spring-boot-starter",
     "spring-boot4-starter",
     "redis-lettuce",
     "java",
     "engine",
 )
-
-
-BOOT4_ONLY = (
-    os.getenv("GITHUB_ACTIONS") == "true" or os.getenv("CACHEONCUE_BOOT4_ONLY") == "1"
-)
-if BOOT4_ONLY:
-    MODULES = tuple(m for m in MODULES if m != "spring-boot-starter")
 
 
 def run(cwd, *args):

@@ -128,7 +128,7 @@ def main(output=None):
             "optional-ai/settings.gradle",
             "examples/spring/Dockerfile",
             "examples/spring/.dockerignore",
-            "framework/spring-boot-starter/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports",
+            "framework/spring-boot4-starter/src/main/resources/META-INF/spring/org.springframework.boot.autoconfigure.AutoConfiguration.imports",
             "examples/java/build.gradle",
             "examples/java/settings.gradle",
             "examples/consumer/build.gradle",

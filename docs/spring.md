@@ -1,24 +1,12 @@
 # Spring Boot integration
 
-RC92 verifies Spring Boot 4 only. Use `CACHEONCUE_BOOT4_ONLY=1` for the local verification matrix. See [scope and exclusions](../SECURITY.md#rc92-verification-scope). The Boot 3 starter provides experimental compatibility for existing Boot 3 hosts. Choose one starter per application. Both use the same package, properties, loader
-and HTTP contract. Installing both places duplicate classes on the classpath.
-The demo defaults to Boot 4. Existing Boot 3 hosts can explicitly select the older demo with `-PbootLine=3`. Review the [open findings](../SECURITY.md) before using it.
+RC92 supports Spring Boot 4 only. Use
+`implementation("io.github.balus13.cacheoncue:cacheoncue-spring-boot4-starter:3.0.0-RC92")`
+with the reviewed Boot 4.0.10 graph. No selection flag is required.
+The demo rejects unsupported lines. Gradle metadata retains the capability
+guard for older CacheOnCue releases. POM-only consumers must exclude
+the previous starter explicitly.
 
-| Application | Artifact in io.github.balus13.cacheoncue | Demo flag |
-| --- | --- | --- |
-| Spring Boot 4.0.10 (default) | cacheoncue-spring-boot4-starter | Optional `-PbootLine=4` |
-| Spring Boot 3.5.16 (experimental) | cacheoncue-spring-boot-starter | Required `-PbootLine=3` |
-
-Both starters declare the same capability in their Gradle Module Metadata.
-Gradle rejects the mixed compile and runtime graphs unless a host overrides
-conflict resolution. Maven POMs cannot express this capability. Check the
-dependency tree on Maven or POM-only builds and exclude the other starter.
-Do not resolve the conflict by forcing a Spring major version.
-
-For a Boot 3 host retaining the compatibility line use
-`implementation("io.github.balus13.cacheoncue:cacheoncue-spring-boot-starter:3.0.0-RC92")`.
-For an application already using Boot 4, replace the old dependency with
-`implementation("io.github.balus13.cacheoncue:cacheoncue-spring-boot4-starter:3.0.0-RC92")`.
 Remove Boot 3 dependency management before resolving the new graph. Verify
 the host uses the Boot 4 health contributor and JDBC auto-configuration packages.
 Check both the running application and its dependency graph if the host overrides
@@ -26,7 +14,7 @@ Reactor, Kotlin or embedded Tomcat versions. Keep Reactor Core compatible with
 Spring MVC 7 for suspending management methods. Revert the host and starter
 together if a migration fails. No snapshot schema change is required.
 
-Each starter targets Java 17 or 21. It brings in MVC, JDBC, Actuator, Kotlin reflection and the storage module. The starter binds a single cache of UTF-8 snapshots to a host-supplied SnapshotLoader and DataSource. The embedded web server is a dependency even if management is disabled. The library does not automatically enroll a service in distributed replay.
+The starter targets Java 17 or 21. It brings in MVC, JDBC, Actuator, Kotlin reflection and the storage module. The starter binds a single cache of UTF-8 snapshots to a host-supplied SnapshotLoader and DataSource. The embedded web server is a dependency even if management is disabled. The library does not automatically enroll a service in distributed replay.
 
 ## Run the local example
 
@@ -89,7 +77,7 @@ or its directory of runtime libraries, replacing the path as appropriate.
 
 ```bash
 python3 scripts/check_spring_host.py 4 target/application.jar
-python3 scripts/check_spring_host.py 3 target/dependency
+python3 scripts/check_spring_host.py 4 target/dependency --require-fixes
 ```
 
 The check expects conventional artifact filenames in BOOT-INF/lib or a
@@ -101,29 +89,3 @@ for the [seven advisories](../SECURITY.md#rc37-spring-review). Missing,
 mixed and prerelease versions of the checked modules fail the strict check.
 The actuator autoconfigure module is optional and is checked when present.
 JAR names alone cannot authenticate the contents.
-
-After building both starters locally, run
-`bash gradlew -p examples/spring verifyExclusiveStarters` to check that
-adding the second starter produces a Gradle capability conflict on both
-classpath variants. Run again with `-PbootLine=3` to test the reverse order.
-
-## Patched Boot 3 check
-
-Use a clean checkout with the local starter artifacts and an authorized
-enterprise repository already configured for the demo build. Keep repository
-credentials outside the project. The optional consumer profile requests the
-vendor BOMs for Boot 3.5.18 and Framework 6.2.20. It does not modify the
-starter POM or silently retry with the old versions if resolution fails.
-
-```bash
-set -e
-bash gradlew -p examples/spring -PbootLine=3 -Pboot3Patched=true clean installDist verifyExclusiveStarters -I "$PWD/scripts/resolved.gradle" inventoryResolved
-python3 scripts/check_spring.py 3 --require-fixes
-python3 integration/probe.py --spring
-python3 integration/probe.py --refresh
-```
-
-The fixture expects these exact releases for reproducibility. Review any
-newer version before updating its pins. Rescan the resolved demo inventory
-and the complete JVM build with a current Maven OSV snapshot. A patched host
-does not change the default dependencies of the distributed starter.

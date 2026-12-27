@@ -6,7 +6,7 @@ import os
 import subprocess
 import sys
 import zipfile
-from verify_candidate import BOOT4_ONLY, MODULES
+from verify_candidate import MODULES
 
 root = Path(__file__).resolve().parents[1]
 javap = (
@@ -19,8 +19,6 @@ javap = (
 def snapshot(project):
     version = (project / "VERSION").read_text().strip()
     jars = sorted(project.glob(f"framework/*/build/libs/*-{version}.jar"))
-    if BOOT4_ONLY:
-        jars = [jar for jar in jars if jar.parents[2].name != "spring-boot-starter"]
     if sorted(jar.parents[2].name for jar in jars) != sorted(MODULES):
         raise ValueError("Unexpected JVM module inventory")
     for jar in jars:
@@ -58,10 +56,6 @@ if __name__ == "__main__":
         print(*sorted(snapshot(Path(sys.argv[2]))), sep="\n")
     else:
         expected = (root / "verification/jvm-api.txt").read_text().splitlines()
-        if BOOT4_ONLY:
-            expected = [
-                line for line in expected if not line.startswith("spring-boot-starter ")
-            ]
         actual = sorted(snapshot(root))
         if expected != actual:
             raise SystemExit(

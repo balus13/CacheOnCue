@@ -5,7 +5,6 @@ Start in the repository root on Linux. Use synthetic inventory and a single auth
 For JVM commands, set the supported Spring Boot profile in the same shell first.
 
 ```bash
-export CACHEONCUE_BOOT4_ONLY=1
 ```
 
 | Client | Requirements | Command | What to verify |

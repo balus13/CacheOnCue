@@ -30,7 +30,6 @@ class HostTest(unittest.TestCase):
 
     def test_reviewed_versions(self):
         for line, boot, framework, old_boot, old_framework in (
-            ("3", "3.5.18", "6.2.20", "3.5.17", "6.2.19"),
             ("4", "4.0.10", "7.0.9", "4.0.9", "7.0.8"),
         ):
             libs = [
@@ -57,7 +56,9 @@ class HostTest(unittest.TestCase):
     def test_directories_and_executable_archives(self):
         three = "cacheoncue-spring-boot-starter-3.0.0.jar"
         four = "cacheoncue-spring-boot4-starter-3.0.0.jar"
-        for line, selected, other in (("3", three, four), ("4", four, three)):
+        with self.assertRaisesRegex(ValueError, "Only Spring Boot 4"):
+            check([three], "3")
+        for line, selected, other in (("4", four, three),):
             libs = [
                 f"spring-boot-{line}.0.jar",
                 f"spring-boot-autoconfigure-{line}.0.jar",

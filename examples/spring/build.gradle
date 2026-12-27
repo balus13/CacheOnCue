@@ -11,25 +11,13 @@ repositories {
     mavenCentral()
 }
 
-def bootLine = providers.gradleProperty('bootLine').getOrElse('4')
-if (!(bootLine in ['3', '4'])) throw new GradleException('Choose bootLine=3 or 4')
-def patched = providers.gradleProperty('boot3Patched').getOrElse('false')
-if (!(patched in ['true', 'false']) || (patched == 'true' && bootLine != '3')) {
-    throw new GradleException('Use -PbootLine=3 -Pboot3Patched=true for the patched compatibility test')
+if (providers.gradleProperty('bootLine').getOrElse('4') != '4' || providers.gradleProperty('boot3Patched').isPresent()) {
+    throw new GradleException('Only Spring Boot 4 is supported')
 }
-if (bootLine == '3') {
-    logger.warn('Experimental Spring Boot 3 compatibility selected. Review open advisories in SECURITY.md before use.')
-}
-def starter = bootLine == '4' ? 'spring-boot4-starter' : 'spring-boot-starter'
 
 def cacheVersion = '3.0.0-RC92'
 dependencies {
-    implementation "io.github.balus13.cacheoncue:cacheoncue-${starter}:${cacheVersion}"
-    if (patched == 'true') {
-        // Resolve only through the operator's configured repositories. No fallback.
-        implementation platform('org.springframework.boot:spring-boot-dependencies:3.5.18')
-        implementation platform('org.springframework:spring-framework-bom:6.2.20')
-    }
+    implementation "io.github.balus13.cacheoncue:cacheoncue-spring-boot4-starter:${cacheVersion}"
     runtimeOnly 'org.postgresql:postgresql:42.7.12'
 }
 
@@ -41,28 +29,3 @@ java {
 kotlin.compilerOptions.jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
 
 application { mainClass = 'demo.InventoryKt' }
-
-// Exercise an independent graph without changing the installed demo.
-tasks.register('verifyExclusiveStarters') {
-    doLast {
-        def groupId = 'io.github.balus13.cacheoncue'
-        def other = bootLine == '4' ? 'spring-boot-starter' : 'spring-boot4-starter'
-        ['compileClasspath', 'runtimeClasspath'].each { name ->
-            def graph = configurations.getByName(name).copyRecursive()
-            graph.dependencies.add(dependencies.create("${groupId}:cacheoncue-${other}:${cacheVersion}"))
-            def conflicts = graph.incoming.resolutionResult.allDependencies.findAll {
-                it instanceof org.gradle.api.artifacts.result.UnresolvedDependencyResult
-            }
-            if (conflicts.empty || !conflicts.every { failure ->
-                def cause = failure.failure
-                while (cause != null && !cause.message?.contains('cacheoncue-spring-integration')) {
-                    cause = cause.cause
-                }
-                cause != null
-            }) {
-                throw new GradleException("Expected only a Spring starter capability conflict on ${name}: ${conflicts}")
-            }
-            println "PASS mixed Spring starters rejected on ${name}"
-        }
-    }
-}

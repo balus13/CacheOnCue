@@ -22,7 +22,33 @@ The optional bridge is a separate Java source adapter to PredictionStrategy. Inc
 
 ## Training and retraining
 
-Review the [training dependency review](../SECURITY.md#optional-training-review) first. Use only synthetic data and locally fitted models. The optional training environment uses Python 3.12 and training/requirements.txt. The Python packages are optional. New runs fit logistic regression and CatBoost only. Historical CUE2 fixtures remain readable. No Python package is installed by the Mac check. From a new working directory with T set to the absolute training directory, run
+Use synthetic inputs in a new private directory. Set T to the absolute
+path of optional-ai/training. On Linux x86-64 with CPython 3.12, install
+the numerical dependencies into a fresh virtual environment. The CLI
+replaces the plotting-dependent Python CatBoost package. Obtain the
+[official CatBoost 1.2.10 executable](https://github.com/catboost/catboost/releases/tag/v1.2.10)
+for your platform outside the repository and make it executable.
+The trainer verifies its SHA-256 against numeric_boost.py before fitting.
+Linux ARM64 and macOS universal2 pins are provided separately. The test
+results cover Linux x86-64 only. Review the lock for other platforms.
+
+~~~bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --only-binary=:all: -r "$T/linux-py312-lock.txt"
+export CACHEONCUE_CATBOOST=/absolute/path/to/catboost-linux-x86_64-1.2.10
+export CACHEONCUE_ORT_JAR=/absolute/path/to/onnxruntime-1.20.0.jar
+bash "$T/../test-training.sh"
+~~~
+
+Use the reviewed Maven artifact com.microsoft.onnxruntime:onnxruntime:1.20.0
+for the Java parity check (SHA-256
+`c46608681692b3693914defb42fa3119ad7cb6146870581ece247e0ed5793fe8`).
+The check runs two expanding-window refits, validates native scores and
+compares the exported models to Java predictions. It does not promote a model.
+Neither executable is shipped with the SDK. Review the
+[training restrictions](../SECURITY.md#optional-training-review).
+The following larger experiments are optional. Run them from a fresh directory.
 
 ~~~bash
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=2

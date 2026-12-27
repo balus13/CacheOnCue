@@ -9,7 +9,9 @@ from spring_review import require_fixes
 
 def check(names, line):
     starters = [n for n in names if re.match(r"cacheoncue-spring-boot4?-starter-", n)]
-    expected = "spring-boot4-starter" if line == "4" else "spring-boot-starter"
+    if line != "4":
+        raise ValueError("Only Spring Boot 4 is supported")
+    expected = "spring-boot4-starter"
     if len(starters) != 1 or not starters[0].startswith(f"cacheoncue-{expected}-"):
         raise ValueError(f"Expected only cacheoncue-{expected}, found {starters}")
     for module, major in (
@@ -41,7 +43,7 @@ def inspect(path, line, strict=False):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("line", choices=["3", "4"])
+    parser.add_argument("line", choices=["4"])
     parser.add_argument("path", type=Path)
     parser.add_argument("--require-fixes", action="store_true")
     args = parser.parse_args()

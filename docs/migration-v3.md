@@ -14,9 +14,8 @@ and verify reads, expiry, invalidation and shutdown before changing forecasts.
 | TypeScript | Private 3.0.0-RC92 tarball | Test the locked NestJS consumer and teardown |
 | C# | Local CacheOnCue 3.0.0-RC92 package | Test ASP.NET Core with the .NET 10 SDK |
 
-Use [Boot 4](spring.md) as the default. Select only one starter. The
-experimental Boot 3 example remains blocked for distribution by the
-[Spring review](../SECURITY.md#rc37-spring-review). The API inventory
+Migrate Spring hosts to [Boot 4](spring.md) before installing this starter.
+Remove any earlier CacheOnCue starter from the classpath. The API inventory
 and example builds cannot establish binary compatibility for every client.
 Recompile downstream applications and run their own tests.
 
@@ -106,5 +105,4 @@ previous dependency set as a unit and capture the failing method descriptor.
 Do not suppress the seven removals in a strict compatibility report.
 
 The Boot 4 starter declares a Gradle capability that a Maven POM cannot
-represent. Use just one Spring starter. Never combine the Boot 3 compatibility
-sources with the Boot 4 starter in the same application.
+represent. Use just one Spring starter. Exclude legacy starter artifacts from transitive dependencies.

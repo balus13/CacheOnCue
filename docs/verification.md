@@ -1,5 +1,11 @@
 # Verification record
 
+**Current scope.** Only Spring Boot 4 is built. The current trainer uses a
+standalone CatBoost executable. Earlier notes on Boot 3, historical package
+counts and the Python CatBoost environment describe previous snapshots.
+See [current policy](../SECURITY.md#rc92-verification-scope).
+
+
 See [current RC92 checks](#rc92-readiness) before consulting this historical log.
 
 These results describe individual development snapshots. No hosted run or production

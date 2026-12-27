@@ -10,7 +10,7 @@ test -z "$(git status --porcelain --untracked-files=normal)" || {
 rev=$(git rev-parse --verify 'HEAD^{commit}')
 epoch=$(git show -s --format=%ct "$rev")
 export SOURCE_DATE_EPOCH="$epoch" CACHEONCUE_SDK_REVISION="$rev"
-export CACHEONCUE_BOOT4_ONLY=1 TZ=UTC
+export TZ=UTC
 umask 077
 mkdir -p build
 tmp=$(mktemp -d "$PWD/build/reproduce.XXXXXXXX")

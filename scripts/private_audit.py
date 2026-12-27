@@ -14,7 +14,7 @@ from release_policy import review_history
 parser = argparse.ArgumentParser(description=__doc__)
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument(
-    "--public-check", action="store_true", help="Review both starter lines"
+    "--public-check", action="store_true", help="Review the Boot 4 graph and history"
 )
 mode.add_argument(
     "--sdk-check", action="store_true", help="Verify only the Boot 4 SDK ZIP"
@@ -158,39 +158,23 @@ if args.sdk_check:
     verify_preview()
     print("PASS SDK ZIP only, full source and other artifacts excluded")
 if args.public_check:
-    # The compatibility demo may override transitive versions. Consumers still
-    # receive the starter's declared dependencies, so check those independently.
-    from spring_review import require_fixes
+    from release_policy import check_sdk_graph
 
-    boot3 = {
-        c.rsplit(":", 1)[1]
-        for c in coordinates
-        if c.startswith("org.springframework.boot:spring-boot-starter-") and ":3." in c
-    }
-    require(
-        len(boot3) == 1, "Review missing or inconsistent Boot 3 starter declarations"
-    )
     inventory = root / "build/resolved.json"
     require(inventory.is_file(), "Run inventoryResolved before the distribution review")
     graph = json.loads(inventory.read_text())["declared_gradle"]
-    versions = {
-        row.split(":")[2]
-        for row in graph
-        if row.startswith("org.springframework.boot:spring-boot:3.")
+    starters = {
+        c
+        for c in coordinates
+        if c.startswith("org.springframework.boot:spring-boot-starter-")
     }
-    require(boot3 == versions, "Boot 3 declarations and resolved versions differ")
-    for line in ("3", "4"):
-        groups = {
-            "org.springframework.boot": line,
-            "org.springframework": str(int(line) + 3),
-        }
-        names = [
-            f"{artifact}-{version}.jar"
-            for row in graph
-            for group, artifact, version in [row.split(":")]
-            if group in groups and version.startswith(groups[group] + ".")
-        ]
-        try:
-            require_fixes(names, line)
-        except ValueError as error:
-            raise SystemExit(f"Hold public distribution: {error}") from error
+    require(
+        starters
+        == {
+            "org.springframework.boot:spring-boot-starter-" + suffix + ":4.0.10"
+            for suffix in ("jdbc", "actuator", "webmvc")
+        },
+        "Review Boot declarations",
+    )
+    require(starters <= set(graph), "Starter declarations differ from resolved graph")
+    check_sdk_graph(graph)

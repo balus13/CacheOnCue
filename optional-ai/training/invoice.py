@@ -21,19 +21,12 @@ def calendar_rows(features, start, issue, ready, length):
 
 
 def fit_calendar(x, y, path):
-    from catboost import CatBoostClassifier
+    from numeric_boost import NumericBoost
     import tempfile, pathlib
 
     if x.shape[1] != 15 or not np.isfinite(x).all() or set(np.unique(y)) != {0, 1}:
         raise ValueError("Expected 15 features and binary outcomes")
-    model = CatBoostClassifier(
-        iterations=45,
-        depth=5,
-        thread_count=2,
-        allow_writing_files=False,
-        verbose=False,
-        random_seed=17,
-    ).fit(x, y)
+    model = NumericBoost(15).fit(x, y)
     with tempfile.TemporaryDirectory() as tmp:
         p = pathlib.Path(tmp) / "trees.json"
         model.save_model(str(p), format="json")

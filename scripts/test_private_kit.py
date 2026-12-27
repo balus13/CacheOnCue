@@ -7,7 +7,6 @@ from tempfile import TemporaryDirectory
 import unittest
 from zipfile import ZipFile
 
-from verify_candidate import BOOT4_ONLY
 from verify_private_kit import VERSION, expected_names, verify
 
 
@@ -53,11 +52,11 @@ class KitTest(unittest.TestCase):
                     else sha256(path.read_bytes()).hexdigest()
                 )
                 if problem == "none":
-                    self.assertEqual(verify(path, trusted), 65 if BOOT4_ONLY else 69)
+                    self.assertEqual(verify(path, trusted), 65)
                     legacy = any(
                         "/cacheoncue-spring-boot-starter/" in name for name in entries
                     )
-                    self.assertEqual(legacy, not BOOT4_ONLY)
+                    self.assertFalse(legacy)
                 else:
                     with self.assertRaises(ValueError, msg=problem):
                         verify(path, trusted)

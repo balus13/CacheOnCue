@@ -17,7 +17,7 @@ monthly availability rate. See [results by commit](docs/verification.md#rc92-rea
 
 ## Scope and compatibility
 
-Use JDK 17 or 21 and set `CACHEONCUE_BOOT4_ONLY=1` for Spring Boot 4. The baseline scheduler works without a trained model. Keep the [optional trainer](SECURITY.md#rc92-training-recheck) out of application environments. See the [quick start](docs/quickstart.md) and [changes](CHANGELOG.md).
+Use JDK 17 or 21. The only Spring starter targets Boot 4. The baseline scheduler works without a trained model. Keep the [optional trainer](SECURITY.md#rc92-training-recheck) out of application environments. See the [quick start](docs/quickstart.md) and [changes](CHANGELOG.md).
 
 The Go module has its own version in [go/VERSION](go/VERSION). Retain
 `github.com/balus13/CacheOnCue/go/v2` and the [local replacement](docs/go.md).
