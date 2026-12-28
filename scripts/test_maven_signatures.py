@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 
 from check_maven import artifacts
+from verify_maven_signatures import verify
 
 
 def main():
@@ -56,9 +57,13 @@ def main():
                     sig,
                     file,
                 )
-                status = gpg("--status-fd", "1", "--verify", sig, file).stdout
-                if f"[GNUPG:] VALIDSIG {fingerprint} " not in status:
-                    raise ValueError(file.name)
+                verify(home, fingerprint, sig, file)
+            try:
+                verify(home, "0" * 40, sig, file)
+            except ValueError:
+                pass
+            else:
+                raise ValueError("Unexpected signing key accepted")
             changed = home / "changed"
             changed.write_bytes(file.read_bytes() + b"!")
             bad = gpg("--status-fd", "1", "--verify", sig, changed, check=False)
