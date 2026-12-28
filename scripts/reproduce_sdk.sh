@@ -2,7 +2,7 @@
 # Build only local SDK artifacts from two independent exports of one commit.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-test "$(cat VERSION)" = 3.0.0-RC92
+python3 scripts/package_mode.py
 test -z "$(git status --porcelain --untracked-files=normal)" || {
     echo "Use a clean checkout" >&2
     exit 1
@@ -15,7 +15,7 @@ umask 077
 mkdir -p build
 tmp=$(mktemp -d "$PWD/build/reproduce.XXXXXXXX")
 trap 'rm -rf "$tmp"' EXIT
-pkg=CacheOnCue-3.0.0-RC92-sdk-preview.zip
+pkg="CacheOnCue-$(cat VERSION)-sdk-preview.zip"
 for pass in first second; do
     dest="$tmp/$pass"
     mkdir "$dest"

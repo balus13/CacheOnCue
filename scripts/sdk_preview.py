@@ -94,7 +94,9 @@ def check_license(pom):
 
 
 def assemble():
-    require(VERSION == "3.0.0-RC92", "Review changed version")
+    from package_mode import check
+
+    require(check(ROOT) == VERSION, "Review changed version")
     files = {
         n: (ROOT / n).read_bytes()
         for n in ["LICENSE", "NOTICE", "THIRD_PARTY.md", "SECURITY.md"]

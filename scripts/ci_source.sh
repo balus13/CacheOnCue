@@ -5,6 +5,7 @@ python3 scripts/check_v2.py
 python3 scripts/private_audit.py
 python3 scripts/test_release_policy.py
 python3 scripts/test_compare_jvm.py
+python3 scripts/test_package_mode.py
 python3 scripts/history_audit.py
 python3 validation/check_calendar.py
 python3 validation/history_ties.py

@@ -97,3 +97,18 @@ key or attestation is included. Validate the origin separately before use.
   the training stack and dependencies supplied by the consuming host.
 
 The [release status](../RELEASE.md) describes verification limits.
+
+## Preparing SDK inputs without uploading
+
+Use a clean checkout. Run `python3 scripts/package_mode.py` to check VERSION
+against the SDK manifests, lockfiles, examples and Helm appVersion. Run
+`python3 scripts/package_mode.py --export preview` for a protected copy or
+`python3 scripts/package_mode.py --export release` to rehearse the final SDK
+version locally. Each command prints a new directory under build/. Keep that
+directory local. Neither command contacts a registry or changes the checkout.
+
+Only the release export drops the RC suffix, removes the Python upload
+classifier and sets the TypeScript SDK's private flag to false. NestJS stays
+private and Go keeps its separate version and /v2 path. The export is for
+building SDK packages. It is not a release tag or a final documentation tree.
+The regular SDK preview checks intentionally reject release manifests.
