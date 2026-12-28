@@ -137,3 +137,19 @@ its fingerprint, rejects a changed file and removes the directory.
 The production signing key stays on the maintainer's Mac. Never add it
 to the repository, the runner or the local export. The rehearsal produces
 no persistent signatures and grants no publication rights.
+
+### Release rehearsal
+
+The read-only Release rehearsal workflow runs for pull requests and can
+be dispatched manually once merged. It runs two local builds from the
+same Git revision on each runner. It compares the versioned Maven files
+(including documentation), Python wheel and source distribution, npm
+tarball and NuGet package byte for byte using SHA-256. The Go consumer
+continues to use the independent /v2 module.
+
+The Python source archive has fixed member order, ownership, modes and
+timestamps. The normalizer compares file contents before replacement.
+The NuGet build embeds the source revision. Check the workflow log for
+the unsigned digests. Neither job stores an artifact or uses registry
+credentials. Matching hashes only cover repeated builds in that runner
+environment. They do not establish reproducibility across toolchain versions.
