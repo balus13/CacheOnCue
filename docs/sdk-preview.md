@@ -112,3 +112,20 @@ classifier and sets the TypeScript SDK's private flag to false. NestJS stays
 private and Go keeps its separate version and /v2 path. The export is for
 building SDK packages. It is not a release tag or a final documentation tree.
 The regular SDK preview checks intentionally reject release manifests.
+
+### Maven documentation rehearsal
+
+In the local release export, use JDK 21 and run:
+
+```bash
+./gradlew --no-daemon -PcentralDocs publishAllPublicationsToMavenRepository
+python3 scripts/check_maven.py
+```
+
+The Gradle destination is the export's own `build/repository`. The opt-in
+profile resolves Dokka 2.3.0 and packages HTML API references for Java and
+Kotlin using the javadoc classifier. The regular preview does not require
+Dokka. Check the POM for each module and verify the binary, sources, API
+documentation and Gradle metadata against their checksums. These local
+checks do not sign files, validate namespace ownership or contact the
+Central Portal.
