@@ -6,14 +6,14 @@ export TZ=UTC
 rev=$(git rev-parse HEAD)
 for pass in 1 2; do
     output=$(python3 scripts/package_mode.py --export release)
-    dir=$(tail -1 <<< "$output")
+    dir=$(tail -1 <<<"$output")
     test "$(git rev-parse HEAD)" = "$rev"
     (
         cd "$dir"
         ./gradlew --no-daemon --no-build-cache --max-workers=2 -PcentralDocs publishAllPublicationsToMavenRepository
         python3 scripts/check_maven.py
         python3 scripts/check_jvm_api.py
-        PYTHONPATH=scripts python3 - <<'PY' > build/maven.sha256
+        PYTHONPATH=scripts python3 - <<'PY' >build/maven.sha256
 from check_maven import artifacts
 from verify_candidate import ROOT, artifacts as inspect, digest
 
