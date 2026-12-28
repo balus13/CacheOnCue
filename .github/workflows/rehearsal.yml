@@ -1,0 +1,63 @@
+name: Release rehearsal
+on:
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  maven-rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Assemble local Maven files and test disposable signatures
+        run: bash scripts/rehearse_maven.sh
+  sdk-rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Test two local stable builds and compare SHA-256
+        run: |
+          python3 -m pip install 'build>=1.2,<2' 'twine>=6,<7' './python[examples,notebook]'
+          bash scripts/rehearse_sdks.sh
+  container-rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Exercise Compose and Kubernetes on the isolated stable export
+        shell: bash
+        run: |
+          python3 scripts/package_mode.py --export release > "$RUNNER_TEMP/cluster-export.txt"
+          cd "$(tail -1 "$RUNNER_TEMP/cluster-export.txt")"
+          ./gradlew --no-daemon --max-workers=2 publishAllPublicationsToMavenRepository
+          ./gradlew --no-daemon -p examples/spring -PbootLine=4 clean installDist
+          bash examples/spring/verify-compose.sh
+          bash scripts/rehearse_cluster.sh

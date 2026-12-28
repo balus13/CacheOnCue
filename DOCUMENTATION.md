@@ -13,6 +13,7 @@
 
 - [Run one SDK from source](docs/quickstart.md)
 - [Build and verify the local SDK preview](docs/sdk-preview.md)
+- [Review registry access and signing](docs/registry-setup.md)
 - [JVM runtime design](docs/framework.md)
 - [CacheOnCue for Python](docs/python.md)
 - [CacheOnCue for Go 2.29.0](docs/go.md)

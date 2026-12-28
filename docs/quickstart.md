@@ -2,15 +2,13 @@
 
 Start in the repository root on Linux. Use synthetic inventory and a single authorization scope. The local examples do not need a running Prediction Engine. Build tools may download dependencies. The Gradle publish task writes only to build/repository.
 
-For JVM commands, set the supported Spring Boot profile in the same shell first.
-
-```bash
-```
+Use JDK 17 or 21 for the JVM examples. Spring applications use the Boot 4 starter.
+No Spring profile is required for the standalone Java and Kotlin examples.
 
 | Client | Requirements | Command | What to verify |
 |---|---|---|---|
-| [Kotlin](framework.md) | JDK 17 or 21 | `bash gradlew publish && bash gradlew -p examples/consumer run forecast` | Inventory and a monthly plan |
-| [Java](framework.md) | JDK 17 or 21 | `bash gradlew publish && bash gradlew -p examples/java run conformance` | Blocking reads and shared trace |
+| [Kotlin](framework.md) | JDK 17 or 21 | `bash gradlew publishAllPublicationsToMavenRepository && bash gradlew -p examples/consumer run forecast` | Inventory and a monthly plan |
+| [Java](framework.md) | JDK 17 or 21 | `bash gradlew publishAllPublicationsToMavenRepository && bash gradlew -p examples/java run conformance` | Blocking reads and shared trace |
 | [Python](python.md) | Python 3.11+ | `PYTHONPATH=python/src python3 examples/local_read.py` | Two reads and one source call |
 | [Go](go.md) | Go 1.22+, GNU sed | `bash scripts/go_consumer.sh` | Offline consumer PASS with /go/v2 |
 | [TypeScript](typescript.md) | Node 22+, npm | `bash scripts/verify_typescript.sh` | SDK tests, npm archive and NestJS HTTP |
@@ -21,7 +19,7 @@ For JVM commands, set the supported Spring Boot profile in the same shell first.
 1. Authorize the request. Partition the key by tenant, subject, permission revision and data version.
 2. Use bounded capacity and loader concurrency. Set the maximum age from the business freshness requirement. Start without background refresh.
 3. Read twice inside the freshness interval. Confirm one successful source call. Invalidate after a write and confirm the next read observes the update. Close owned cache resources during shutdown.
-4. For preparation, first evaluate against a demand-only baseline. Read [behavior differences](parity.md), [engine transport](engine.md), [source budgets](adaptive.md) and [migration](v2.md).
+4. For preparation, first evaluate against a demand-only baseline. Read [behavior differences](parity.md), [engine transport](engine.md), [source budgets](adaptive.md) and [migration from 2.20.0](migration-v3.md).
 
 ## Opt-in JVM forecast
 

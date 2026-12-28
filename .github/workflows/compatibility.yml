@@ -1,0 +1,82 @@
+name: SDK compatibility
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13', '3.14']
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: |
+          python -m pip install './python[examples]'
+          python -m pip check
+          python -m unittest discover -s python/tests -v
+  node:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: bash scripts/verify_typescript.sh
+  dotnet:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Build once with .NET 10 and consume on .NET 10 and 11
+        run: |
+          dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature
+          bash scripts/verify_dotnet.sh
+          rm global.json
+          dotnet new globaljson --sdk-version 11.0.100 --roll-forward latestFeature
+          python3 scripts/dotnet_consumer.py
+  java25:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Build on 21 and run the consumer on 25
+        run: |
+          JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon publishAllPublicationsToMavenRepository
+          JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon -p examples/java installDist
+          "$JAVA_HOME/bin/java" -version
+          lib=$(find examples/java/build/install -name lib -type d -print -quit)
+          test -n "$lib"
+          "$JAVA_HOME/bin/java" -cp "$lib/*" Inventory
+          "$JAVA_HOME/bin/java" -cp "$lib/*" Conformance "$PWD/conformance"

@@ -2,6 +2,8 @@
 
 from pathlib import Path
 import hashlib
+import json
+from compare_jvm import members
 import os
 import subprocess
 import sys
@@ -65,3 +67,21 @@ if __name__ == "__main__":
         print(
             f"PASS {len(actual)} top-level public JVM declarations across {len(MODULES)} modules"
         )
+
+        entries = members(root)
+        expected = json.loads((root / "verification/jvm-members.json").read_text())
+        if set(expected) != set(MODULES):
+            raise SystemExit("Incomplete nested JVM inventory")
+        for module in MODULES:
+            rows = sorted(
+                owner + " " + line for name, owner, line in entries if name == module
+            )
+            fingerprint = hashlib.sha256("\n".join(rows).encode()).hexdigest()
+            if not rows or expected[module] != {
+                "entries": len(rows),
+                "sha256": fingerprint,
+            }:
+                raise SystemExit(
+                    f"Review JVM members in {module} with scripts/compare_jvm.py"
+                )
+        print(f"PASS {len(entries)} JVM entries including nested classes")

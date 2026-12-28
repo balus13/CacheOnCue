@@ -97,3 +97,88 @@ key or attestation is included. Validate the origin separately before use.
   the training stack and dependencies supplied by the consuming host.
 
 The [release status](../RELEASE.md) describes verification limits.
+
+## Preparing SDK inputs without uploading
+
+Use a clean checkout. Run `python3 scripts/package_mode.py` to check VERSION
+against the SDK manifests, lockfiles, examples and Helm appVersion. Run
+`python3 scripts/package_mode.py --export preview` for a protected copy or
+`python3 scripts/package_mode.py --export release` to rehearse the final SDK
+version locally. Each command prints a new directory under build/. Keep that
+directory local. Neither command contacts a registry or changes the checkout.
+
+Only the release export drops the RC suffix, removes the Python upload
+classifier and sets the TypeScript SDK's private flag to false. NestJS stays
+private and Go keeps its separate version and /v2 path. The export is for
+building SDK packages. It is not a release tag or a final documentation tree.
+The regular SDK preview checks intentionally reject release manifests.
+
+### Maven documentation rehearsal
+
+In the local release export, use JDK 21 and run:
+
+```bash
+./gradlew --no-daemon -PcentralDocs publishAllPublicationsToMavenRepository
+python3 scripts/check_maven.py
+```
+
+The Gradle destination is the export's own `build/repository`. The opt-in
+profile resolves Dokka 2.3.0 and packages HTML API references for Java and
+Kotlin using the javadoc classifier. The regular preview does not require
+Dokka. Check the POM for each module and verify the binary, sources, API
+documentation and Gradle metadata against their checksums. These local
+checks do not sign files, validate namespace ownership or contact the
+Central Portal.
+
+For a disposable signature test, run `python3 scripts/test_maven_signatures.py`
+in the same export with GnuPG installed. The test creates a one-day test
+key in an isolated directory, validates each detached signature against
+its fingerprint, rejects a changed file and removes the directory.
+The production signing key stays on the maintainer's Mac. Never add it
+to the repository, the runner or the local export. The rehearsal produces
+no persistent signatures and grants no publication rights.
+
+### Release rehearsal
+
+The read-only Release rehearsal workflow runs for pull requests and can
+be dispatched manually once merged. It runs two local builds from the
+same Git revision on each runner. It compares the versioned Maven files
+(including documentation), Python wheel and source distribution, npm
+tarball and NuGet package byte for byte using SHA-256. The Go consumer
+continues to use the independent /v2 module.
+
+The Python source archive has fixed member order, ownership, modes and
+timestamps. The normalizer compares file contents before replacement.
+The NuGet build embeds the source revision. Check the workflow log for
+the unsigned digests. Neither job stores an artifact or uses registry
+credentials. Matching hashes only cover repeated builds in that runner
+environment. They do not establish reproducibility across toolchain versions.
+
+### Check registry approval gates
+
+Before any distribution decision, a maintainer with administrative read
+access can run `python3 scripts/registry_guards.py` from a trusted checkout
+using an authenticated GitHub CLI. It makes only GET requests. Each of
+`pypi`, `npm` and `nuget` must accept only the literal tag `v3.0.0`.
+The owner must review each deployment and may approve their own run.
+Administrative bypass is disabled. A branch with the same name does not qualify.
+
+A passing check covers GitHub settings only. A future publishing job must
+reference its matching environment, and the registry must independently
+trust the correct repository, workflow and environment. The read-only
+rehearsal does not request an identity token or use these environments.
+
+### Inspect local build evidence
+
+Each rehearsal export writes two reports under its own build directory.
+The files named `maven.cdx.json` and `sdk.cdx.json` inventory the 14 JVM
+binaries and three SDK packages respectively. The Python component hash
+refers to the wheel. These CycloneDX files list first-party components.
+They do not enumerate transitive dependencies or independently versioned Go code.
+
+The corresponding `maven.evidence.json` and `sdk.evidence.json` record
+the Git revision used for the local export, the export operation, the
+inventory digest and SHA-256 for all 70 Maven files and four SDK files,
+including the Python source archive. Each job compares the reports from
+both builds. This evidence is unsigned. It does not authenticate a release
+or replace registry provenance. CI retains only log output.

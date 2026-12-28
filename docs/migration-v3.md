@@ -1,4 +1,4 @@
-# Private upgrade trial from 2.20.0 to 3.0.0-RC92
+# Upgrade rehearsal from 2.20.0 to 3.0.0-RC92
 
 Keep a separate checkout of 2.20.0 and its configuration. Use isolated
 test data and a separate cache namespace. Keep the existing planning
@@ -18,6 +18,27 @@ Migrate Spring hosts to [Boot 4](spring.md) before installing this starter.
 Remove any earlier CacheOnCue starter from the classpath. The API inventory
 and example builds cannot establish binary compatibility for every client.
 Recompile downstream applications and run their own tests.
+
+## Before switching traffic
+
+1. Compare both versions on the same synthetic inputs. Test authorized reads,
+   expiry, a write followed by invalidation, and a missed notification.
+   Record source calls and display latency separately from freshness.
+2. Rebuild with the Boot 4 starter and remove the old starter. The 13 common
+   JVM modules differ in generated comparator classes and a synthetic
+   constructor for `ProbabilityPrefetch`. Recompile any client that relies
+   on these details. Keep the previous binaries available for rollback.
+3. Keep the Go import path `github.com/balus13/CacheOnCue/go/v2`. The Go
+   module keeps its own version. On .NET, consume the same net10.0 library
+   in both .NET 10 and .NET 11 applications.
+4. Verify the [installed SDK examples](quickstart.md) and compare the
+   [local release builds](sdk-preview.md#release-rehearsal). Keep the
+   existing scheduler disabled in the trial namespace if the original
+   system still owns production refreshes.
+5. If an authorization check fails, a payment reads an outdated revision
+   or recovery exceeds the application's budget, stop the rollout.
+   Restore the previous deployment and its isolated namespace, reconcile
+   invalidations and verify a confirmed read before resuming refreshes.
 
 ## What changes the forecast
 
@@ -106,3 +127,27 @@ Do not suppress the seven removals in a strict compatibility report.
 
 The Boot 4 starter declares a Gradle capability that a Maven POM cannot
 represent. Use just one Spring starter. Exclude legacy starter artifacts from transitive dependencies.
+
+### Replaying 2.20.0 SDK tests
+
+Use a clean full clone containing commit `cbac9163b512095238f341bd2a59ff74f1c8147b`.
+Build the current TypeScript and .NET SDKs first. Use Python 3.11 or later
+with the example extras, Go with the race detector, Node 22 or later and .NET 10.
+
+```bash
+bash scripts/verify_typescript.sh
+bash scripts/verify_dotnet.sh
+python3 scripts/upgrade_sdks.py
+```
+
+The replay uses the old Python and TypeScript tests, Go test sources and
+C# console project. It updates only the C# dependency version in that project.
+At the RC92 base, 15 Python tests, 10 Node tests, the Go race run and the
+C# checks passed. The Protobuf declarations match 2.20.0 after ignoring
+whitespace. These checks cover the tested calls only. The seven JVM removals
+described above still appear in the strict cross-major comparison.
+
+For a comparison between two Boot 4 builds, run
+`python3 scripts/compare_jvm.py /path/to/previous-build` after building
+both sets of 14 module JARs. The `--common` option compares the 13 shared
+modules when the older build has a different Spring starter.

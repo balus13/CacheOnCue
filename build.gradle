@@ -1,11 +1,32 @@
 buildscript {
     repositories { mavenCentral() }
-    dependencies { classpath "com.google.protobuf:protobuf-gradle-plugin:0.9.5" }
+    dependencies {
+        classpath "com.google.protobuf:protobuf-gradle-plugin:0.9.5"
+        if (project.hasProperty('centralDocs')) {
+            classpath 'org.jetbrains.dokka:dokka-gradle-plugin:2.3.0'
+        }
+    }
 }
 
 plugins {
     id 'org.jetbrains.kotlin.jvm' version '2.1.21' apply false
 }
+def summaries = [
+    'api': 'Snapshot, source and storage interfaces for predictive caching.',
+    'core': 'Bounded in-memory caching, per-key load coordination and snapshot observation.',
+    'java': 'Java builders and asynchronous access to the Kotlin cache.',
+    'engine': 'Local HTTP and gRPC interfaces for planning and admission.',
+    'prediction': 'Visit estimators and revision-aware prediction.',
+    'cohorts': 'Cohort tracking and incremental prefetch scheduling.',
+    'adaptive': 'Forecast selection and allocation of source budgets.',
+    'scheduler': 'Local task scheduling and restart recovery.',
+    'storage': 'PostgreSQL snapshot storage and Redis hot copies.',
+    'redis-lettuce': 'Shared Redis connections for the hot snapshot tier.',
+    'cluster': 'Distributed scheduling, leases and shared source limits.',
+    'observability': 'Micrometer metrics and OpenTelemetry integration.',
+    'spring-boot4-starter': 'Spring Boot 4 auto-configuration and management endpoints.',
+    'billing': 'Optional billing history and payment adapters.'
+]
 subprojects {
     apply plugin: 'org.jetbrains.kotlin.jvm'
     apply plugin: 'java-library'
@@ -32,11 +53,46 @@ subprojects {
         reproducibleFileOrder = true
         from(rootProject.files('LICENSE', 'NOTICE')) { into 'META-INF' }
     }
+    def artifactName = project.name
+    def summary = summaries[artifactName.substring('cacheoncue-'.length())]
+    if (!summary) throw new GradleException("Missing description for $artifactName")
+    if (project.hasProperty('centralDocs')) {
+        apply plugin: 'org.jetbrains.dokka'
+        dokka {
+            dokkaPublications.html {
+                offlineMode.set(true)
+                failOnWarning.set(false)
+            }
+        }
+        tasks.register('apiDocsJar', Jar) {
+            archiveClassifier.set('javadoc')
+            from(tasks.named('dokkaGeneratePublicationHtml'))
+        }
+    }
     publishing {
         publications {
             library(MavenPublication) {
                 from components.java
+                if (project.hasProperty('centralDocs')) {
+                    artifact tasks.named('apiDocsJar')
+                }
                 pom {
+                    name = artifactName
+                    description = summary
+                    url = 'https://github.com/balus13/CacheOnCue'
+                    developers {
+                        developer {
+                            id = 'balus13'
+                            name = 'Valentin Telegin'
+                            email = '3013899+balus13@users.noreply.github.com'
+                            url = 'https://github.com/balus13'
+                        }
+                    }
+                    scm {
+                        connection = 'scm:git:https://github.com/balus13/CacheOnCue.git'
+                        developerConnection = 'scm:git:ssh://git@github.com/balus13/CacheOnCue.git'
+                        url = 'https://github.com/balus13/CacheOnCue'
+                    }
                     licenses {
                         license {
                             name = 'Apache License, Version 2.0'

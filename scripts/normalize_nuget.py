@@ -1,4 +1,4 @@
-"""RC92 only. Copy the local unsigned package with deterministic ZIP metadata."""
+"""Copy the local unsigned package with deterministic ZIP metadata."""
 
 from pathlib import Path
 from sys import argv
@@ -6,7 +6,8 @@ from xml.etree import ElementTree as ET
 import re
 from zipfile import ZipFile, ZipInfo
 
-name = "CacheOnCue.3.0.0-RC92.nupkg"
+version = (Path(__file__).resolve().parents[1] / "VERSION").read_text().strip()
+name = f"CacheOnCue.{version}.nupkg"
 expected = {
     "_rels/.rels",
     "CacheOnCue.nuspec",

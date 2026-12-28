@@ -94,7 +94,9 @@ def check_license(pom):
 
 
 def assemble():
-    require(VERSION == "3.0.0-RC92", "Review changed version")
+    from package_mode import check
+
+    require(check(ROOT) == VERSION, "Review changed version")
     files = {
         n: (ROOT / n).read_bytes()
         for n in ["LICENSE", "NOTICE", "THIRD_PARTY.md", "SECURITY.md"]
@@ -205,7 +207,9 @@ def assemble():
     )
     npm = ROOT / "typescript/build" / f"cacheoncue-{VERSION}.tgz"
     with tarfile.open(npm) as z:
-        names = {"package/" + n for n in ["LICENSE", "NOTICE", "package.json"]}
+        names = {
+            "package/" + n for n in ["LICENSE", "NOTICE", "README.md", "package.json"]
+        }
         names.update(
             f"package/dist/{n}.{ext}"
             for n in ["index", "cache", "planner"]

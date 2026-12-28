@@ -38,6 +38,28 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def check_pom(pom, name):
+    repo = "https://github.com/balus13/CacheOnCue"
+    fields = {
+        "name": name,
+        "url": repo,
+        "developers/developer/id": "balus13",
+        "developers/developer/name": "Valentin Telegin",
+        "developers/developer/email": "3013899+balus13@users.noreply.github.com",
+        "scm/url": repo,
+        "scm/connection": f"scm:git:{repo}.git",
+        "scm/developerConnection": "scm:git:ssh://git@github.com/balus13/CacheOnCue.git",
+        "licenses/license/name": "Apache License, Version 2.0",
+        "licenses/license/url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+    }
+    for path, value in fields.items():
+        items = pom.findall("{*}" + path.replace("/", "/{*}"))
+        if len(items) != 1 or items[0].text != value:
+            raise ValueError(f"Review {path} in {name}")
+    if not (pom.findtext("{*}description") or "").strip():
+        raise ValueError(f"Missing description in {name}")
+
+
 def artifacts(root):
     result = {}
     for module in MODULES:
@@ -45,6 +67,7 @@ def artifacts(root):
         repo = root / "build/repository" / GROUP.replace(".", "/") / name / VERSION
         base = f"{name}-{VERSION}"
         pom = ET.parse(repo / (base + ".pom")).getroot()
+        check_pom(pom, name)
         coordinates = [
             pom.findtext("{*}" + field)
             for field in ("groupId", "artifactId", "version")

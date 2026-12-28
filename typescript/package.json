@@ -25,5 +25,15 @@
   "devDependencies": {
     "@types/node": "22.15.30",
     "typescript": "5.9.3"
+  },
+  "description": "Async snapshot caching and a JVM prediction client for Node.js",
+  "homepage": "https://github.com/balus13/CacheOnCue",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/balus13/CacheOnCue.git",
+    "directory": "typescript"
+  },
+  "bugs": {
+    "url": "https://github.com/balus13/CacheOnCue/issues"
   }
 }

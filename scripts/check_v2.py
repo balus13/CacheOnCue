@@ -7,9 +7,9 @@ import re
 import subprocess
 import sys
 import tarfile
-import tomllib
-import xml.etree.ElementTree as ET
 import zipfile
+
+from package_mode import check as check_mode
 
 root = Path(__file__).resolve().parents[1]
 version = (root / "VERSION").read_text().strip()
@@ -25,6 +25,7 @@ def read(name):
 
 
 def verify_sources():
+    check_mode(root)
     require(
         re.fullmatch(r"3\.\d+\.\d+(?:-RC[1-9]\d*)?", version),
         "Unexpected candidate version",
@@ -58,40 +59,11 @@ def verify_sources():
         sources == {p for p in baseline if p.endswith((".go", ".py", ".ts", ".cs"))},
         "SDK source inventory changed",
     )
-    project = tomllib.loads(read("python/pyproject.toml"))["project"]
-    require(
-        project["version"] == version
-        and "Private :: Do Not Upload" in project["classifiers"],
-        "Python package",
-    )
-    for folder in ("typescript", "examples/nestjs"):
-        manifest = json.loads(read(folder + "/package.json"))
-        lock = json.loads(read(folder + "/package-lock.json"))
-        require(
-            manifest["private"] is True
-            and manifest["version"]
-            == version
-            == lock["version"]
-            == lock["packages"][""]["version"],
-            folder,
-        )
     require(
         read("go/go.mod").splitlines()[0]
         == "module github.com/balus13/CacheOnCue/go/v2",
         "Go module",
     )
-    require(
-        ET.fromstring(read("dotnet/CacheOnCue/CacheOnCue.csproj")).findtext(
-            ".//Version"
-        )
-        == version,
-        ".NET version",
-    )
-    for path in ("dotnet/Checks/Checks.csproj", "examples/aspnet/Inventory.csproj"):
-        item = ET.fromstring(read(path)).find(
-            ".//PackageReference[@Include='CacheOnCue']"
-        )
-        require(item is not None and item.get("Version") == "[" + version + "]", path)
     print("PASS reviewed SDK sources, JVM baseline, protocol and consumer versions")
 
 

@@ -6,33 +6,29 @@ import subprocess
 import sys
 import zipfile
 
+from verify_candidate import MODULES
 
-COMMON = {
-    "api",
-    "core",
-    "prediction",
-    "cohorts",
-    "adaptive",
-    "scheduler",
-    "storage",
-    "cluster",
-    "observability",
-    "billing",
-    "redis-lettuce",
-    "java",
-    "engine",
-}
+COMMON = set(MODULES) - {"spring-boot4-starter"}
+
+
+def inventory(root, common):
+    version = (root / "VERSION").read_text().strip()
+    expected = COMMON if common else set(MODULES)
+    paths = sorted(root.glob(f"framework/*/build/libs/*-{version}.jar"))
+    if common:
+        paths = [p for p in paths if p.parents[2].name in COMMON]
+    actual = [p.parents[2].name for p in paths]
+    if sorted(actual) != sorted(expected) or any(
+        p.name != f"cacheoncue-{p.parents[2].name}-{version}.jar" for p in paths
+    ):
+        raise ValueError(
+            f"Unexpected JVM inventory: expected {sorted(expected)}, found {actual}"
+        )
+    return paths
 
 
 def members(root, common=False):
-    version = (root / "VERSION").read_text().strip()
-    jars = sorted(root.glob(f"framework/*/build/libs/*-{version}.jar"))
-    if common:
-        jars = [jar for jar in jars if jar.parents[2].name in COMMON]
-        if {jar.parents[2].name for jar in jars} != COMMON:
-            raise ValueError("Missing a shared 2.20.0 module")
-    elif len(jars) != 15:
-        raise ValueError("Build all fifteen module JARs in both checkouts")
+    jars = inventory(root, common)
     result = set()
     for jar in jars:
         with zipfile.ZipFile(jar) as archive:
@@ -71,6 +67,8 @@ def members(root, common=False):
 
 
 if __name__ == "__main__":
+    if len(sys.argv) < 2 or sys.argv[2:] not in ([], ["--common"]):
+        raise SystemExit("Usage: compare_jvm.py PREVIOUS_CHECKOUT [--common]")
     common = sys.argv[2:] == ["--common"]
     before = members(Path(sys.argv[1]).resolve(), common)
     after = members(Path(__file__).resolve().parents[1], common)
