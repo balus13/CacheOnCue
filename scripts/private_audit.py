@@ -1,4 +1,4 @@
-"""Offline distribution audit. Never print matched content or Git addresses."""
+"""Local distribution audit. Never print matched content or Git addresses."""
 
 from pathlib import Path
 import argparse
@@ -7,6 +7,7 @@ import json
 import re
 import subprocess
 import tomllib
+import urllib.request
 import xml.etree.ElementTree as ET
 
 from release_policy import review_history
@@ -18,6 +19,11 @@ mode.add_argument(
 )
 mode.add_argument(
     "--sdk-check", action="store_true", help="Verify only the Boot 4 SDK ZIP"
+)
+parser.add_argument(
+    "--github-merges",
+    action="store_true",
+    help="Check additional public merge IDs against the GitHub API",
 )
 args = parser.parse_args()
 
@@ -137,8 +143,19 @@ print(
     "literal Gradle coordinates",
     len(coordinates),
 )
+
+
+def read_public(path):
+    endpoint = "https://api.github.com/repos/balus13/CacheOnCue/" + path
+    with urllib.request.urlopen(endpoint, timeout=30) as response:
+        require(response.url == endpoint, "Unexpected GitHub redirect")
+        return json.load(response)
+
+
 history = git("--no-replace-objects", "log", "HEAD", "--format=%H%x00%P%x00%ae%x00%ce")
-total, reviewed, rejected = review_history(history.decode().splitlines())
+total, reviewed, rejected = review_history(
+    history.decode().splitlines(), read_public if args.github_merges else None
+)
 shallow = git("rev-parse", "--is-shallow-repository").strip() != b"false"
 print(
     "PRIVACY commits",
@@ -150,7 +167,7 @@ print(
     "shallow",
     shallow,
 )
-if args.public_check or args.sdk_check:
+if args.public_check or args.sdk_check or args.github_merges:
     require(not shallow and not rejected, "Hold public distribution for history review")
 if args.sdk_check:
     from sdk_preview import verify_preview

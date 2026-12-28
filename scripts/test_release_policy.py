@@ -5,6 +5,53 @@ from release_policy import MERGES, check_sdk_graph, review_history
 
 
 class PolicyTest(unittest.TestCase):
+    def test_new_merge_requires_verified_github_record(self):
+        oid = "1" * 40
+        row = "\0".join(
+            (oid, "a b", "user@users.noreply.github.com", "noreply@github.com")
+        )
+        signature = {"verified": True, "reason": "valid", "signature": "fixture"}
+        item = {
+            "sha": oid,
+            "committer": {"id": 19864447, "login": "web-flow"},
+            "commit": {
+                "verification": signature,
+                "committer": {"email": "noreply@github.com"},
+            },
+            "parents": [{"sha": "a"}, {"sha": "b"}],
+        }
+        pr = {
+            "base": {"ref": "main", "repo": {"id": 1514291560}},
+            "head": {"sha": "b"},
+            "merged_at": "2026-12-28T03:09:40Z",
+            "merge_commit_sha": oid,
+        }
+        records = {f"commits/{oid}": item, f"commits/{oid}/pulls": [pr]}
+        self.assertEqual(review_history([row]), (1, 0, 1))
+        self.assertEqual(review_history([row], records.__getitem__), (1, 1, 0))
+        private = row.replace("user@users.noreply.github.com", "user@example.invalid")
+        self.assertEqual(review_history([private], records.__getitem__)[2], 1)
+        for obj, key, bad in [
+            (item, "sha", "2" * 40),
+            (item["committer"], "id", 1),
+            (item, "parents", list(reversed(item["parents"]))),
+            (signature, "verified", False),
+            (signature, "signature", None),
+            (signature, "reason", "invalid"),
+            (pr["base"]["repo"], "id", 1),
+            (pr["base"], "ref", "other"),
+            (pr["head"], "sha", "c"),
+            (pr, "merge_commit_sha", "other"),
+            (pr, "merged_at", None),
+        ]:
+            with self.subTest(key=key):
+                original = obj[key]
+                obj[key] = bad
+                self.assertEqual(review_history([row], records.__getitem__), (1, 0, 1))
+                obj[key] = original
+        with self.assertRaises(KeyError):
+            review_history([row], {}.__getitem__)
+
     def test_merge_identities(self):
         user = "12+example@users.noreply.github.com"
         service = "noreply@github.com"

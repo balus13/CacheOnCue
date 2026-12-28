@@ -8,6 +8,7 @@ The sole Spring module is cacheoncue-spring-boot4-starter. The default
 Gradle graph contains 14 JVM modules. Earlier Boot 3 findings below apply
 to older artifacts and their consumers. Do not add those artifacts back.
 The trainer is separate from both the core and the SDK preview.
+See the [public history check](#public-history-check) before distribution.
 
 ## Optional training review
 
@@ -71,7 +72,27 @@ The FastAPI, NestJS and ASP.NET Core inventory examples have no user authenticat
 
 Run `python3 scripts/private_audit.py` from a full checkout. Inspect build/audit.json for npm lock entries, literal Gradle coordinates and Python extras. Checks cover tracked files, selected credential signatures, action references, the wrapper, npm registry and integrity fields, Python and Go runtime dependency policy. They do not resolve all transitive JVM dependencies, query vulnerability feeds or certify the absence of secrets. Run a separate advisory and full-history scan before any public distribution.
 
-Use `python3 scripts/private_audit.py --public-check` to block distribution on incomplete history or author and committer addresses outside GitHub noreply. The sole service exception is the committer field of 21 previously reviewed two-parent GitHub merges, pinned by full object ID in scripts/release_policy.py. Every author and every new committer must use a GitHub user noreply address. The audit covers HEAD ancestry only. Check other refs, old PRs and cached links separately. No addresses appear in the log. Review identities with contributors before any export. Never rewrite shared history automatically.
+### Public history check
+
+Use a full clone of the public repository with a fresh dependency inventory.
+
+```bash
+./gradlew --no-daemon -I scripts/resolved.gradle inventoryResolved
+python3 scripts/private_audit.py --public-check --github-merges
+```
+
+All authors must use GitHub user noreply addresses. The same rule applies
+to committers except for two-parent merges with the GitHub service address.
+The offline policy pins 21 reviewed merges by object ID. For additional
+merges, the opt-in flag sends commit IDs to the public GitHub API. Use it
+only on public history. It requires a valid signature reported by GitHub,
+the GitHub web-flow account, matching parents and a merged PR into this
+repository's main with the same merge and head IDs. API errors stop the
+check. Without the flag, unlisted service merges fail strict review.
+
+The default inventory command reports counts without enforcing the strict
+gate. Check other refs, historical PRs and cached links separately. Never
+rewrite shared history automatically.
 
 Run `python3 scripts/history_audit.py` from a complete, non-shallow mirror
 containing all intended refs. The scanner examines reachable Git blobs and commit
