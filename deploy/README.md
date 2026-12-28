@@ -89,3 +89,16 @@ If the image is missing, inspect Pod events and the node image inventory.
 Increasing the Helm timeout cannot supply an absent image. The December 25
 trial used a temporary chart patch. This chart exposes the same selection
 through values. See [verification](../docs/verification.md).
+
+## Stable export rehearsal
+
+The [read-only workflow](../.github/workflows/rehearsal.yml) builds the
+Boot 4 application from an isolated export. It runs the Compose recovery
+checks before starting a disposable Minikube profile with Calico and
+containerd on a GitHub-hosted runner. The image is loaded from a local
+tar archive. The test checks client isolation, a change of client label,
+Pod replacement, metrics after upgrade and rollback to the initial settings.
+
+The workflow uses synthetic inputs and an isolated kubeconfig. It never
+uses an operator's cluster. The single-node exercise does not measure
+multi-node availability, long-term storage durability or production load.
