@@ -129,3 +129,11 @@ Dokka. Check the POM for each module and verify the binary, sources, API
 documentation and Gradle metadata against their checksums. These local
 checks do not sign files, validate namespace ownership or contact the
 Central Portal.
+
+For a disposable signature test, run `python3 scripts/test_maven_signatures.py`
+in the same export with GnuPG installed. The test creates a one-day test
+key in an isolated directory, validates each detached signature against
+its fingerprint, rejects a changed file and removes the directory.
+The production signing key stays on the maintainer's Mac. Never add it
+to the repository, the runner or the local export. The rehearsal produces
+no persistent signatures and grants no publication rights.

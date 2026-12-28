@@ -80,3 +80,23 @@ jobs:
           test -n "$lib"
           "$JAVA_HOME/bin/java" -cp "$lib/*" Inventory
           "$JAVA_HOME/bin/java" -cp "$lib/*" Conformance "$PWD/conformance"
+  maven-rehearsal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Assemble local Maven files and test disposable signatures
+        shell: bash
+        run: |
+          python3 scripts/package_mode.py --export release > "$RUNNER_TEMP/export.txt"
+          cd "$(tail -1 "$RUNNER_TEMP/export.txt")"
+          ./gradlew --no-daemon --max-workers=2 -PcentralDocs publishAllPublicationsToMavenRepository
+          python3 scripts/check_maven.py
+          python3 scripts/test_maven_signatures.py
+          python3 scripts/check_jvm_api.py
