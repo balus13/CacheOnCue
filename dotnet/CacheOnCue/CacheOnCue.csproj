@@ -10,10 +10,13 @@
     <Authors>Valentin Telegin</Authors>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <Description>Process-local snapshots and optional JVM prediction for .NET.</Description>
+    <PackageProjectUrl>https://github.com/balus13/CacheOnCue</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/balus13/CacheOnCue</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
   </PropertyGroup>
   <ItemGroup>
-    <None Include="../../docs/dotnet.md" Pack="true" PackagePath="README.md" />
+    <None Include="README.md" Pack="true" PackagePath="README.md" />
     <None Include="../../NOTICE" Pack="true" PackagePath="" />
     <None Include="../../LICENSE" Pack="true" PackagePath="" />
   </ItemGroup>

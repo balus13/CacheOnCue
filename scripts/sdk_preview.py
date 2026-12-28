@@ -207,7 +207,9 @@ def assemble():
     )
     npm = ROOT / "typescript/build" / f"cacheoncue-{VERSION}.tgz"
     with tarfile.open(npm) as z:
-        names = {"package/" + n for n in ["LICENSE", "NOTICE", "package.json"]}
+        names = {
+            "package/" + n for n in ["LICENSE", "NOTICE", "README.md", "package.json"]
+        }
         names.update(
             f"package/dist/{n}.{ext}"
             for n in ["index", "cache", "planner"]
