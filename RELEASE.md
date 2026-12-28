@@ -4,6 +4,11 @@
 
 **Source evaluation only.** Build locally with synthetic data. Registry packages and production deployment are outside this preview.
 
+[Download the RC92 source pre-release](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0-RC92).
+The [changes after RC92](CHANGELOG.md) are under review for 3.0.0.
+See the [local rehearsal](docs/sdk-preview.md#release-rehearsal) and
+[upgrade checklist](docs/migration-v3.md#before-switching-traffic).
+
 ## Evaluation results
 
 In a simulation of 12 million accounts, **98.32% of first monthly opens**
