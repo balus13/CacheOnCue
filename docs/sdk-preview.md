@@ -167,3 +167,18 @@ A passing check covers GitHub settings only. A future publishing job must
 reference its matching environment, and the registry must independently
 trust the correct repository, workflow and environment. The read-only
 rehearsal does not request an identity token or use these environments.
+
+### Inspect local build evidence
+
+Each rehearsal export writes two reports under its own build directory.
+The files named `maven.cdx.json` and `sdk.cdx.json` inventory the 14 JVM
+binaries and three SDK packages respectively. The Python component hash
+refers to the wheel. These CycloneDX files list first-party components.
+They do not enumerate transitive dependencies or independently versioned Go code.
+
+The corresponding `maven.evidence.json` and `sdk.evidence.json` record
+the Git revision used for the local export, the export operation, the
+inventory digest and SHA-256 for all 70 Maven files and four SDK files,
+including the Python source archive. Each job compares the reports from
+both builds. This evidence is unsigned. It does not authenticate a release
+or replace registry provenance. CI retains only log output.

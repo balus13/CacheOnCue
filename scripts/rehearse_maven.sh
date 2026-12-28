@@ -21,11 +21,14 @@ inspect(ROOT)
 for path in sorted(artifacts()):
     print(digest(path), path.relative_to(ROOT), sep="  ")
 PY
+        python3 scripts/build_evidence.py maven "$rev"
     )
     if [[ $pass == 1 ]]; then
         first="$dir"
     else
         diff -u "$first/build/maven.sha256" "$dir/build/maven.sha256"
+        cmp "$first/build/maven.cdx.json" "$dir/build/maven.cdx.json"
+        cmp "$first/build/maven.evidence.json" "$dir/build/maven.evidence.json"
         cat "$dir/build/maven.sha256"
         python3 "$dir/scripts/test_maven_signatures.py"
     fi

@@ -31,11 +31,14 @@ for pass in 1 2; do
             "build/python/cacheoncue-$version-py3-none-any.whl" \
             "typescript/build/cacheoncue-$version.tgz" \
             "dotnet/bin/CacheOnCue.$version.nupkg" >build/sdk.sha256
+        python3 scripts/build_evidence.py sdk "$rev"
     )
     if [[ $pass == 1 ]]; then
         first="$dir"
     else
         diff -u "$first/build/sdk.sha256" "$dir/build/sdk.sha256"
+        cmp "$first/build/sdk.cdx.json" "$dir/build/sdk.cdx.json"
+        cmp "$first/build/sdk.evidence.json" "$dir/build/sdk.evidence.json"
         cat "$dir/build/sdk.sha256"
     fi
 done
