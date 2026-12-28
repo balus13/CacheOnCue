@@ -8,7 +8,7 @@ epoch=$(git show -s --format=%ct "$rev")
 export CACHEONCUE_SDK_REVISION="$rev" SOURCE_DATE_EPOCH="$epoch"
 for pass in 1 2; do
     output=$(python3 scripts/package_mode.py --export release)
-    dir=$(tail -1 <<< "$output")
+    dir=$(tail -1 <<<"$output")
     test "$(git rev-parse HEAD)" = "$rev"
     (
         cd "$dir"
@@ -30,7 +30,7 @@ for pass in 1 2; do
         sha256sum "build/python/cacheoncue-$version.tar.gz" \
             "build/python/cacheoncue-$version-py3-none-any.whl" \
             "typescript/build/cacheoncue-$version.tgz" \
-            "dotnet/bin/CacheOnCue.$version.nupkg" > build/sdk.sha256
+            "dotnet/bin/CacheOnCue.$version.nupkg" >build/sdk.sha256
     )
     if [[ $pass == 1 ]]; then
         first="$dir"
