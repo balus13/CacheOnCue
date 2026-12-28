@@ -2,6 +2,8 @@
 
 ## v3.0.0-RC92 (unreleased)
 
+- Align the SDK baseline with the Boot 4 API and add opt-in verification of signed GitHub PR merges.
+
 - Support Spring Boot 4 exclusively. Move configuration, resources and tests into the Boot 4 starter.
 - Fit numeric trees with the verified CatBoost CLI and remove Pillow and plotting dependencies from the Python training lock.
 - Verify both exported classifiers against their Java ONNX predictions and check calendar scores separately.

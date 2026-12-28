@@ -67,7 +67,7 @@ A saved snapshot can contain an earlier bill. In this simulation, 67.30% of open
 
 A [separate seven-source simulation](study/invoice/screens.md) required every source on the screen to have a saved copy. Coverage was **98.02%** for stable visits, **95.25%** for mixed visits and **97.10%** under seasonal stress. In the stable calendar run, no open confirmed all seven sources in under one second.
 
-[Study design and monthly results](docs/snapshot-study.md) · [JVM measurements](study/direct-tier.md) · [Verification status](docs/verification.md#rc92-readiness)
+[Study design and monthly results](docs/snapshot-study.md) · [JVM measurements](study/direct-tier.md) · [Verification by commit](docs/verification.md#rc92-readiness)
 
 ## SDKs
 

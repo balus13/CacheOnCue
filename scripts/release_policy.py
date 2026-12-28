@@ -1,4 +1,4 @@
-"""Offline checks shared by the RC92 audit and the Boot 4 SDK preview."""
+"""Distribution checks shared by the RC92 audit and the Boot 4 SDK preview."""
 
 import re
 from spring_review import require_fixes
@@ -34,7 +34,34 @@ USER = re.compile(
 )
 
 
-def review_history(rows):
+def github_merge(oid, parents, read):
+    """Check only public, GitHub-signed merges into this repository's main."""
+    if not re.fullmatch("[0-9a-f]{40}", oid) or len(parents) != 2:
+        return False
+    item = read(f"commits/{oid}")
+    signature = item["commit"]["verification"]
+    if not (
+        item["sha"] == oid
+        and item["committer"]["id"] == 19864447
+        and item["committer"]["login"] == "web-flow"
+        and item["commit"]["committer"]["email"] == "noreply@github.com"
+        and signature["verified"] is True
+        and signature["reason"] == "valid"
+        and signature["signature"]
+        and [p["sha"] for p in item["parents"]] == parents
+    ):
+        return False
+    return any(
+        pr["base"]["repo"]["id"] == 1514291560
+        and pr["base"]["ref"] == "main"
+        and pr["merged_at"]
+        and pr["merge_commit_sha"] == oid
+        and pr["head"]["sha"] == parents[1]
+        for pr in read(f"commits/{oid}/pulls")
+    )
+
+
+def review_history(rows, read=None):
     rejected = reviewed = total = 0
     for row in rows:
         oid, parents, author, committer = row.split("\x00")
@@ -43,9 +70,12 @@ def review_history(rows):
         if USER.fullmatch(committer):
             continue
         if (
-            oid in MERGES
-            and len(parents.split()) == 2
+            len(parents.split()) == 2
             and committer == "noreply@github.com"
+            and (
+                oid in MERGES
+                or (read is not None and github_merge(oid, parents.split(), read))
+            )
         ):
             reviewed += 1
         else:

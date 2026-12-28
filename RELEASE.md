@@ -1,6 +1,6 @@
 # CacheOnCue v3.0.0-RC92
 
-[Upgrade from 2.20.0](docs/migration-v3.md) · [Technical white paper](docs/white-paper.md) · [Verification and open checks](docs/verification.md)
+[Upgrade from 2.20.0](docs/migration-v3.md) · [Technical white paper](docs/white-paper.md) · [Verification by commit](docs/verification.md#rc92-readiness)
 
 **Source evaluation only.** Build locally with synthetic data. Registry packages and production deployment are outside this preview.
 

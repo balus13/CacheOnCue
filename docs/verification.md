@@ -8,8 +8,8 @@ See [current policy](../SECURITY.md#rc92-verification-scope).
 
 See [current RC92 checks](#rc92-readiness) before consulting this historical log.
 
-These results describe individual development snapshots. No hosted run or production
-readiness is claimed. Use clean clones for each verification step.
+The early results below describe individual development snapshots.
+Hosted results are listed separately by commit. Use clean clones for each verification step.
 
 | Snapshot | Procedure | Observation |
 |---|---|---|
@@ -23,9 +23,9 @@ readiness is claimed. Use clean clones for each verification step.
 | 2.27.0 and 2.28.0 | [Offline forecasts](../validation/README.md) | Eight windows. Prior outputs were unchanged after excluding the additional logistic row. |
 | 2.29.0 | python3 scripts/private_audit.py | Local inventory passed. Separate negative controls rejected write permissions, retained checkout credentials, disabled Gradle URL validation and a new NuGet dependency. |
 
-## Open checks
+## Historical checks for 2.x
 
-- Repeat both hosted jobs when Actions capacity is available. Preserve branch protections.
+See [RC92 results](#rc92-readiness) for subsequent runs.
 - Verify the complete packaged candidate in a clean environment with Docker and a working Jupyter kernel.
 - Complete a continuous 24-hour recovery run with 720 cycles per mode. Verify the entire log with the same cycle count.
 - Resolve unexpected Kotlin counts before using wide results for capacity planning.
@@ -493,17 +493,16 @@ The [prior readiness checks](#rc80-readiness) remain in force.
 
 ## RC92 readiness
 
-The [Mac verification candidate](https://github.com/balus13/CacheOnCue/commit/dd440c0a99bea43ffcfbaade5c02f19ed198c8ad) was tested on December 26, 2026. The overall run failed. The table separates the checks so a successful component is not mistaken for release approval.
+The table distinguishes the GitHub runner from the Mac and its emulated containers. Results apply to the revisions shown. They do not certify production readiness.
 
-| Check | Result and scope |
-|---|---|
-| JDK and SDKs | Four JDK 17 steps and 18 independent JDK 21 steps passed on Linux AMD64 on Apple Silicon. The latter include SDK integration, formatting, source reconstruction and package checks. Jupyter ran separately. |
-| Notebook | The native macOS check passed. In isolated Linux ARM64, a separate kernel ran all five cells. The AMD64 check on Apple Silicon failed. Native Linux AMD64 remains unverified. |
-| Application | Native smoke, Spring Boot 4 build and Docker Compose passed, including Redis degradation and PostgreSQL outage and recovery. |
-| Kubernetes | The single-node Minikube run with Calico and a local ARM64 image passed Helm installation, network isolation, pod replacement, four dashboard queries, three rules, datastore recovery and rollback. |
-| Hosted CI | Neither job in [Verify](https://github.com/balus13/CacheOnCue/actions/runs/52000757067) started. Both need a successful hosted run. |
-| Source review | Two pattern matches in Kotlin tests were qualified receiver expressions. A separate review of historical pull requests remains open. |
-| Optional training | The [training environment](../SECURITY.md#rc92-training-recheck) remains on hold. |
+| Revision | Environment | Evidence |
+|---|---|---|
+| [fb3e680](https://github.com/balus13/CacheOnCue/commit/fb3e680c51b32232de96a645d2a19fb67d8e9e39) | GitHub Actions on main | [Verify](https://github.com/balus13/CacheOnCue/actions/runs/52214744640) passed on JDK 17 and 21. JDK 21 covered the installed Python SDK, Jupyter, JVM bridge, formatting, source rebuild, Spring recovery and Compose. |
+| b5b6a0e | Pull request | [Both jobs passed](https://github.com/balus13/CacheOnCue/actions/runs/52212428782) before [PR #1](https://github.com/balus13/CacheOnCue/pull/1) merged. Only the SDK baseline changed. |
+| e28ba61 | Mac, Linux ARM64 containers | Boot 4 and Compose passed. Single-node Minikube with Calico passed Helm install, network isolation, pod replacement, Prometheus queries and rules, datastore recovery and rollback. |
+| [dd440c0](https://github.com/balus13/CacheOnCue/commit/dd440c0a99bea43ffcfbaade5c02f19ed198c8ad) | Mac, December 26 | The local matrix failed overall. Native macOS and Linux ARM64 passed Jupyter. The emulated Linux AMD64 kernel timed out on Apple Silicon. The hosted result above covers a different environment. |
+
+Run the [history and dependency checks](../SECURITY.md#rc92-verification-scope) on the exact candidate. The [optional trainer](../SECURITY.md#rc92-training-recheck) remains outside the supported runtime.
 
 ### Earlier endurance run
 
