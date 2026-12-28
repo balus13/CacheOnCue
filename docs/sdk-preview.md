@@ -153,3 +153,17 @@ The NuGet build embeds the source revision. Check the workflow log for
 the unsigned digests. Neither job stores an artifact or uses registry
 credentials. Matching hashes only cover repeated builds in that runner
 environment. They do not establish reproducibility across toolchain versions.
+
+### Check registry approval gates
+
+Before any distribution decision, a maintainer with administrative read
+access can run `python3 scripts/registry_guards.py` from a trusted checkout
+using an authenticated GitHub CLI. It makes only GET requests. Each of
+`pypi`, `npm` and `nuget` must accept only the literal tag `v3.0.0`.
+The owner must review each deployment and may approve their own run.
+Administrative bypass is disabled. A branch with the same name does not qualify.
+
+A passing check covers GitHub settings only. A future publishing job must
+reference its matching environment, and the registry must independently
+trust the correct repository, workflow and environment. The read-only
+rehearsal does not request an identity token or use these environments.
