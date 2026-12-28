@@ -51,3 +51,17 @@ At 64 workers the source limit allows only a quarter of the workers to load at o
 | CSharp | 2.06× | 39785–39867 |
 
 Use these ranges for local comparisons. Three runs on one shared host are insufficient for a universal ranking or production capacity planning.
+
+## Pre-release repeat on 6ed76e8
+
+The six SDKs passed the shared-key test with 128 readers per round and 21
+source attempts, including the initial failure. The extended retention run
+used six batches of 8,192 keys per SDK. The largest positive change between
+the early and late medians was 19,248 bytes (Go). All six changes stayed
+below the 8 MiB per-runtime threshold. These measurements describe a
+bounded synthetic run. They do not rule out growth under other workloads.
+
+```bash
+SHARED_TEST=yes bash study/sdk-audit.sh
+CHECK_HEAP=yes EXTENDED_HEAP=yes bash study/sdk-audit.sh
+```

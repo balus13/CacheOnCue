@@ -1,6 +1,32 @@
-# Private build verification and upgrade history
+# Build verification and upgrade history
 
 Use a full JDK 17 or 21. From a clean checkout run `./gradlew clean test publish`, then `./gradlew -p examples/consumer clean run`. The only Maven destination is build/repository. Use the same version as VERSION for every CacheOnCue dependency. See the [architecture](framework.md), [rollback instructions](../ROLLBACK.md) and [original compatibility baseline](rc1.md). Use synthetic data.
+
+## SDK contracts for 3.0.0
+
+Use `VERSION` for the JVM, Python, TypeScript and .NET SDKs. The Go module
+continues on `github.com/balus13/CacheOnCue/go/v2` with its own version.
+The [migration trial](migration-v3.md) lists the known cross-major changes.
+
+| Boundary | Contract check |
+|---|---|
+| Kotlin and Java | Compare the 14 modules on the JVM 17 target, including nested public declarations. Rebuild consumers on JDK 17 and 21. Java 25 runs a separate consumer built on JDK 21. |
+| Spring | Use the Boot 4 starter only. The former Boot 3 starter is outside this release. |
+| Python | Install the SDK and example dependencies on CPython 3.11 through 3.14. Run Jupyter separately in Verify. |
+| Node | Check ESM imports, TypeScript declarations, cache tests and NestJS on Node 22 and 24. |
+| .NET | Build the library for net10.0. Restore that package into both the .NET 10 and .NET 11 test consumers. |
+| Go | Retain the v2 module path. Run the race detector and the offline external consumer. |
+
+The [SDK compatibility matrix](https://github.com/balus13/CacheOnCue/actions/runs/52224194000)
+covers the additional platforms at `6ed76e8`. It does not exercise every
+combination of operating system, framework and runtime.
+
+Before changing a contract, compare the proposed checkout with the previous
+build using `scripts/compare_jvm.py` and rerun the conformance traces. Review
+the diff before updating any baseline. The JVM fingerprints include compiler
+output and can change when the toolchain changes. They do not prove semantic
+equivalence. Keep implementation fingerprints in `verification/sdk-v2.json`
+and document changes to wire fields, defaults and failure behavior.
 
 ## RC2
 

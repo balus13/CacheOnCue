@@ -1,0 +1,58 @@
+{
+  "adaptive": {
+    "entries": 898,
+    "sha256": "dad0be20fd9c7d18a89f0e3c868eed193e0c2c59d9e94e154b145f60d5adb49c"
+  },
+  "api": {
+    "entries": 82,
+    "sha256": "b2ed0053233b58a7c0f0dbd9673ff6e3479ec867875f95c0cd00c782b5d8a8b2"
+  },
+  "billing": {
+    "entries": 517,
+    "sha256": "d22e98346d52f354dfdfa1bf1ec99b3eaa3784125f720d25dcbbeb0805435696"
+  },
+  "cluster": {
+    "entries": 66,
+    "sha256": "f3277e2c27ce00d67cfed013ff87e97680b7c0ab3076f63e76f9861e2391b792"
+  },
+  "cohorts": {
+    "entries": 68,
+    "sha256": "5c95209e8d9bc76446b85353edb1ab4e47ed577e5176f3622cd30ce1cb4f0de8"
+  },
+  "core": {
+    "entries": 94,
+    "sha256": "ec1e6085ffe3fc6256457084f9dd84bd5c39c778cbdf9869f21946eb1ef62ca8"
+  },
+  "engine": {
+    "entries": 1223,
+    "sha256": "f4d1c7c8519e8158142e989c9b90fd7a0eb2d50ca20bc3eeacd16231d26d079e"
+  },
+  "java": {
+    "entries": 43,
+    "sha256": "162c6fecef833c4f632154b12de15ba36cb06626aea879262bc3be2aa2d8ea78"
+  },
+  "observability": {
+    "entries": 20,
+    "sha256": "1aa152dfa0ca795c0dc8521665abd8e7d591bce4d40229d70912ffbb4ccdc78a"
+  },
+  "prediction": {
+    "entries": 430,
+    "sha256": "7d91f200b2cbc06057e87009f6240c2f5ef0414a6167b727ee44ea76e040e073"
+  },
+  "redis-lettuce": {
+    "entries": 7,
+    "sha256": "0f3ca2e370a5bb7d672cfe2d7c53f742477b32cb16cac850e91fed9501993ee0"
+  },
+  "scheduler": {
+    "entries": 140,
+    "sha256": "ab95e522ed595c4b9f0eb1394af18b942e694c8138ba17140afec08bdf621a93"
+  },
+  "spring-boot4-starter": {
+    "entries": 51,
+    "sha256": "91dd1bf9a0cd3f408c46a500a6c9d5386af6e236d0b9f331d677b572f70d5206"
+  },
+  "storage": {
+    "entries": 172,
+    "sha256": "75d06f7a291c2c6eb8ea4f1549e3fa050ece2f53d15b765197416c1c6fd83f8f"
+  }
+}

@@ -1,6 +1,6 @@
 # CacheOnCue for .NET 3.0.0-RC92
 
-Use .NET 10. The C# SDK uses the standard library, with an optional HTTP client for a trusted local Prediction Engine. Ordinary reads require no JVM or network service.
+The package targets .NET 10 LTS. A separate .NET 11 consumer uses the same package. The C# SDK uses the standard library, with an optional HTTP client for a trusted local Prediction Engine. Ordinary reads require no JVM or network service.
 
 ## Build and run
 
