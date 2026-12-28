@@ -22,7 +22,7 @@ cp examples/engine/plan.json "$tmp/examples/engine/"
     (
         cd "$tmp/consumer"
         npm install --offline --ignore-scripts --no-fund --no-audit ./cacheoncue-*.tgz
-        sed -n '/^```ts$/,/^```$/p' node_modules/cacheoncue/README.md | sed '1d;$d' > example.mjs
+        sed -n '/^```ts$/,/^```$/p' node_modules/cacheoncue/README.md | sed '1d;$d' >example.mjs
         test "$(node example.mjs)" = 17
     )
 )
