@@ -106,3 +106,27 @@ Do not suppress the seven removals in a strict compatibility report.
 
 The Boot 4 starter declares a Gradle capability that a Maven POM cannot
 represent. Use just one Spring starter. Exclude legacy starter artifacts from transitive dependencies.
+
+### Replaying 2.20.0 SDK tests
+
+Use a clean full clone containing commit `cbac9163b512095238f341bd2a59ff74f1c8147b`.
+Build the current TypeScript and .NET SDKs first. Use Python 3.11 or later
+with the example extras, Go with the race detector, Node 22 or later and .NET 10.
+
+```bash
+bash scripts/verify_typescript.sh
+bash scripts/verify_dotnet.sh
+python3 scripts/upgrade_sdks.py
+```
+
+The replay uses the old Python and TypeScript tests, Go test sources and
+C# console project. It updates only the C# dependency version in that project.
+At the RC92 base, 15 Python tests, 10 Node tests, the Go race run and the
+C# checks passed. The Protobuf declarations match 2.20.0 after ignoring
+whitespace. These checks cover the tested calls only. The seven JVM removals
+described above still appear in the strict cross-major comparison.
+
+For a comparison between two Boot 4 builds, run
+`python3 scripts/compare_jvm.py /path/to/previous-build` after building
+both sets of 14 module JARs. The `--common` option compares the 13 shared
+modules when the older build has a different Spring starter.
