@@ -1,8 +1,8 @@
-# CacheOnCue v3.0.0-RC92
+# CacheOnCue v3.0.0
 
 [Upgrade from 2.20.0](docs/migration-v3.md) · [Technical white paper](docs/white-paper.md) · [Verification by commit](docs/verification.md#rc92-readiness)
 
-**Source evaluation only.** Build locally with synthetic data. Registry packages and production deployment are outside this preview.
+**Unreleased 3.0.0 source.** Build locally with synthetic data. Registry packages and production deployment are outside this preview.
 
 [Download the RC92 source pre-release](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0-RC92).
 The [changes after RC92](CHANGELOG.md) are under review for 3.0.0.
@@ -26,18 +26,18 @@ Use JDK 17 or 21. The only Spring starter targets Boot 4. The baseline scheduler
 
 The Go module has its own version in [go/VERSION](go/VERSION). Retain
 `github.com/balus13/CacheOnCue/go/v2` and the [local replacement](docs/go.md).
-For Python, the normalized wheel version is `3.0.0rc92`. No registry tag is required.
+For Python, the normalized wheel version is `3.0.0`. No registry tag is required.
 
-Only consumers coming from v1 need the [2.0 migration checklist](docs/v2.md). Registry publication remains disabled.
+Only consumers coming from v1 need the [2.0 migration checklist](docs/v2.md). Registry packages are pending separate approval.
 
 | Application | Dependency | Entry point |
 | --- | --- | --- |
-| Kotlin | `io.github.balus13.cacheoncue:cacheoncue-core:3.0.0-RC92` | `io.github.balus13.cacheoncue.CacheOnCue.create` |
-| Java | `io.github.balus13.cacheoncue:cacheoncue-java:3.0.0-RC92` | `io.github.balus13.cacheoncue.jdk.CacheOnCue.builder` |
-| Python | Local cacheoncue 3.0.0rc92 wheel | `cacheoncue.AsyncCache`, `cacheoncue.PredictionClient` |
+| Kotlin | `io.github.balus13.cacheoncue:cacheoncue-core:3.0.0` | `io.github.balus13.cacheoncue.CacheOnCue.create` |
+| Java | `io.github.balus13.cacheoncue:cacheoncue-java:3.0.0` | `io.github.balus13.cacheoncue.jdk.CacheOnCue.builder` |
+| Python | Local cacheoncue 3.0.0 wheel | `cacheoncue.AsyncCache`, `cacheoncue.PredictionClient` |
 | Go | Go SDK 2.29.0 in `go/` | `cacheoncue.New`, `cacheoncue.NewClient` |
 | TypeScript | Local ESM package in `typescript/` | `AsyncCache`, `PredictionClient` |
-| C# | Local NuGet package `CacheOnCue` 3.0.0-RC92 | `AsyncCache<T>`, `PredictionClient` |
+| C# | Local NuGet package `CacheOnCue` 3.0.0 | `AsyncCache<T>`, `PredictionClient` |
 
 ## Evaluation limits
 
@@ -61,7 +61,7 @@ From a clean Git checkout of the reviewed revision, run the following commands w
 
 ```bash
 python3 scripts/package_source.py
-(cd build && sha256sum -c CacheOnCue-3.0.0-RC92-source.zip.sha256)
+(cd build && sha256sum -c CacheOnCue-3.0.0-source.zip.sha256)
 ```
 
 The digest identifies this specific ZIP. GitHub's automatic source downloads use different archive metadata. To compare them, compare the extracted files.

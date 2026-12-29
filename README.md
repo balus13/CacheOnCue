@@ -1,15 +1,15 @@
 # CacheOnCue
 
-<!-- Build identifier for source packaging: v3.0.0-RC92 -->
+<!-- Build identifier for source packaging: v3.0.0 -->
 ![Predictive snapshot caching. Prepare data before the next visit.](docs/brand/banner.svg)
 
-[![3.0.0 prerelease](docs/brand/version.svg)](RELEASE.md) [![Six SDKs](docs/brand/sdks.svg)](#sdks) [![Apache 2.0](docs/brand/license.svg)](LICENSE)
+[![3.0.0 preview](docs/brand/version.svg)](RELEASE.md) [![Six SDKs](docs/brand/sdks.svg)](#sdks) [![Apache 2.0](docs/brand/license.svg)](LICENSE)
 
 **98.32% of first monthly opens had a saved snapshot available in under one second** in a [simulation of 12 million accounts](docs/snapshot-study.md) with stable monthly visits and one billing source per account.
 
 CacheOnCue prepares snapshots ahead of likely visits and limits refreshes per source. An authorized user can see the last saved snapshot while the application checks for updates in the background.
 
-> **Source preview.** Build locally with [the SDK guide](docs/quickstart.md) and use synthetic data. A saved balance may be from a previous bill. Always confirm the current amount before accepting a payment. [Release status](RELEASE.md)
+> **3.0.0 is under review.** RC92 remains the [latest source pre-release](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0-RC92). Build locally with [the SDK guide](docs/quickstart.md) and use synthetic data. A saved balance may be from a previous bill. Always confirm the current amount before accepting a payment. [Release status](RELEASE.md)
 
 [Quick start](#quick-start) · [Architecture](#how-it-works) · [Performance](#performance-highlights) · [Documentation](DOCUMENTATION.md) · [Upgrade from 2.20.0](docs/migration-v3.md)
 

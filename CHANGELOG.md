@@ -1,11 +1,13 @@
 # Changelog
 
-## Unreleased changes for 3.0.0
+## v3.0.0 (unreleased)
 
 - Check the JVM API at member level and test the .NET 10 library from a .NET 11 application.
 - Build Python, npm, NuGet and Maven packages twice in isolated directories and compare hashes.
 - Generate Kotlin and Java API documentation and verify disposable signatures for all 14 Maven modules.
-- Record first-party component inventories and unsigned build evidence. Keep registry publishing disabled.
+- Record first-party component inventories and unsigned build evidence. Keep local builds private.
+- Require a manual run on the reviewed v3.0.0 tag and environment approval for PyPI and NuGet.
+- Keep Go on its independent /v2 module and npm on the cacheoncue package name.
 
 ## [v3.0.0-RC92](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0-RC92) (source pre-release)
 

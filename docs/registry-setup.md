@@ -32,8 +32,10 @@ Keep the package permission limited to the intended identifier.
    publisher for a new project. Verify the project name and account before
    the first use. The pending entry does not reserve a name.
 2. [npm](https://docs.npmjs.com/trusted-publishers/) configures trust in
-   the package settings. If the account cannot manage this package,
-   stop and agree on the initial publication method or a scoped name.
+   the package settings. The first release of `cacheoncue` requires
+   separate approval and a manual
+   publish of the reviewed tarball from the maintainer’s Mac with 2FA.
+   Configure trusted publishing from package settings after that first release.
 3. [NuGet](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)
    uses a publishing policy. Check the account, package filter, validity
    and permissions for a new package before the first release.

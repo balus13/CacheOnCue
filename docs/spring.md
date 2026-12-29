@@ -1,7 +1,7 @@
 # Spring Boot integration
 
 RC92 supports Spring Boot 4 only. Use
-`implementation("io.github.balus13.cacheoncue:cacheoncue-spring-boot4-starter:3.0.0-RC92")`
+`implementation("io.github.balus13.cacheoncue:cacheoncue-spring-boot4-starter:3.0.0")`
 with the reviewed Boot 4.0.10 graph. No selection flag is required.
 The demo rejects unsupported lines. Gradle metadata retains the capability
 guard for older CacheOnCue releases. POM-only consumers must exclude
