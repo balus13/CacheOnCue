@@ -1,0 +1,85 @@
+name: Publish pypi 3.0.0
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed 40-character commit SHA of v3.0.0
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: publish-pypi-3.0.0
+  cancel-in-progress: false
+jobs:
+  build:
+    if: >-
+      github.repository == 'balus13/CacheOnCue' &&
+      github.repository_id == '1514291560' &&
+      github.ref == 'refs/tags/v3.0.0' &&
+      github.sha == inputs.revision
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.review.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+          cache: ''
+      - name: Build from the reviewed stable commit
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(cat VERSION)" = 3.0.0
+          export TZ=UTC
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          python3 scripts/package_mode.py --export release > "$RUNNER_TEMP/export.txt"
+          mkdir dist
+          cd "$(tail -1 "$RUNNER_TEMP/export.txt")"
+          python3 -m pip install 'build>=1.2,<2' 'twine>=6,<7'
+          python3 -m build --outdir build/python python
+          python3 scripts/normalize_sdist.py
+          python3 -m twine check --strict build/python/*
+          cp build/python/cacheoncue-3.0.0{.tar.gz,-py3-none-any.whl} "$GITHUB_WORKSPACE/dist/"
+      - name: Record file hashes for manual approval
+        id: review
+        shell: bash
+        run: |
+          cd dist
+          sha256sum * | tee "$RUNNER_TEMP/hashes" >> "$GITHUB_STEP_SUMMARY"
+          echo "digest=$(sha256sum "$RUNNER_TEMP/hashes" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        id: upload
+        with:
+          name: pypi-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+  publish:
+    needs: build
+    environment: pypi
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: dist
+      - name: Verify approved files without checking out source
+        env:
+          EXPECTED: ${{ needs.build.outputs.digest }}
+        shell: bash
+        run: |
+          cd dist
+          test "$(sha256sum * | sha256sum | cut -d' ' -f1)" = "$EXPECTED"
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          packages-dir: dist/

@@ -1,6 +1,5 @@
 """Local distribution audit. Never print matched content or Git addresses."""
 
-from pathlib import Path
 import argparse
 import hashlib
 import json
@@ -9,6 +8,7 @@ import subprocess
 import tomllib
 import urllib.request
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 from release_policy import review_history
 
@@ -43,6 +43,12 @@ files = git("ls-files", "-z").decode().strip("\0").split("\0")
 signatures = re.compile(
     rb"-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----|gh[pousr]_[a-zA-Z0-9]{36,}|AKIA[A-Z0-9]{16}"
 )
+# Only reviewed, byte-identical publisher jobs may obtain OIDC tokens.
+PUBLISHERS = {
+    ".github/workflows/publish-pypi.yml": "6255a946dc045b92e1c22704445fc9d93bd12f0b103e43fcc0d916e550ef1a21",
+    ".github/workflows/publish-nuget.yml": "87b9a427f4f81b17f93db6a5610d3a4f0c13570c06821748d01c3c7ebb20b724",
+}
+require(PUBLISHERS.keys() <= set(files), "Missing reviewed publisher")
 for name in files:
     path = root / name
     require(not path.is_symlink(), "Unexpected symlink")
@@ -56,6 +62,12 @@ for name in files:
     )
     if name.startswith(".github/workflows/"):
         workflow = path.read_text()
+        if name in PUBLISHERS:
+            require(
+                hashlib.sha256(path.read_bytes()).hexdigest() == PUBLISHERS[name],
+                "Re-review publishing workflow " + name,
+            )
+            workflow = workflow.replace("      id-token: write\n", "", 1)
         require(
             "permissions:\n  contents: read" in workflow
             and not re.search(r"(?m)^\s*[\w-]+:\s*write(?:-all)?\s*$", workflow),
