@@ -1,0 +1,93 @@
+name: Publish nuget 3.0.0
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed 40-character commit SHA of v3.0.0
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: publish-nuget-3.0.0
+  cancel-in-progress: false
+jobs:
+  build:
+    if: >-
+      github.repository == 'balus13/CacheOnCue' &&
+      github.repository_id == '1514291560' &&
+      github.ref == 'refs/tags/v3.0.0' &&
+      github.sha == inputs.revision
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.review.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+          cache: ''
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: '10.0.x'
+      - name: Build from the reviewed stable commit
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(cat VERSION)" = 3.0.0
+          export TZ=UTC
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          python3 scripts/package_mode.py --export release > "$RUNNER_TEMP/export.txt"
+          mkdir dist
+          cd "$(tail -1 "$RUNNER_TEMP/export.txt")"
+          dotnet new globaljson --sdk-version 10.0.100 --roll-forward latestFeature
+          export CACHEONCUE_SDK_REVISION="$GITHUB_SHA"
+          bash scripts/verify_dotnet.sh
+          cp dotnet/bin/CacheOnCue.3.0.0.nupkg "$GITHUB_WORKSPACE/dist/"
+      - name: Record file hashes for manual approval
+        id: review
+        shell: bash
+        run: |
+          cd dist
+          sha256sum * | tee "$RUNNER_TEMP/hashes" >> "$GITHUB_STEP_SUMMARY"
+          echo "digest=$(sha256sum "$RUNNER_TEMP/hashes" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        id: upload
+        with:
+          name: nuget-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+  publish:
+    needs: build
+    environment: nuget
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: dist
+      - name: Verify approved files without checking out source
+        env:
+          EXPECTED: ${{ needs.build.outputs.digest }}
+        shell: bash
+        run: |
+          cd dist
+          test "$(sha256sum * | sha256sum | cut -d' ' -f1)" = "$EXPECTED"
+      - uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841
+        id: login
+        with:
+          user: balus13
+      - name: Push the reviewed package
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: |
+          dotnet nuget push dist/CacheOnCue.3.0.0.nupkg --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json

@@ -7,15 +7,23 @@ Record only the public package identifier and the result of the check.
 
 ## Planned GitHub trust relationships
 
-| Registry | Package | Environment | Proposed workflow file |
+| Registry | Package | Environment | Workflow file |
 | --- | --- | --- | --- |
 | PyPI | cacheoncue | pypi | publish-pypi.yml |
 | npm | cacheoncue | npm | publish-npm.yml |
 | NuGet | CacheOnCue | nuget | publish-nuget.yml |
 
-These names are reserved in the plan only. No publisher workflow is
-installed. Review the exact workflow on the protected default branch
-before enabling registry trust. The repository owner is `balus13`,
+The PyPI and NuGet workflows require a manual dispatch on the exact
+`v3.0.0` tag and the full reviewed commit SHA. They reject RC sources.
+Only the approved publish job can request an identity token. It downloads
+the build artifact by ID and checks its file hashes without checking out
+the repository. Compare the build summary against the reviewed rehearsal
+hashes before approving. Changes to either file require reviewing and
+updating its SHA-256 in `scripts/private_audit.py`.
+
+The npm workflow name is proposed only. No npm publisher is installed.
+Review each exact workflow on the protected default branch before
+enabling registry trust. The repository owner is `balus13`,
 repository `CacheOnCue`. Use the exact environment and workflow filename
 in each policy. Never trust the rehearsal or pull request workflows.
 Keep the package permission limited to the intended identifier.
@@ -30,7 +38,7 @@ Keep the package permission limited to the intended identifier.
    uses a publishing policy. Check the account, package filter, validity
    and permissions for a new package before the first release.
 
-A future publishing job must run only for the exact tag `v3.0.0`, require
+Each publishing job must run only for the exact tag `v3.0.0`, require
 the matching environment and request an OIDC token only in that job.
 Review the tag target, unsigned digests and package contents before
 manual approval. Run `python3 scripts/registry_guards.py` from a trusted
