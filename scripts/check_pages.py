@@ -35,6 +35,11 @@ class Page(HTMLParser):
 
 page = Page()
 page.feed(html)
+proof = "google894946c9698f79ff.html"
+assert (site / proof).read_bytes() == f"google-site-verification: {proof}".encode()
+assert (
+    '<meta name="msvalidate.01" content="BF1578060BD1ED88D799F20CC7F4C7D8" />' in html
+)
 assert page.canonical == base and base + "share.png" in html
 assert ET.parse(site / "sitemap.xml").findtext(".//{*}loc") == base
 assert "Sitemap: " + base + "sitemap.xml" in (site / "robots.txt").read_text()

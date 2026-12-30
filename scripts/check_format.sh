@@ -6,7 +6,7 @@ git rev-parse --show-toplevel >/dev/null
 # The study sources are frozen byte-for-byte. Verify them before formatting checks.
 (cd research && sha256sum -c freeze.sha256)
 mapfile -d '' -t py < <(git ls-files -z '*.py' '*.ipynb' ':(exclude)research/p5.py' ':(exclude)research/study.py')
-mapfile -d '' -t web < <(git ls-files -z '*.ts' '*.mjs' '*.cjs' '*.js' '*.html')
+mapfile -d '' -t web < <(git ls-files -z '*.ts' '*.mjs' '*.cjs' '*.js' '*.html' ':(exclude)website/google894946c9698f79ff.html')
 mapfile -d '' -t shell < <(git ls-files -z '*.sh')
 mapfile -d '' -t native < <(git ls-files -z '*.cpp' '*.proto')
 mapfile -d '' -t go < <(git ls-files -z '*.go')
