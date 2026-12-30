@@ -7,6 +7,13 @@ import subprocess
 import unicodedata
 from zipfile import ZipFile, ZipInfo
 
+SITE_BINARIES = {
+    "website/inter.woff2": "547e20084dd8c790810ed9d511253308763e1843eaf701fcb2119e6f317074fc",
+    "website/manrope.woff2": "8f0d4877beac82c6ff9ebc3ea7192e5e711aec7dd6dce36fb82f1461544c4a46",
+    "website/mono.woff2": "4ae77c15808b998b83d3927645b467fd8e6da04a11394f33477a37dac67a99fd",
+    "website/share.png": "b998f9c02bcb8ad99ec91c75f6cfe408c40ad1d022bcebe3a831d0caff0d5deb",
+}
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -66,6 +73,12 @@ def main(output=None):
                 raise SystemExit("Unverified Gradle wrapper")
             files[name] = (int(mode, 8), wrapper)
             continue
+        if name in SITE_BINARIES:
+            data = git("cat-file", "blob", oid)
+            if hashlib.sha256(data).hexdigest() != SITE_BINARIES[name]:
+                raise SystemExit(f"Review changed website asset {name}")
+            files[name] = (int(mode, 8), data)
+            continue
         if path.suffix not in {
             ".cs",
             ".csproj",
@@ -89,6 +102,18 @@ def main(output=None):
             ".sha256",
             ".yml",
         } and name not in {
+            "website/app.js",
+            "website/csharp.svg",
+            "website/github.svg",
+            "website/go.svg",
+            "website/java.svg",
+            "website/kotlin.svg",
+            "website/logo.svg",
+            "website/python.svg",
+            "website/sitemap.xml",
+            "website/stack.svg",
+            "website/style.css",
+            "website/typescript.svg",
             "docs/brand/banner.svg",
             "docs/brand/central.svg",
             "docs/brand/npm.svg",

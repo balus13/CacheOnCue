@@ -4,3 +4,4 @@
 
 *.jar binary
 gradlew.bat text eol=crlf
+website/*.woff2 binary

@@ -45,6 +45,7 @@ signatures = re.compile(
 )
 # Only reviewed, byte-identical publisher jobs may obtain OIDC tokens.
 PUBLISHERS = {
+    ".github/workflows/pages.yml": "dd163e4e39ff9c06bb6399532d755acb303a277828dc0c8c1ff17501e102a83b",
     ".github/workflows/publish-npm.yml": "4e4d3ac5fc49adf574b3fa83e022143347f65228092ff3cb7fd99b486f87a301",
     ".github/workflows/publish-pypi.yml": "848a36b595bf13da65e420fa4493fba651fe7ecb2b784b4ce0c7487e3e33971e",
     ".github/workflows/publish-nuget.yml": "3a958023257d3f65201276ef4a09eaf6d1ff9de69743e7efbb680409ffbc8581",
@@ -69,6 +70,8 @@ for name in files:
                 "Re-review publishing workflow " + name,
             )
             workflow = workflow.replace("      id-token: write\n", "", 1)
+            if name == ".github/workflows/pages.yml":
+                workflow = workflow.replace("      pages: write\n", "", 1)
         require(
             "permissions:\n  contents: read" in workflow
             and not re.search(r"(?m)^\s*[\w-]+:\s*write(?:-all)?\s*$", workflow),

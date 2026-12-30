@@ -102,7 +102,7 @@
 - [Two-process storage test](integration/README.md)
 - [Simulation guide](simulation/README.md)
 - [Synthetic timing pilot](simulation/results/timing_summary.csv)
-- [Site source](site/index.html)
+- [Project website](https://balus13.github.io/CacheOnCue/) · [Website source](website/index.html) · [Offline study explorer](site/index.html)
 - [Profile the JVM](study/PROFILING.md)
 - [Load test and Java comparison](study/README.md)
 - [JVM tier and read costs](study/direct-tier.md)
