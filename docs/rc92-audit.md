@@ -1,7 +1,7 @@
 # RC92 review and release decision
 
-**Hold distribution.** The [verification record](verification.md#rc92-readiness)
-tracks open work. This review uses e7aa41e as its input. The results below
+**Historical decision at RC92.** See the [stable release](../RELEASE.md). The [verification record](verification.md#rc92-readiness)
+tracks work that was open at the time. This review uses e7aa41e as its input. The results below
 cover the paths reviewed, with Boot 4 selected and Go on /v2.
 
 ## Read and forecast boundaries

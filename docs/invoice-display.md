@@ -1,4 +1,4 @@
-# Invoice-aware display and preparation (optional RC92 adapters)
+# Invoice-aware display and preparation (optional adapters)
 
 No existing cache flags are changed. Use the adaptive module from an authorized
 display service. Always use the strict read path for operations. Never use

@@ -3,10 +3,19 @@
 **Current scope.** Only Spring Boot 4 is built. The current trainer uses a
 standalone CatBoost executable. Earlier notes on Boot 3, historical package
 counts and the Python CatBoost environment describe previous snapshots.
-See [current policy](../SECURITY.md#rc92-verification-scope).
+See [current policy](../SECURITY.md#stable-verification-scope).
 
 
-See [current RC92 checks](#rc92-readiness) before consulting this historical log.
+## Stable 3.0.0
+
+The [stable release](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0)
+uses commit `2cdd682`. See the [published packages](quickstart.md#install-from-a-registry)
+and [release verification procedures](sdk-preview.md#release-rehearsal).
+The [RC92 measurements](#rc92-readiness) cover their recorded commits,
+including the 24.13-hour run at `87a6741`. They do not establish a new
+24-hour run on the stable tag.
+
+## Historical trials
 
 The early results below describe individual development snapshots.
 Hosted results are listed separately by commit. Use clean clones for each verification step.
@@ -502,7 +511,7 @@ The table distinguishes the GitHub runner from the Mac and its emulated containe
 | e28ba61 | Mac, Linux ARM64 containers | Boot 4 and Compose passed. Single-node Minikube with Calico passed Helm install, network isolation, pod replacement, Prometheus queries and rules, datastore recovery and rollback. |
 | [dd440c0](https://github.com/balus13/CacheOnCue/commit/dd440c0a99bea43ffcfbaade5c02f19ed198c8ad) | Mac, December 26 | The local matrix failed overall. Native macOS and Linux ARM64 passed Jupyter. The emulated Linux AMD64 kernel timed out on Apple Silicon. The hosted result above covers a different environment. |
 
-Run the [history and dependency checks](../SECURITY.md#rc92-verification-scope) on the exact candidate. The [optional trainer](../SECURITY.md#rc92-training-recheck) remains outside the supported runtime.
+Run the [history and dependency checks](../SECURITY.md#stable-verification-scope) on the exact candidate. The [optional trainer](../SECURITY.md#rc92-training-recheck) remains outside the supported runtime.
 
 ### Earlier endurance run
 

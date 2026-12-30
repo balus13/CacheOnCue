@@ -1,7 +1,7 @@
 """Offline controls for the GitHub environment review."""
 
 import unittest
-from registry_guards import validate
+from registry_guards import validate, stable_tag, TAG
 
 
 class GuardTest(unittest.TestCase):
@@ -21,8 +21,14 @@ class GuardTest(unittest.TestCase):
             },
             "protection_rules": [self.rule],
         }
-        self.tag = {"type": "tag", "name": "v3.0.0"}
+        self.tag = {"type": "tag", "name": TAG}
         self.rules = {"total_count": 1, "branch_policies": [self.tag]}
+
+    def test_tag(self):
+        self.assertEqual(stable_tag("3.1.2"), "v3.1.2")
+        for version in ("3.0.1-RC1", "3.00.1", "3.0.*", "4.0.0", "3.0.0/other"):
+            with self.assertRaises(ValueError):
+                stable_tag(version)
 
     def test_exact(self):
         for name in ("npm", "nuget", "pypi"):

@@ -1,0 +1,101 @@
+name: Publish npm
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed 40-character commit SHA of the selected stable tag
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: publish-npm-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  build:
+    if: >-
+      github.repository == 'balus13/CacheOnCue' &&
+      github.repository_id == '1514291560' &&
+      github.ref_type == 'tag' && startsWith(github.ref, 'refs/tags/v3.') &&
+      github.sha == inputs.revision
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      digest: ${{ steps.review.outputs.digest }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+          cache: ''
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Build from the reviewed stable commit
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          VERSION=$(cat VERSION)
+          export VERSION
+          [[ "$VERSION" =~ ^3\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          test "$GITHUB_REF" = "refs/tags/v$VERSION"
+          export TZ=UTC
+          export SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          python3 scripts/package_mode.py --export release > "$RUNNER_TEMP/export.txt"
+          mkdir dist
+          cd "$(tail -1 "$RUNNER_TEMP/export.txt")"
+          bash scripts/verify_typescript.sh
+          archive="typescript/build/cacheoncue-$VERSION.tgz"
+          tar -xOf "$archive" package/package.json | node -e '
+            const p = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+            if (p.name !== "cacheoncue" || p.version !== process.env.VERSION ||
+                p.private || p.publishConfig ||
+                p.repository.url !== "git+https://github.com/balus13/CacheOnCue.git") process.exit(1);
+          '
+          cp "$archive" "$GITHUB_WORKSPACE/dist/"
+      - name: Record file hashes for manual approval
+        id: review
+        shell: bash
+        run: |
+          cd dist
+          sha256sum * | tee "$RUNNER_TEMP/hashes" >> "$GITHUB_STEP_SUMMARY"
+          echo "digest=$(sha256sum "$RUNNER_TEMP/hashes" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        id: upload
+        with:
+          name: npm-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 1
+  publish:
+    needs: build
+    environment: npm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+          path: dist
+      - name: Verify approved files without checking out source
+        env:
+          EXPECTED: ${{ needs.build.outputs.digest }}
+        shell: bash
+        run: |
+          cd dist
+          test "$(sha256sum * | sha256sum | cut -d' ' -f1)" = "$EXPECTED"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Publish through npm trusted publishing
+        shell: bash
+        run: |
+          npm publish "./dist/cacheoncue-${GITHUB_REF_NAME#v}.tgz" --ignore-scripts --provenance --access public --registry=https://registry.npmjs.org/

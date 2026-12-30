@@ -45,8 +45,9 @@ signatures = re.compile(
 )
 # Only reviewed, byte-identical publisher jobs may obtain OIDC tokens.
 PUBLISHERS = {
-    ".github/workflows/publish-pypi.yml": "6255a946dc045b92e1c22704445fc9d93bd12f0b103e43fcc0d916e550ef1a21",
-    ".github/workflows/publish-nuget.yml": "87b9a427f4f81b17f93db6a5610d3a4f0c13570c06821748d01c3c7ebb20b724",
+    ".github/workflows/publish-npm.yml": "4e4d3ac5fc49adf574b3fa83e022143347f65228092ff3cb7fd99b486f87a301",
+    ".github/workflows/publish-pypi.yml": "848a36b595bf13da65e420fa4493fba651fe7ecb2b784b4ce0c7487e3e33971e",
+    ".github/workflows/publish-nuget.yml": "3a958023257d3f65201276ef4a09eaf6d1ff9de69743e7efbb680409ffbc8581",
 }
 require(PUBLISHERS.keys() <= set(files), "Missing reviewed publisher")
 for name in files:

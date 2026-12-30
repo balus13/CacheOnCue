@@ -64,7 +64,7 @@ See the [C# example](dotnet.md).
 
 ### Go
 
-Go retains its separate [2.29.0 module](../go/VERSION). Use `github.com/balus13/CacheOnCue/go/v2` with the [local replacement](go.md).
+Go retains its separate [2.29.0 module](../go/VERSION). Use `github.com/balus13/CacheOnCue/go/v2` with the [versioned install command](go.md#install).
 
 ## Run one SDK from source
 
@@ -107,6 +107,6 @@ Monthly, weekly, fortnightly, two-month and four-week candidates compete on one-
 ## Diagnose a failed setup
 
 - Missing local JVM artifacts usually mean the consumer was started before the root build completed. Run both commands from the same checkout.
-- A Go import error often indicates mixed v1 and v2 module paths. Use the [local replace instructions](go.md).
+- A Go import error often indicates mixed v1 and v2 module paths. Use the [Go installation guide](go.md#install).
 - For a failed Python import, check the working directory and use the [wheel installation steps](python.md) outside the checkout.
 - If an engine call fails, preserve authorized ordinary reads. Reconcile uncertain claims before retrying speculative work.

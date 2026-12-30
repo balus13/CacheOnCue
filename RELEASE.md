@@ -1,6 +1,6 @@
 # CacheOnCue v3.0.0
 
-[Upgrade from 2.20.0](docs/migration-v3.md) · [Technical white paper](docs/white-paper.md) · [Verification by commit](docs/verification.md#rc92-readiness)
+[Upgrade from 2.20.0](docs/migration-v3.md) · [Technical white paper](docs/white-paper.md) · [Verification by commit](docs/verification.md#stable-300)
 
 [CacheOnCue 3.0.0](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0) is the stable release from [commit 2cdd682](https://github.com/balus13/CacheOnCue/commit/2cdd682e341f17d530b14a586cbbac057d396dad). [Install the published packages](docs/quickstart.md#install-from-a-registry) or download the source archive and checksum from the release page.
 
@@ -22,7 +22,7 @@ monthly availability rate. See [results by commit](docs/verification.md#rc92-rea
 Use JDK 17 or 21. The only Spring starter targets Boot 4. The baseline scheduler works without a trained model. Keep the [optional trainer](SECURITY.md#rc92-training-recheck) out of application environments. See the [quick start](docs/quickstart.md) and [changes](CHANGELOG.md).
 
 The Go module has its own version in [go/VERSION](go/VERSION). Retain
-`github.com/balus13/CacheOnCue/go/v2` and the [local replacement](docs/go.md).
+`github.com/balus13/CacheOnCue/go/v2` and [install the tagged module](docs/go.md#install).
 For Python, the normalized wheel version is `3.0.0`. No registry tag is required.
 
 Only consumers coming from v1 need the [2.0 migration checklist](docs/v2.md).
