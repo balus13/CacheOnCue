@@ -5,7 +5,7 @@ codes and signing material outside this repository. Before connecting
 any account, check the package owner and enable two-factor authentication.
 Record only the public package identifier and the result of the check.
 
-## Planned GitHub trust relationships
+## GitHub trust relationships
 
 | Registry | Package | Environment | Workflow file |
 | --- | --- | --- | --- |
@@ -32,10 +32,8 @@ Keep the package permission limited to the intended identifier.
    publisher for a new project. Verify the project name and account before
    the first use. The pending entry does not reserve a name.
 2. [npm](https://docs.npmjs.com/trusted-publishers/) configures trust in
-   the package settings. The first release of `cacheoncue` requires
-   separate approval and a manual
-   publish of the reviewed tarball from the maintainer’s Mac with 2FA.
-   Configure trusted publishing from package settings after that first release.
+   the package settings. The maintainer published `cacheoncue@3.0.0` manually from a Mac with 2FA.
+   Review and install a dedicated workflow before enabling trusted publishing.
 3. [NuGet](https://learn.microsoft.com/en-us/nuget/nuget-org/trusted-publishing)
    uses a publishing policy. Check the account, package filter, validity
    and permissions for a new package before the first release.
@@ -50,7 +48,7 @@ checkout to check GitHub settings independently.
 
 Use a dedicated, passphrase-protected signing key with the maintainer's
 GitHub noreply identity. Keep the private key on the Mac. Confirm namespace
-ownership and the signing subkey fingerprint independently. Do not use
+ownership and the signing key fingerprint independently. Do not use
 the disposable rehearsal key for distribution.
 
 After a separately approved signing step, place each detached signature

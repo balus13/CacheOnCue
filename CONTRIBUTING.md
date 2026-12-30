@@ -1,6 +1,6 @@
 # Contributing
 
-This pre-release is under review. External contributions are closed until the maintainer opens a public repository.
+For security reports, follow the [private reporting instructions](SECURITY.md#report-a-suspected-vulnerability).
 
 Use a focused branch and include a minimal synthetic reproduction. Explain the current behavior and the proposed change. For scheduling changes, preserve paired traces and report calls, errors and timeouts. For state changes, include invalidation and restart tests.
 

@@ -4,14 +4,15 @@
 
 ## Start here
 
-- [Read the release status](RELEASE.md) and [open checks](docs/verification.md#rc92-readiness)
+- [Read the 3.0.0 release notes](RELEASE.md) and [historical verification results](docs/verification.md#rc92-readiness)
 - [Understand the 12-million-account simulation](docs/snapshot-study.md)
 - [Compare one, three and seven sources on a screen](study/invoice/screens.md)
 - [Check source formatting](docs/formatting.md)
 
 ## Install and upgrade
 
-- [Run one SDK from source](docs/quickstart.md)
+- [Install from Maven Central, PyPI, npm or NuGet](docs/quickstart.md#install-from-a-registry)
+- [Run one SDK from source](docs/quickstart.md#run-one-sdk-from-source)
 - [Build and verify the local SDK preview](docs/sdk-preview.md)
 - [Review registry access and signing](docs/registry-setup.md)
 - [JVM runtime design](docs/framework.md)

@@ -2,7 +2,11 @@
 
 The package targets .NET 10 LTS. A separate .NET 11 consumer uses the same package. The C# SDK uses the standard library, with an optional HTTP client for a trusted local Prediction Engine. Ordinary reads require no JVM or network service.
 
-## Build and run
+## Install from [NuGet](https://www.nuget.org/packages/CacheOnCue/3.0.0)
+
+In your project directory, run `dotnet add package CacheOnCue --version 3.0.0`.
+
+## Build and run from source
 
 From a CacheOnCue source checkout on Linux or macOS, run the following commands in the repository root.
 
@@ -13,7 +17,7 @@ bash scripts/verify_dotnet.sh
 
 The script creates a private NuGet feed in a temporary directory, restores both consumers from it, runs the cache checks and exercises ASP.NET Core on an ephemeral loopback port. It copies the package to dotnet/bin. The Gradle command additionally requires a JDK 17 or 21 and runs the compiled client against the JVM with a fixed clock. No registry upload takes place.
 
-For an independent .NET 10 application, install from the local directory.
+To test the locally built package in a separate .NET 10 application, specify the local directory.
 
 ```sh
 dotnet add package CacheOnCue --version 3.0.0 --source /absolute/path/to/CacheOnCue/dotnet/bin

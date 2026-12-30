@@ -1,6 +1,6 @@
 # CacheOnCue v3.0.0 · Runtime design
 
-Status — private build. Kotlin 2.1.21, JVM 17 bytecode. The [verification guide](candidates.md) defines the API baseline and evaluation limits. The project has no public Maven release.
+CacheOnCue 3.0.0 ships on [Maven Central](https://central.sonatype.com/artifact/io.github.balus13.cacheoncue/cacheoncue-core/3.0.0) with Kotlin 2.1.21 and JVM 17 bytecode. See [installation](quickstart.md#kotlin-and-java) and the [API baseline](candidates.md).
 
 The [Python SDK](python.md) owns a separate local cache. Python workers can share the same planning and admission authority over HTTP.
 
