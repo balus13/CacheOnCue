@@ -1,4 +1,72 @@
-# Run one SDK from source
+# Install CacheOnCue
+
+## Install from a registry
+
+Choose the SDK for your application. The examples use version 3.0.0. You can run local reads without the Prediction Engine.
+
+### Kotlin and Java
+
+Use JDK 17 or 21. Add [Maven Central](https://central.sonatype.com/artifact/io.github.balus13.cacheoncue/cacheoncue-core/3.0.0) to your repositories and choose the dependency for your application. For Kotlin, use the following in `build.gradle.kts`.
+
+```kotlin
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation("io.github.balus13.cacheoncue:cacheoncue-core:3.0.0")
+}
+```
+
+For Java with Maven, add this entry inside `<dependencies>` in `pom.xml`.
+
+```xml
+<dependency>
+  <groupId>io.github.balus13.cacheoncue</groupId>
+  <artifactId>cacheoncue-java</artifactId>
+  <version>3.0.0</version>
+</dependency>
+```
+
+For the [forecast below](#opt-in-jvm-forecast), add `io.github.balus13.cacheoncue:cacheoncue-prediction:3.0.0`. For [Spring Boot 4](spring.md), use `io.github.balus13.cacheoncue:cacheoncue-spring-boot4-starter:3.0.0`. See the [module guide](framework.md#module-boundary) for optional integrations.
+
+### Python
+
+Install from [PyPI](https://pypi.org/project/cacheoncue/3.0.0/) using Python 3.11 or later.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install cacheoncue==3.0.0
+```
+
+Try the [async read example](python.md#read-a-snapshot).
+
+### TypeScript and JavaScript
+
+In a Node.js 22+ project, install the [ES module](https://www.npmjs.com/package/cacheoncue) with TypeScript declarations.
+
+```sh
+npm install --save-exact cacheoncue@3.0.0
+```
+
+Use `import { AsyncCache } from 'cacheoncue'`. See the [Node.js guide](typescript.md).
+
+### C#
+
+From a .NET 10 project directory, install [CacheOnCue from NuGet](https://www.nuget.org/packages/CacheOnCue/3.0.0).
+
+```sh
+dotnet add package CacheOnCue --version 3.0.0
+```
+
+See the [C# example](dotnet.md).
+
+### Go
+
+Go retains its separate [2.29.0 module](../go/VERSION). Use `github.com/balus13/CacheOnCue/go/v2` with the [local replacement](go.md).
+
+## Run one SDK from source
 
 Start in the repository root on Linux. Use synthetic inventory and a single authorization scope. The local examples do not need a running Prediction Engine. Build tools may download dependencies. The Gradle publish task writes only to build/repository.
 
@@ -23,7 +91,7 @@ No Spring profile is required for the standalone Java and Kotlin examples.
 
 ## Opt-in JVM forecast
 
-Add the cacheoncue-prediction artifact at the checkout version. Java 17 example with java.time.LocalDate, java.util.List and io.github.balus13.cacheoncue.prediction.Cadence imported.
+Add the cacheoncue-prediction artifact at version 3.0.0. Java 17 example with java.time.LocalDate, java.util.List and io.github.balus13.cacheoncue.prediction.Cadence imported.
 
 ```java
 var first = LocalDate.of(2026, 1, 1);

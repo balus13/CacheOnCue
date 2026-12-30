@@ -2,12 +2,9 @@
 
 [Upgrade from 2.20.0](docs/migration-v3.md) · [Technical white paper](docs/white-paper.md) · [Verification by commit](docs/verification.md#rc92-readiness)
 
-**Unreleased 3.0.0 source.** Build locally with synthetic data. Registry packages and production deployment are outside this preview.
+[CacheOnCue 3.0.0](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0) is the stable release from [commit 2cdd682](https://github.com/balus13/CacheOnCue/commit/2cdd682e341f17d530b14a586cbbac057d396dad). [Install the published packages](docs/quickstart.md#install-from-a-registry) or download the source archive and checksum from the release page.
 
-[Download the RC92 source pre-release](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0-RC92).
-The [changes after RC92](CHANGELOG.md) are under review for 3.0.0.
-See the [local rehearsal](docs/sdk-preview.md#release-rehearsal) and
-[upgrade checklist](docs/migration-v3.md#before-switching-traffic).
+See the [changes since RC92](CHANGELOG.md), [build rehearsal](docs/sdk-preview.md#release-rehearsal) and [upgrade checklist](docs/migration-v3.md#before-switching-traffic).
 
 ## Evaluation results
 
@@ -28,16 +25,16 @@ The Go module has its own version in [go/VERSION](go/VERSION). Retain
 `github.com/balus13/CacheOnCue/go/v2` and the [local replacement](docs/go.md).
 For Python, the normalized wheel version is `3.0.0`. No registry tag is required.
 
-Only consumers coming from v1 need the [2.0 migration checklist](docs/v2.md). Registry packages are pending separate approval.
+Only consumers coming from v1 need the [2.0 migration checklist](docs/v2.md).
 
 | Application | Dependency | Entry point |
 | --- | --- | --- |
 | Kotlin | `io.github.balus13.cacheoncue:cacheoncue-core:3.0.0` | `io.github.balus13.cacheoncue.CacheOnCue.create` |
 | Java | `io.github.balus13.cacheoncue:cacheoncue-java:3.0.0` | `io.github.balus13.cacheoncue.jdk.CacheOnCue.builder` |
-| Python | Local cacheoncue 3.0.0 wheel | `cacheoncue.AsyncCache`, `cacheoncue.PredictionClient` |
+| Python | PyPI `cacheoncue==3.0.0` | `cacheoncue.AsyncCache`, `cacheoncue.PredictionClient` |
 | Go | Go SDK 2.29.0 in `go/` | `cacheoncue.New`, `cacheoncue.NewClient` |
-| TypeScript | Local ESM package in `typescript/` | `AsyncCache`, `PredictionClient` |
-| C# | Local NuGet package `CacheOnCue` 3.0.0 | `AsyncCache<T>`, `PredictionClient` |
+| TypeScript | npm `cacheoncue@3.0.0` | `AsyncCache`, `PredictionClient` |
+| C# | NuGet package `CacheOnCue` 3.0.0 | `AsyncCache<T>`, `PredictionClient` |
 
 ## Evaluation limits
 
@@ -45,7 +42,7 @@ Historical balances can be stale. Show the verification time and check the sourc
 
 ## Distribution and limits
 
-This evaluation version ships as source under [Apache 2.0](LICENSE). It targets JVM 17 bytecode and is tested on Java 17 and 21. The source package includes the Gradle wrapper. Reference build dependencies and test servers are downloaded separately with pinned checksums. See [third-party components](THIRD_PARTY.md).
+CacheOnCue ships as source and packages under [Apache 2.0](LICENSE). It targets JVM 17 bytecode and is tested on Java 17 and 21. The source package includes the Gradle wrapper. Reference build dependencies and test servers are downloaded separately with pinned checksums. See [third-party components](THIRD_PARTY.md).
 
 Use synthetic data only. The example adapters do not provide production access control. Each caller must enforce shared source budgets across batches. The experiments do not establish live latency, production adoption or historical deployment. See [security reporting](SECURITY.md) and [rollback guidance](ROLLBACK.md).
 
@@ -57,7 +54,7 @@ When updating reference hashes, compare the unpacked entries and run the suite i
 
 ## Rebuild the source archive
 
-From a clean Git checkout of the reviewed revision, run the following commands with Python 3.12 and Git. The script packages the Git index, including the tests, reference data and documentation. It excludes untracked downloads and build outputs.
+From a clean checkout of the `v3.0.0` tag, run the following commands with Python 3.12 and Git. The script packages the Git index, including the tests, reference data and documentation. It excludes untracked downloads and build outputs.
 
 ```bash
 python3 scripts/package_source.py

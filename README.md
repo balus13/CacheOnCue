@@ -3,25 +3,57 @@
 <!-- Build identifier for source packaging: v3.0.0 -->
 ![Predictive snapshot caching. Prepare data before the next visit.](docs/brand/banner.svg)
 
-[![3.0.0 preview](docs/brand/version.svg)](RELEASE.md) [![Six SDKs](docs/brand/sdks.svg)](#sdks) [![Apache 2.0](docs/brand/license.svg)](LICENSE)
+[![3.0.0 stable](docs/brand/version.svg)](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0) [![Six SDKs](docs/brand/sdks.svg)](#sdks) [![Apache 2.0](docs/brand/license.svg)](LICENSE)
 
 **98.32% of first monthly opens had a saved snapshot available in under one second** in a [simulation of 12 million accounts](docs/snapshot-study.md) with stable monthly visits and one billing source per account.
 
 CacheOnCue prepares snapshots ahead of likely visits and limits refreshes per source. An authorized user can see the last saved snapshot while the application checks for updates in the background.
 
-> **3.0.0 is under review.** RC92 remains the [latest source pre-release](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0-RC92). Build locally with [the SDK guide](docs/quickstart.md) and use synthetic data. A saved balance may be from a previous bill. Always confirm the current amount before accepting a payment. [Release status](RELEASE.md)
+[![Maven Central 3.0.0](docs/brand/central.svg)](https://central.sonatype.com/artifact/io.github.balus13.cacheoncue/cacheoncue-core/3.0.0) [![PyPI 3.0.0](docs/brand/pypi.svg)](https://pypi.org/project/cacheoncue/3.0.0/) [![npm 3.0.0](docs/brand/npm.svg)](https://www.npmjs.com/package/cacheoncue) [![NuGet 3.0.0](docs/brand/nuget.svg)](https://www.nuget.org/packages/CacheOnCue/3.0.0)
+
+[Install 3.0.0](docs/quickstart.md#install-from-a-registry) · [Release notes](RELEASE.md) · [Source and SHA-256](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0)
+
+> A saved balance can come from a previous bill. Confirm the current amount with the source before accepting payment.
 
 [Quick start](#quick-start) · [Architecture](#how-it-works) · [Performance](#performance-highlights) · [Documentation](DOCUMENTATION.md) · [Upgrade from 2.20.0](docs/migration-v3.md)
 
 ## Quick start
 
-From the checkout root, run the inventory example with Python 3.11 or later. It needs no database or external packages.
+Try two reads and an invalidation with Python 3.11 or later. This example uses a fresh virtual environment and needs no database.
 
 ```bash
-PYTHONPATH=python/src python3 examples/local_read.py
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install cacheoncue==3.0.0
+python - <<'PYTHON'
+import asyncio
+from cacheoncue import AsyncCache
+
+
+async def main():
+    calls = 0
+
+    async def load(key: str) -> int:
+        nonlocal calls
+        calls += 1
+        return {"demo:owner:v1:sku1": 17}[key]
+
+    async with AsyncCache(load, capacity=64, max_age=120) as cache:
+        key = "demo:owner:v1:sku1"
+        first = await cache.get(key)
+        second = await cache.get(key)
+        assert first == second == 17 and calls == 1
+        print("PASS two reads, one source call")
+        cache.invalidate(key)
+        assert await cache.get(key) == 17 and calls == 2
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+PYTHON
 ```
 
-Expect `PASS two reads, one source call`. The [example](examples/local_read.py) then invalidates the key and checks that the next read calls the source again. In your application, authorize each read and scope keys by tenant, subject, permissions and data version.
+Expect `PASS two reads, one source call`. The [example](examples/local_read.py) also checks that invalidating the key forces a reload. In your application, authorize each read and scope keys by tenant, subject, permissions and data version.
 
 ### Connect the first account screen
 
@@ -37,7 +69,7 @@ and the [local deployment guide](deploy/README.md).
 
 ### Run a forecast
 
-With JDK 17 or 21 and Bash, run the [Kotlin example](examples/consumer/src/forecast/kotlin/Forecast.kt). Gradle downloads dependencies on first use. The first task writes artifacts to the local build directory.
+From the checkout root with JDK 17 or 21 and Bash, run the [Kotlin example](examples/consumer/src/forecast/kotlin/Forecast.kt). Gradle downloads dependencies on first use. The first task writes artifacts to the local build directory.
 
 ```bash
 bash gradlew publish

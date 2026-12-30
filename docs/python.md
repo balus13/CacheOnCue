@@ -2,6 +2,10 @@
 
 Use Python 3.11 or later with asyncio. The base wheel uses only the standard library. It provides a bounded local cache and an optional HTTP client for the [JVM Prediction Engine](engine.md). Local reads, refresh and invalidation run without Java. Python does not implement the JVM adaptive model, gRPC transport, Redis or PostgreSQL adapters.
 
+## Install from [PyPI](https://pypi.org/project/cacheoncue/3.0.0/)
+
+In a virtual environment, run `python -m pip install cacheoncue==3.0.0`. Continue with [Read a snapshot](#read-a-snapshot).
+
 ## Build locally
 
 From the repository root on Linux or macOS, use a fresh virtual environment.
@@ -14,7 +18,7 @@ python -m build --wheel --outdir build/python python
 python -m pip install build/python/cacheoncue-3.0.0-py3-none-any.whl
 ```
 
-This is a private evaluation package. Use the local wheel path. The optional examples install additional dependencies.
+The optional examples install additional dependencies.
 
 ## Read a snapshot
 

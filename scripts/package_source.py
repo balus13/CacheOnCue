@@ -90,6 +90,10 @@ def main(output=None):
             ".yml",
         } and name not in {
             "docs/brand/banner.svg",
+            "docs/brand/central.svg",
+            "docs/brand/npm.svg",
+            "docs/brand/nuget.svg",
+            "docs/brand/pypi.svg",
             "docs/brand/flow.svg",
             "docs/brand/license.svg",
             "docs/brand/logo.svg",

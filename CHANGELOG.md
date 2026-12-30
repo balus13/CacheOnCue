@@ -1,6 +1,8 @@
 # Changelog
 
-## v3.0.0 (unreleased)
+## [v3.0.0](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0)
+
+- Install the stable release from Maven Central, PyPI, npm or NuGet. See the [installation guide](docs/quickstart.md#install-from-a-registry).
 
 - Check the JVM API at member level and test the .NET 10 library from a .NET 11 application.
 - Build Python, npm, NuGet and Maven packages twice in isolated directories and compare hashes.
