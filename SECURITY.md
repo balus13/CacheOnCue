@@ -2,7 +2,7 @@
 
 Use synthetic data for offline evaluation of CacheOnCue v3.0.0. The demonstration stores and network adapters are unsuitable for sensitive data. Run integration tests as an unprivileged user on a disposable machine. Keep test ports on loopback.
 
-## RC92 verification scope
+## Stable verification scope
 
 The sole Spring module is cacheoncue-spring-boot4-starter. The default
 Gradle graph contains 14 JVM modules. Earlier Boot 3 findings below apply

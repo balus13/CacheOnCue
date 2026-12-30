@@ -1,6 +1,6 @@
 # CacheOnCue v3.0.0
 
-[Upgrade from 2.20.0](docs/migration-v3.md) · [Technical white paper](docs/white-paper.md) · [Verification by commit](docs/verification.md#rc92-readiness)
+[Upgrade from 2.20.0](docs/migration-v3.md) · [Technical white paper](docs/white-paper.md) · [Verification by commit](docs/verification.md#stable-300)
 
 [CacheOnCue 3.0.0](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0) is the stable release from [commit 2cdd682](https://github.com/balus13/CacheOnCue/commit/2cdd682e341f17d530b14a586cbbac057d396dad). [Install the published packages](docs/quickstart.md#install-from-a-registry) or download the source archive and checksum from the release page.
 

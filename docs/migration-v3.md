@@ -121,7 +121,7 @@ RC92 declaration baseline is a separate check.
 Keep the original 2.20.0 binaries and a copy of the dependency lock. First
 run the existing consumer without recompiling against the new runtime.
 Exercise both default and explicit planner arguments. Then compile and
-run the same scenarios against RC92. On a linkage error, restore the
+run the same scenarios against 3.0.0. On a linkage error, restore the
 previous dependency set as a unit and capture the failing method descriptor.
 Do not suppress the seven removals in a strict compatibility report.
 
