@@ -108,7 +108,7 @@ A [separate seven-source simulation](study/invoice/screens.md) required every so
 | [Kotlin](docs/framework.md) | JDK 17 or 21 | [Forecast](examples/consumer/src/forecast/kotlin/Forecast.kt) |
 | [Java](docs/framework.md) | JDK 17 or 21 | [Inventory](examples/java/src/main/java/Inventory.java) |
 | [Python](docs/python.md) | Python 3.11+ | [Local reads](examples/local_read.py) |
-| [Go](docs/go.md) | Go 1.22+, module `/go/v2` | [Cache](go/example_test.go) |
+| [Go](docs/go.md) | Go 1.22+, `go get github.com/balus13/CacheOnCue/go/v2@v2.29.0` | [Cache](go/example_test.go) |
 | [TypeScript](docs/typescript.md) | Node.js 22+, npm | [NestJS](examples/nestjs/inventory.ts) |
 | [C#](docs/dotnet.md) | .NET 10 SDK | [ASP.NET Core](examples/aspnet/Program.cs) |
 

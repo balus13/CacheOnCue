@@ -10,7 +10,7 @@ and verify reads, expiry, invalidation and shutdown before changing forecasts.
 | Kotlin | JVM 3.0.0, JDK 17 or 21 | Run the inventory and forecast examples |
 | Java | Same JVM modules | Run the blocking client and conformance trace |
 | Python | PyPI `cacheoncue==3.0.0` | Use a fresh virtual environment and check two reads share a load |
-| Go | Local 2.29.0 replacement | Keep github.com/balus13/CacheOnCue/go/v2 and run the external consumer |
+| Go | [Go SDK 2.29.0](go.md#install) | Keep github.com/balus13/CacheOnCue/go/v2 and run the external consumer |
 | TypeScript | npm `cacheoncue@3.0.0` | Test the locked NestJS consumer and teardown |
 | C# | NuGet `CacheOnCue` 3.0.0 | Test ASP.NET Core with the .NET 10 SDK |
 

@@ -2,14 +2,18 @@
 
 The SDK version comes from [go/VERSION](../go/VERSION) independently of the repository release.
 
-The [Go module](../go/go.mod) requires Go 1.22 or later and uses only the standard library. Read the [inventory example](../go/example_test.go) to see two reads share a snapshot. The module lives in a private checkout. To use it in a separate application, point a local replace directive at the absolute path to the go directory.
+The [Go module](../go/go.mod) requires Go 1.22 or later and uses only the standard library. Read the [inventory example](../go/example_test.go) to see two reads share a snapshot.
+
+## Install
+
+Run this in a Go module. If you used the development checkout, first remove its override with `go mod edit -dropreplace github.com/balus13/CacheOnCue/go/v2`.
 
 ```sh
-go mod edit -replace github.com/balus13/CacheOnCue/go/v2=/absolute/path/to/CacheOnCue/go
-go mod edit -require github.com/balus13/CacheOnCue/go/v2@v2.29.0
+go get github.com/balus13/CacheOnCue/go/v2@v2.29.0
+go mod verify
 ```
 
-Import the module as cacheoncue. The local version does not identify a published release.
+Import `github.com/balus13/CacheOnCue/go/v2` as `cacheoncue`. The Git tag is `go/v2.29.0` because the module root is the `go` directory. Use a local replacement only for development.
 
 ## Local reads
 
