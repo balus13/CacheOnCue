@@ -1,4 +1,4 @@
-# Upgrade rehearsal from 2.20.0 to 3.0.0-RC92
+# Upgrade rehearsal from 2.20.0 to 3.0.0
 
 Keep a separate checkout of 2.20.0 and its configuration. Use isolated
 test data and a separate cache namespace. Keep the existing planning
@@ -7,12 +7,12 @@ and verify reads, expiry, invalidation and shutdown before changing forecasts.
 
 | Consumer | Candidate to test | Check |
 | --- | --- | --- |
-| Kotlin | JVM 3.0.0-RC92, JDK 17 or 21 | Run the inventory and forecast examples |
+| Kotlin | JVM 3.0.0, JDK 17 or 21 | Run the inventory and forecast examples |
 | Java | Same JVM modules | Run the blocking client and conformance trace |
-| Python | Local wheel 3.0.0rc92 | Use a fresh virtual environment and check two reads share a load |
+| Python | Local wheel 3.0.0 | Use a fresh virtual environment and check two reads share a load |
 | Go | Local 2.29.0 replacement | Keep github.com/balus13/CacheOnCue/go/v2 and run the external consumer |
-| TypeScript | Private 3.0.0-RC92 tarball | Test the locked NestJS consumer and teardown |
-| C# | Local CacheOnCue 3.0.0-RC92 package | Test ASP.NET Core with the .NET 10 SDK |
+| TypeScript | Private 3.0.0 tarball | Test the locked NestJS consumer and teardown |
+| C# | Local CacheOnCue 3.0.0 package | Test ASP.NET Core with the .NET 10 SDK |
 
 Migrate Spring hosts to [Boot 4](spring.md) before installing this starter.
 Remove any earlier CacheOnCue starter from the classpath. The API inventory

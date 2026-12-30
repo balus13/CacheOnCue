@@ -13,7 +13,7 @@ From a clean Git checkout, run `bash scripts/reproduce_sdk.sh`. Use a fresh
 checkout for each invocation. Existing output directories are preserved.
 The script exports HEAD twice without optional AI, sets SOURCE_DATE_EPOCH
 from the commit time and embeds the full commit ID in NuGet metadata.
-It normalizes only the expected unsigned RC92 package before consumer tests.
+It normalizes only the expected unsigned 3.0.0 package before consumer tests.
 The two local Gradle builds bypass the task cache. Dependency downloads
 may be shared. Use identical toolchains and dependency versions for comparisons.
 
@@ -75,7 +75,7 @@ directory.
 
 ```bash
 set -euo pipefail
-file=CacheOnCue-3.0.0-RC92-sdk-preview.zip
+file=CacheOnCue-3.0.0-sdk-preview.zip
 printf '%s  %s\n' "${EXPECTED_SHA256:?missing trusted digest}" "$file" | sha256sum -c -
 target="$(mktemp -d)"
 unzip -q "$file" -d "$target"
@@ -107,7 +107,7 @@ against the SDK manifests, lockfiles, examples and Helm appVersion. Run
 version locally. Each command prints a new directory under build/. Keep that
 directory local. Neither command contacts a registry or changes the checkout.
 
-Only the release export drops the RC suffix, removes the Python upload
+Only the release export strips any RC suffix, removes the Python upload
 classifier and sets the TypeScript SDK's private flag to false. NestJS stays
 private and Go keeps its separate version and /v2 path. The export is for
 building SDK packages. It is not a release tag or a final documentation tree.
