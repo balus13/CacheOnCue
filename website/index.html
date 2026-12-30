@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>CacheOnCue — Predictive snapshot caching for six languages</title>
+    <meta
+      name="description"
+      content="Prepare data before users arrive. Explore CacheOnCue, an open-source predictive caching framework for Kotlin, Java, Python, TypeScript, C# and Go."
+    />
+    <meta name="theme-color" content="#f7fcfc" />
+    <meta
+      property="og:title"
+      content="CacheOnCue — Predictive snapshot caching"
+    />
+    <meta
+      property="og:description"
+      content="Serve a saved snapshot on open, then check for updates in the background. Explore six SDKs and a simulation of 12 million accounts."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href="https://balus13.github.io/CacheOnCue/" />
+    <meta property="og:url" content="https://balus13.github.io/CacheOnCue/" />
+    <meta
+      property="og:image"
+      content="https://balus13.github.io/CacheOnCue/share.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareSourceCode",
+        "name": "CacheOnCue",
+        "version": "3.0.0",
+        "codeRepository": "https://github.com/balus13/CacheOnCue",
+        "license": "https://www.apache.org/licenses/LICENSE-2.0",
+        "programmingLanguage": [
+          "Kotlin",
+          "Java",
+          "Python",
+          "TypeScript",
+          "C#",
+          "Go"
+        ],
+        "description": "Predictive snapshot caching with background verification and per-source refresh limits."
+      }
+    </script>
+  </head>
+  <body id="top">
+    <header>
+      <div class="wrap bar">
+        <a href="#top" class="brand"
+          ><img src="logo.svg" width="36" height="36" alt="" />CacheOnCue</a
+        >
+        <nav id="nav">
+          <a href="#how">How it works</a><a href="#results">Benchmarks</a
+          ><a href="#install">SDKs</a
+          ><a
+            href="https://github.com/balus13/CacheOnCue/blob/main/DOCUMENTATION.md"
+            >Docs</a
+          >
+        </nav>
+        <a href="https://github.com/balus13/CacheOnCue" class="git btn"
+          ><img src="github.svg" alt="" />GitHub</a
+        ><button
+          id="menu"
+          aria-expanded="false"
+          aria-controls="nav"
+          aria-label="Toggle menu"
+        >
+          <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="wrap stage">
+          <div class="intro">
+            <a
+              class="new"
+              href="https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0"
+              ><span>v3.0.0</span> Stable release</a
+            >
+            <h1>
+              Data ready<br />before
+              <em
+                >users<br class="narrow" />
+                arrive.</em
+              >
+            </h1>
+            <p>
+              CacheOnCue is an open-source caching framework that prepares
+              snapshots before likely visits and checks for updates in the
+              background.
+            </p>
+            <div class="actions">
+              <a class="btn primary" href="#install"
+                ><svg viewBox="0 0 24 24"><path d="m4 6 6 6-6 6m9 0h7" /></svg
+                >Get started</a
+              ><a
+                class="btn"
+                href="https://github.com/balus13/CacheOnCue/blob/main/DOCUMENTATION.md"
+                ><svg viewBox="0 0 24 24">
+                  <path
+                    d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"
+                  /></svg
+                >Read the docs</a
+              >
+            </div>
+            <div class="meta">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="m12 2 9 4v5c0 5-5 9-9 11-4-2-9-6-9-11V6zM8 12l3 3 5-6"
+                /></svg
+              >Open source <b>·</b> Apache 2.0
+            </div>
+          </div>
+          <div class="art">
+            <img
+              src="stack.svg"
+              alt="A clock above two layers of cached data"
+              width="760"
+              height="630"
+            />
+          </div>
+        </div>
+      </section>
+      <div class="ribbon">
+        <div class="wrap langs">
+          <span>Available for</span>
+          <div id="icons"></div>
+        </div>
+      </div>
+      <section class="wrap block" id="how">
+        <div class="explain">
+          <div class="kicker">How it works</div>
+          <h2>Show a snapshot.<br />Check what changed.</h2>
+          <p>
+            Imagine a customer checking a monthly bill. CacheOnCue uses visit
+            history to schedule a read before the likely visit, within the
+            billing system’s capacity.
+          </p>
+          <p>
+            On open, the app checks access and displays the last saved bill with
+            its timestamp. It then verifies the current amount before enabling
+            payment.
+          </p>
+          <a
+            class="inline"
+            href="https://github.com/balus13/CacheOnCue/blob/main/docs/framework.md"
+            >Explore the architecture</a
+          >
+        </div>
+        <div class="demo">
+          <div class="dtop">
+            <span>Monthly bill</span><small>Interactive example</small>
+          </div>
+          <div class="bill">
+            <span id="status">Saved snapshot</span
+            ><strong id="amount">$64.00</strong
+            ><span id="time">Last checked yesterday at 9:00 AM</span>
+          </div>
+          <div
+            class="controls"
+            role="group"
+            aria-label="Simulated source result"
+          >
+            <button aria-pressed="true" data-scenario="changed">New bill</button
+            ><button aria-pressed="false" data-scenario="same">Unchanged</button
+            ><button aria-pressed="false" data-scenario="down">Outage</button>
+          </div>
+          <button class="btn primary" id="run">Simulate app open</button>
+          <div id="note" role="status">
+            Payment waits for a confirmed balance.
+          </div>
+        </div>
+      </section>
+      <section id="results">
+        <div class="wrap results">
+          <div>
+            <div class="kicker">Snapshot benchmark</div>
+            <h2>98.32<span>%</span></h2>
+            <p>
+              of first monthly opens had a saved snapshot available in under one
+              second.
+            </p>
+          </div>
+          <div class="details">
+            <h3>12 million simulated accounts</h3>
+            <p>
+              The study measured 31,599,933 first monthly opens over three
+              months. It assumed stable monthly visits and one billing source
+              per account, with bills issued on the first day of each month.
+            </p>
+            <p>
+              A snapshot can be from an earlier bill. The study measured
+              confirmed freshness separately.
+            </p>
+            <a
+              class="inline"
+              href="https://github.com/balus13/CacheOnCue/blob/main/docs/snapshot-study.md"
+              >See results and methodology</a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="wrap install" id="install">
+        <div class="kicker">Quick start</div>
+        <h2>Choose your SDK</h2>
+        <p>
+          Start with local reads. Add the JVM prediction engine when you need
+          scheduled preparation.
+        </p>
+        <div class="setup">
+          <div id="tabs" role="group" aria-label="Choose language"></div>
+          <div class="terminal">
+            <div class="toolbar">
+              <span id="file"></span
+              ><button id="copy">
+                <svg viewBox="0 0 24 24">
+                  <rect x="8" y="8" width="12" height="13" rx="2" />
+                  <path d="M15 5V3H3v13h2" /></svg
+                ><span aria-live="polite">Copy</span>
+              </button>
+            </div>
+            <pre><code id="code"></code></pre>
+          </div>
+          <div class="links">
+            <span id="needs"></span><a class="inline" id="guide">SDK guide</a
+            ><a class="inline" id="registry">Registry</a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap bar">
+        <a class="brand" href="#top"
+          ><img src="logo.svg" width="32" height="32" alt="" />CacheOnCue</a
+        ><a href="https://github.com/balus13/CacheOnCue/blob/main/LICENSE"
+          >Apache 2.0</a
+        ><a href="https://github.com/balus13/CacheOnCue/releases">Releases</a
+        ><a href="https://github.com/balus13/CacheOnCue/blob/main/SECURITY.md"
+          >Security</a
+        ><a href="https://github.com/balus13/CacheOnCue/issues">Issues</a>
+      </div>
+    </footer>
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -11,7 +11,7 @@ CacheOnCue prepares snapshots ahead of likely visits and limits refreshes per so
 
 [![Maven Central 3.0.0](docs/brand/central.svg)](https://central.sonatype.com/artifact/io.github.balus13.cacheoncue/cacheoncue-core/3.0.0) [![PyPI 3.0.0](docs/brand/pypi.svg)](https://pypi.org/project/cacheoncue/3.0.0/) [![npm 3.0.0](docs/brand/npm.svg)](https://www.npmjs.com/package/cacheoncue) [![NuGet 3.0.0](docs/brand/nuget.svg)](https://www.nuget.org/packages/CacheOnCue/3.0.0)
 
-[Install 3.0.0](docs/quickstart.md#install-from-a-registry) · [Release notes](RELEASE.md) · [Source and SHA-256](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0)
+[Project website](https://balus13.github.io/CacheOnCue/) · [Install 3.0.0](docs/quickstart.md#install-from-a-registry) · [Release notes](RELEASE.md) · [Source and SHA-256](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0)
 
 > A saved balance can come from a previous bill. Confirm the current amount with the source before accepting payment.
 
