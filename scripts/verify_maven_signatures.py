@@ -5,6 +5,7 @@ import subprocess
 import argparse
 from pathlib import Path
 from check_maven import artifacts
+from registry_guards import stable_tag
 from verify_candidate import VERSION
 
 
@@ -58,7 +59,8 @@ if __name__ == "__main__":
     parser.add_argument("--public-keyring", type=Path, required=True)
     parser.add_argument("--signing-fingerprint", required=True)
     args = parser.parse_args()
-    if VERSION != "3.0.0" or not args.public_keyring.is_dir():
+    stable_tag(VERSION)
+    if not args.public_keyring.is_dir():
         parser.error("Use the stable export and a dedicated public keyring")
     files = list(artifacts())
     for file in files:

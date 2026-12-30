@@ -33,3 +33,6 @@ PY
         python3 "$dir/scripts/test_maven_signatures.py"
     fi
 done
+if [[ -n ${CACHEONCUE_MAVEN_RECEIPT:-} ]]; then
+    printf '%s\n' "$dir" >"$CACHEONCUE_MAVEN_RECEIPT"
+fi

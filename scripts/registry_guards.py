@@ -1,11 +1,21 @@
 """Read the live GitHub gates with an administrator's local gh session."""
 
+from pathlib import Path
+import re
 import json
 import subprocess
 
 REPO = "repos/balus13/CacheOnCue"
 ENVIRONMENTS = ("pypi", "npm", "nuget")
-TAG = "v3.0.0"
+
+
+def stable_tag(version):
+    if not re.fullmatch(r"3\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", version):
+        raise ValueError("Expected a stable 3.x version")
+    return "v" + version
+
+
+TAG = stable_tag((Path(__file__).resolve().parents[1] / "VERSION").read_text().strip())
 
 
 def read(path):

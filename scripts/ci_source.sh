@@ -5,6 +5,7 @@ python3 scripts/check_v2.py
 python3 scripts/private_audit.py
 python3 scripts/test_release_policy.py
 python3 scripts/test_registry_guards.py
+python3 scripts/test_central_bundle.py
 python3 scripts/test_build_evidence.py
 python3 scripts/test_compare_jvm.py
 python3 scripts/test_package_mode.py
