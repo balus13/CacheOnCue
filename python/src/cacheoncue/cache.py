@@ -98,9 +98,12 @@ class AsyncCache(Generic[V]):
 
         def done(task: asyncio.Task[Snapshot[V]]) -> None:
             self._tasks.discard(task)
-            if self._loads.get(key) is task:
+            current = self._loads.get(key) is task
+            if current:
                 del self._loads[key]
-            if not task.cancelled() and task.exception() is not None and background:
+            # Always retrieve the exception. Count it only if the load still owned the key.
+            failed = not task.cancelled() and task.exception() is not None
+            if failed and background and current:
                 self.background_failures += 1
 
         task = asyncio.create_task(load())

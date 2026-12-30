@@ -40,23 +40,37 @@ class ClusterQueue(
     private fun <T> transaction(block: Connection.() -> T): T =
         pool.connection.use { c ->
             check(c.autoCommit)
-            c.transactionIsolation = Connection.TRANSACTION_READ_COMMITTED
             c.autoCommit = false
+            var settled = false
             try {
                 c.createStatement().use {
+                    // Scoped to this transaction, unlike Connection.transactionIsolation.
+                    it.execute("SET TRANSACTION ISOLATION LEVEL READ COMMITTED")
                     it.execute("SET LOCAL lock_timeout='3s'")
                     it.execute("SET LOCAL statement_timeout='10s'")
                 }
                 val result = c.block()
                 c.commit()
+                settled = true
                 result
             } catch (t: Throwable) {
                 try {
                     c.rollback()
+                    settled = true
                 } catch (e: SQLException) {
                     t.addSuppressed(e)
                 }
                 throw t
+            } finally {
+                // Pools need not reset a returned connection. After a failed rollback keep
+                // auto-commit off, so the next borrower rejects the connection.
+                if (settled) {
+                    try {
+                        c.autoCommit = true
+                    } catch (_: SQLException) {
+                        // The outcome is already known.
+                    }
+                }
             }
         }
 

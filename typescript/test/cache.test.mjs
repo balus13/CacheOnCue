@@ -143,6 +143,35 @@ test("background failure retains snapshot and throttles automatic retries", asyn
   assert.equal((await c.read("x")).value, 3);
 });
 
+test("an invalidated background load is not a failure", async (t) => {
+  for (const fail of [false, true]) {
+    let now = 0,
+      calls = 0,
+      finish;
+    const gate = new Promise((resolve) => (finish = resolve));
+    const c = new AsyncCache(
+      async () => {
+        if (++calls === 2) {
+          await gate;
+          if (fail) throw Error("late");
+        }
+        return calls;
+      },
+      { ...config, now: () => now, refreshAfterMs: 10 },
+    );
+    t.after(() => c.close());
+    await c.read("x");
+    now = 10;
+    await c.read("x");
+    await tick();
+    c.invalidate("x");
+    finish();
+    await tick();
+    assert.equal(c.backgroundFailures, 0);
+    assert.equal((await c.read("x")).value, 3);
+  }
+});
+
 test("repeated reads keep recency across invalidation and replacement", async (t) => {
   let calls = 0;
   const cache = new AsyncCache(async () => ++calls, config);
