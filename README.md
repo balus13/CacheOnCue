@@ -15,7 +15,7 @@ CacheOnCue prepares snapshots ahead of likely visits and limits refreshes per so
 
 > A saved balance can come from a previous bill. Confirm the current amount with the source before accepting payment.
 
-[Quick start](#quick-start) · [Architecture](#how-it-works) · [Performance](#performance-highlights) · [Documentation](DOCUMENTATION.md) · [Upgrade from 2.20.0](docs/migration-v3.md)
+[Quick start](#quick-start) · [Docker demo](#docker-demo) · [Architecture](#how-it-works) · [Performance](#performance-highlights) · [Documentation](DOCUMENTATION.md) · [Upgrade from 2.20.0](docs/migration-v3.md)
 
 ## Quick start
 
@@ -54,6 +54,36 @@ PYTHON
 ```
 
 Expect `PASS two reads, one source call`. The [example](examples/local_read.py) also checks that invalidating the key forces a reload. In your application, authorize each read and scope keys by tenant, subject, permissions and data version.
+
+### Docker demo
+
+Try the Spring Boot 4 inventory API with PostgreSQL and Redis on Linux AMD64 or
+ARM64, including Docker Desktop on Apple Silicon. The [demo image](https://github.com/balus13/CacheOnCue/pkgs/container/cacheoncue-demo)
+uses synthetic data. Only the app port is published, on localhost. Admin endpoints
+are disabled. You need Docker Compose v2, curl and OpenSSL.
+
+Run in a fresh directory from Bash or Zsh. The first start downloads three images.
+
+```bash
+curl -fsSLo compose.ghcr.yml https://raw.githubusercontent.com/balus13/CacheOnCue/main/examples/spring/compose.ghcr.yml
+export PG_PASSWORD="$(openssl rand -hex 24)" REDIS_PASSWORD="$(openssl rand -hex 24)"
+docker compose -p cacheoncue-demo -f compose.ghcr.yml up -d
+curl -fsS --retry 30 --retry-delay 2 --retry-connrefused http://127.0.0.1:8080/demo/inventory
+```
+
+Expect `{"snapshot":"synthetic-stock-1"}` on a fresh database. Repeat the request
+to read the cached snapshot. To stop the demo and discard its test data, run
+the following in the same shell.
+
+```bash
+docker compose -p cacheoncue-demo -f compose.ghcr.yml down -v
+unset PG_PASSWORD REDIS_PASSWORD
+```
+
+The [Compose file](examples/spring/compose.ghcr.yml) defaults to
+`ghcr.io/balus13/cacheoncue-demo:3.0.0`. The [image workflow](.github/workflows/ghcr.yml)
+builds each stable release from its Git tag and tests both architectures before
+publishing. Set `DEMO_IMAGE` to select a different published version.
 
 ### Connect the first account screen
 

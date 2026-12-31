@@ -43,8 +43,9 @@ files = git("ls-files", "-z").decode().strip("\0").split("\0")
 signatures = re.compile(
     rb"-----BEGIN (?:RSA |OPENSSH |EC |DSA )?PRIVATE KEY-----|gh[pousr]_[a-zA-Z0-9]{36,}|AKIA[A-Z0-9]{16}"
 )
-# Only reviewed, byte-identical publisher jobs may obtain OIDC tokens.
+# Only reviewed, byte-identical publisher jobs may obtain write permissions.
 PUBLISHERS = {
+    ".github/workflows/ghcr.yml": "76fdbf053c5b23f871b4acb5a4b2efe4032aee82cb4942d557d0a71d29c3d81a",
     ".github/workflows/pages.yml": "dd163e4e39ff9c06bb6399532d755acb303a277828dc0c8c1ff17501e102a83b",
     ".github/workflows/publish-npm.yml": "4e4d3ac5fc49adf574b3fa83e022143347f65228092ff3cb7fd99b486f87a301",
     ".github/workflows/publish-pypi.yml": "848a36b595bf13da65e420fa4493fba651fe7ecb2b784b4ce0c7487e3e33971e",
@@ -69,7 +70,10 @@ for name in files:
                 hashlib.sha256(path.read_bytes()).hexdigest() == PUBLISHERS[name],
                 "Re-review publishing workflow " + name,
             )
-            workflow = workflow.replace("      id-token: write\n", "", 1)
+            if name == ".github/workflows/ghcr.yml":
+                workflow = workflow.replace("      packages: write\n", "", 1)
+            else:
+                workflow = workflow.replace("      id-token: write\n", "", 1)
             if name == ".github/workflows/pages.yml":
                 workflow = workflow.replace("      pages: write\n", "", 1)
         require(
