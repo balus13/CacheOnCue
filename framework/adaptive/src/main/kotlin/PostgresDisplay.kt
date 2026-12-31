@@ -60,12 +60,19 @@ class PostgresDisplay<V : Any>(
             }
         }
 
+    /**
+     * Concurrent checks of one revision can finish in any order. Keep the newest check time and
+     * reject only an older revision.
+     */
     override suspend fun save(key: String, copy: DisplayCopy<V>) {
         query(
             """INSERT INTO coc_display_v1 AS d VALUES(?,?,?,?,?)
             ON CONFLICT(scope,token) DO UPDATE SET revision=excluded.revision,
-            checked=excluded.checked,payload=excluded.payload WHERE excluded.revision>d.revision
-            OR (excluded.revision=d.revision AND excluded.checked>=d.checked)""",
+            checked=CASE WHEN excluded.revision>d.revision THEN excluded.checked
+            ELSE GREATEST(d.checked,excluded.checked) END,
+            payload=CASE WHEN excluded.revision>d.revision OR excluded.checked>=d.checked
+            THEN excluded.payload ELSE d.payload END
+            WHERE excluded.revision>=d.revision""",
             key,
         ) { q ->
             q.setLong(3, copy.item.revision)

@@ -23,6 +23,11 @@ object InvoicePostgres {
         check(list.map { it.state } == listOf(DisplayState.PRIOR_BILL, DisplayState.CONFIRMED))
         check(a.find("key")!!.item.value == "current")
         check(runCatching { a.save("key", DisplayCopy(Revisioned("late", 1), now)) }.isFailure)
+        // A slower check of the same revision is not a conflict and never moves the time back.
+        a.save("key", DisplayCopy(Revisioned("current", 2), now.minusSeconds(60)))
+        check(a.find("key")!!.verifiedAt == now)
+        val openings = List(32) { async(Dispatchers.IO) { ui.open("key", now).toList() } }
+        check(openings.awaitAll().all { it.last().state == DisplayState.CONFIRMED })
         check(a.purgeThrough(now.minusSeconds(1)) == 0)
         check(a.purgeThrough(now) == 1 && store().find("key") == null)
         // Two independent scopes may legitimately use the same opaque token.

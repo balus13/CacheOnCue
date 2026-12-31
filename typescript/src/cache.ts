@@ -106,10 +106,8 @@ export class AsyncCache<V> {
       this.#tasks.size < this.#options.pending
     ) {
       entry.attempted = now;
-      this.#start(key).catch((error) => {
-        if (!(error instanceof CacheClosed || error instanceof Invalidated))
-          this.#failures++;
-      });
+      // The load itself records a failure. Nobody awaits this promise.
+      this.#start(key, true).catch(() => undefined);
     }
     return entry.snapshot;
   }
@@ -119,7 +117,7 @@ export class AsyncCache<V> {
     return wait(this.#loads.get(key)?.result ?? this.#start(key), signal);
   }
 
-  #start(key: string): Promise<Snapshot<V>> {
+  #start(key: string, background = false): Promise<Snapshot<V>> {
     if (this.#tasks.size >= this.#options.pending)
       throw new CacheBusy("Pending limit reached");
     const controller = new AbortController();
@@ -131,6 +129,11 @@ export class AsyncCache<V> {
     // Register before executing any user code, including synchronous loaders.
     const result: Promise<Snapshot<V>> = Promise.resolve()
       .then(() => this.#load(key, controller))
+      .catch((error: unknown) => {
+        // Invalidation and close detach the load. Its outcome is no longer a failure.
+        if (background && this.#loads.get(key) === task) this.#failures++;
+        throw error;
+      })
       .finally(() => {
         clearTimeout(timer);
         this.#tasks.delete(task);

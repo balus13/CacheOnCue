@@ -38,6 +38,7 @@ class InvoiceQueue(
         pool.connection.use { db ->
             require(db.autoCommit)
             db.autoCommit = false
+            var settled = false
             try {
                 db.prepareStatement("SELECT manifest FROM coc_invoice_v1 WHERE id=? FOR UPDATE")
                     .use { q ->
@@ -50,10 +51,26 @@ class InvoiceQueue(
                     }
                 val result = block(db)
                 db.commit()
+                settled = true
                 result
             } catch (e: Throwable) {
-                db.rollback()
+                try {
+                    db.rollback()
+                    settled = true
+                } catch (rollback: SQLException) {
+                    e.addSuppressed(rollback)
+                }
                 throw e
+            } finally {
+                // Pools need not reset a returned connection. After a failed rollback keep
+                // auto-commit off, so the next borrower rejects the connection.
+                if (settled) {
+                    try {
+                        db.autoCommit = true
+                    } catch (_: SQLException) {
+                        // The outcome is already known.
+                    }
+                }
             }
         }
 

@@ -166,7 +166,31 @@ private fun audit() {
     }
 }
 
+/** Queue calls must leave a session usable even if the pool never resets it. */
+private fun reused() {
+    db.connection.use { real ->
+        val held =
+            object : Connection by real {
+                override fun close() = Unit
+            }
+        val pool =
+            object : DataSource by db {
+                override fun getConnection(): Connection = held
+            }
+        val isolation = Connection.TRANSACTION_REPEATABLE_READ
+        real.transactionIsolation = isolation
+        val q = ClusterQueue(pool, "demo", "reused")
+        q.install()
+        check(q.enqueue(listOf(job("a"))) == 1)
+        check(q.complete(checkNotNull(q.claim()), Outcome.SUCCESS))
+        check(runCatching { q.prune(0) }.isFailure)
+        check(real.autoCommit && real.transactionIsolation == isolation)
+    }
+    println("PASS session state on a reused connection")
+}
+
 private suspend fun checks() {
+    reused()
     val q = queue("rules", lease = 1)
     q.install()
     check(runCatching { queue("rules", 2, 1).install() }.isFailure)

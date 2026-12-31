@@ -138,6 +138,38 @@ class CacheTests(IsolatedAsyncioTestCase):
             self.assertEqual(3, (await cache.refresh("a")).value)
             self.assertEqual([0, 10, 19], calls)
 
+    async def test_invalidated_background_load_is_not_a_failure(self):
+        for error in (None, OSError("late")):
+            now = 0
+            calls = 0
+            started = asyncio.Event()
+            finish = asyncio.Event()
+
+            async def source(key):
+                nonlocal calls
+                calls += 1
+                if calls == 2:
+                    started.set()
+                    await finish.wait()
+                    if error:
+                        raise error
+                return calls
+
+            async with AsyncCache(
+                source, clock=lambda: now, refresh_after=10, max_age=60, pending=1
+            ) as cache:
+                await cache.get("a")
+                now = 10
+                await cache.get("a")
+                await started.wait()
+                cache.invalidate("a")
+                finish.set()
+                async with asyncio.timeout(1):
+                    while cache._tasks:
+                        await asyncio.sleep(0)
+                self.assertEqual(0, cache.background_failures)
+                self.assertEqual(3, await cache.get("a"))
+
     async def test_lru(self):
         calls = []
 

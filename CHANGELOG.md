@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Accept a slower check of the same revision in PostgresDisplay. Concurrent openings no longer fail with "Superseded display write". The newest check time is kept and older revisions are still rejected.
+- Restore auto-commit after each transaction in ClusterQueue, DistributedCycle and InvoiceQueue, and scope the cluster isolation level to the transaction. Pools that do not reset returned connections now work.
+- Stop counting invalidated background loads as failures in the Python and TypeScript caches, matching Go and .NET.
+
 ## [v3.0.0](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0)
 
 - Install the stable release from Maven Central, PyPI, npm or NuGet. See the [installation guide](docs/quickstart.md#install-from-a-registry).
