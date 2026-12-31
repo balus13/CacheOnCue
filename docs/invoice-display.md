@@ -46,6 +46,15 @@ before Flow emission. Instrument the client separately for actual paint.
 Use one meter per required reporting scope. Rates are fractions, null when
 empty. The host controls first-visit deduplication and metric export.
 
+Run the PostgreSQL checks with the pinned integration fixtures on Linux x86-64.
+They cover concurrent openings, scope isolation, retention, dispatch quotas and
+a database restart between two JVMs.
+
+```bash
+bash integration/run.sh setup
+./gradlew :cacheoncue-adaptive:verifyDisplay
+```
+
 ## Completion and distributed dispatch
 
 ~~~kotlin
