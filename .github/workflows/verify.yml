@@ -75,7 +75,7 @@ jobs:
           ./gradlew clean test publish :cacheoncue-billing:replayForecasts :cacheoncue-adaptive:replayAdaptive
           ./gradlew :cacheoncue-engine:installDist
           python3 integration/engine.py
-          ./gradlew :cacheoncue-storage:verifyStorage :cacheoncue-cluster:verifyCluster :cacheoncue-redis-lettuce:verifyLettuce
+          ./gradlew :cacheoncue-storage:verifyStorage :cacheoncue-cluster:verifyCluster :cacheoncue-adaptive:verifyDisplay :cacheoncue-redis-lettuce:verifyLettuce
           ./gradlew :cacheoncue-adaptive:scaleGuarded
           python3 scripts/check_jvm_api.py
           cmp verification/forecast.csv build/forecast.csv
