@@ -13,7 +13,7 @@ From a clean Git checkout, run `bash scripts/reproduce_sdk.sh`. Use a fresh
 checkout for each invocation. Existing output directories are preserved.
 The script exports HEAD twice without optional AI, sets SOURCE_DATE_EPOCH
 from the commit time and embeds the full commit ID in NuGet metadata.
-It normalizes only the expected unsigned 3.0.0 package before consumer tests.
+It normalizes only the expected unsigned 3.0.1 package before consumer tests.
 The two local Gradle builds bypass the task cache. Dependency downloads
 may be shared. Use identical toolchains and dependency versions for comparisons.
 
@@ -75,7 +75,7 @@ directory.
 
 ```bash
 set -euo pipefail
-file=CacheOnCue-3.0.0-sdk-preview.zip
+file=CacheOnCue-3.0.1-sdk-preview.zip
 printf '%s  %s\n' "${EXPECTED_SHA256:?missing trusted digest}" "$file" | sha256sum -c -
 target="$(mktemp -d)"
 unzip -q "$file" -d "$target"

@@ -4,7 +4,7 @@
 
 ## Start here
 
-- [Read the 3.0.0 release notes](RELEASE.md) and [historical verification results](docs/verification.md#rc92-readiness)
+- [Read the 3.0.1 release notes](RELEASE.md) and [historical verification results](docs/verification.md#rc92-readiness)
 - [Understand the 12-million-account simulation](docs/snapshot-study.md)
 - [Compare one, three and seven sources on a screen](study/invoice/screens.md)
 - [Check source formatting](docs/formatting.md)
@@ -23,7 +23,7 @@
 - [Cross-language cache policy](docs/parity.md)
 - [Spring Boot integration](docs/spring.md)
 - [Prediction Engine](docs/engine.md)
-- [Upgrade from 2.20.0 to 3.0.0](docs/migration-v3.md)
+- [Upgrade from 2.20.0 to 3.0.1](docs/migration-v3.md)
 - [Migration from v1 to v2](docs/v2.md)
 - [Upgrade history](docs/candidates.md)
 

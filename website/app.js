@@ -10,13 +10,13 @@ const sdks = [
     "JDK 17 or 21",
     "quickstart.md#kotlin-and-java",
     "Maven Central",
-    mv + "core/3.0.0",
+    mv + "core/3.0.1",
     `repositories {
     mavenCentral()
 }
 
 dependencies {
-    implementation("io.github.balus13.cacheoncue:cacheoncue-core:3.0.0")
+    implementation("io.github.balus13.cacheoncue:cacheoncue-core:3.0.1")
 }`,
   ],
   [
@@ -26,11 +26,11 @@ dependencies {
     "JDK 17 or 21",
     "quickstart.md#kotlin-and-java",
     "Maven Central",
-    mv + "java/3.0.0",
+    mv + "java/3.0.1",
     `<dependency>
   <groupId>io.github.balus13.cacheoncue</groupId>
   <artifactId>cacheoncue-java</artifactId>
-  <version>3.0.0</version>
+  <version>3.0.1</version>
 </dependency>`,
   ],
   [
@@ -40,10 +40,10 @@ dependencies {
     "Python 3.11+",
     "python.md",
     "PyPI",
-    "https://pypi.org/project/cacheoncue/3.0.0/",
+    "https://pypi.org/project/cacheoncue/3.0.1/",
     `python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install cacheoncue==3.0.0`,
+python -m pip install cacheoncue==3.0.1`,
   ],
   [
     "TypeScript",
@@ -53,7 +53,7 @@ python -m pip install cacheoncue==3.0.0`,
     "typescript.md",
     "npm",
     "https://www.npmjs.com/package/cacheoncue",
-    "npm install --save-exact cacheoncue@3.0.0",
+    "npm install --save-exact cacheoncue@3.0.1",
   ],
   [
     "C#",
@@ -62,8 +62,8 @@ python -m pip install cacheoncue==3.0.0`,
     ".NET 10 or 11",
     "dotnet.md",
     "NuGet",
-    "https://www.nuget.org/packages/CacheOnCue/3.0.0",
-    "dotnet add package CacheOnCue --version 3.0.0",
+    "https://www.nuget.org/packages/CacheOnCue/3.0.1",
+    "dotnet add package CacheOnCue --version 3.0.1",
   ],
   [
     "Go",

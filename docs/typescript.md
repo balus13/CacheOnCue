@@ -1,6 +1,6 @@
-# CacheOnCue for TypeScript 3.0.0
+# CacheOnCue for TypeScript 3.0.1
 
-The [Node.js SDK](https://www.npmjs.com/package/cacheoncue) targets Node 22 or later. It provides ESM and declarations with no third-party runtime dependencies. The [NestJS example](../examples/nestjs/inventory.ts) is a separate application. Install with `npm install --save-exact cacheoncue@3.0.0`. The source checks below build their own copy.
+The [Node.js SDK](https://www.npmjs.com/package/cacheoncue) targets Node 22 or later. It provides ESM and declarations with no third-party runtime dependencies. The [NestJS example](../examples/nestjs/inventory.ts) is a separate application. Install with `npm install --save-exact cacheoncue@3.0.1`. The source checks below build their own copy.
 
 ## Try it locally
 

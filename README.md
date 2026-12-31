@@ -9,7 +9,7 @@
 
 CacheOnCue prepares snapshots ahead of likely visits and limits refreshes per source. An authorized user can see the last saved snapshot while the application checks for updates in the background.
 
-[![Maven Central 3.0.0](docs/brand/central.svg)](https://central.sonatype.com/artifact/io.github.balus13.cacheoncue/cacheoncue-core/3.0.0) [![PyPI 3.0.0](docs/brand/pypi.svg)](https://pypi.org/project/cacheoncue/3.0.0/) [![npm 3.0.0](docs/brand/npm.svg)](https://www.npmjs.com/package/cacheoncue) [![NuGet 3.0.0](docs/brand/nuget.svg)](https://www.nuget.org/packages/CacheOnCue/3.0.0)
+[![Maven Central 3.0.1](docs/brand/central.svg)](https://central.sonatype.com/artifact/io.github.balus13.cacheoncue/cacheoncue-core/3.0.1) [![PyPI 3.0.1](docs/brand/pypi.svg)](https://pypi.org/project/cacheoncue/3.0.1/) [![npm 3.0.1](docs/brand/npm.svg)](https://www.npmjs.com/package/cacheoncue) [![NuGet 3.0.1](docs/brand/nuget.svg)](https://www.nuget.org/packages/CacheOnCue/3.0.1)
 
 [Project website](https://balus13.github.io/CacheOnCue/) · [Install SDKs](docs/quickstart.md#install-from-a-registry) · [Release notes](RELEASE.md) · [Source and SHA-256](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.1)
 
@@ -24,7 +24,7 @@ Try two reads and an invalidation with Python 3.11 or later. This example uses a
 ```bash
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install cacheoncue==3.0.0
+python -m pip install cacheoncue==3.0.1
 python - <<'PYTHON'
 import asyncio
 from cacheoncue import AsyncCache
