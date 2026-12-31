@@ -1,10 +1,10 @@
-# CacheOnCue for .NET 3.0.0
+# CacheOnCue for .NET 3.0.1
 
 The package targets .NET 10 LTS. A separate .NET 11 consumer uses the same package. The C# SDK uses the standard library, with an optional HTTP client for a trusted local Prediction Engine. Ordinary reads require no JVM or network service.
 
-## Install from [NuGet](https://www.nuget.org/packages/CacheOnCue/3.0.0)
+## Install from [NuGet](https://www.nuget.org/packages/CacheOnCue/3.0.1)
 
-In your project directory, run `dotnet add package CacheOnCue --version 3.0.0`.
+In your project directory, run `dotnet add package CacheOnCue --version 3.0.1`.
 
 ## Build and run from source
 
@@ -20,7 +20,7 @@ The script creates a private NuGet feed in a temporary directory, restores both 
 To test the locally built package in a separate .NET 10 application, specify the local directory.
 
 ```sh
-dotnet add package CacheOnCue --version 3.0.0 --source /absolute/path/to/CacheOnCue/dotnet/bin
+dotnet add package CacheOnCue --version 3.0.1 --source /absolute/path/to/CacheOnCue/dotnet/bin
 ```
 
 ## Local snapshots

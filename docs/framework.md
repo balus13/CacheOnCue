@@ -1,6 +1,6 @@
-# CacheOnCue v3.0.0 · Runtime design
+# CacheOnCue v3.0.1 · Runtime design
 
-CacheOnCue 3.0.0 ships on [Maven Central](https://central.sonatype.com/artifact/io.github.balus13.cacheoncue/cacheoncue-core/3.0.0) with Kotlin 2.1.21 and JVM 17 bytecode. See [installation](quickstart.md#kotlin-and-java) and the [API baseline](candidates.md).
+CacheOnCue 3.0.1 ships on [Maven Central](https://central.sonatype.com/artifact/io.github.balus13.cacheoncue/cacheoncue-core/3.0.1) with Kotlin 2.1.21 and JVM 17 bytecode. See [installation](quickstart.md#kotlin-and-java) and the [API baseline](candidates.md).
 
 The [Python SDK](python.md) owns a separate local cache. Python workers can share the same planning and admission authority over HTTP.
 
@@ -39,12 +39,12 @@ destination is the local directory `build/repository`. For an independent Gradle
 point a Maven repository at that directory and include the following dependency.
 
 ```kotlin
-implementation("io.github.balus13.cacheoncue:cacheoncue-core:3.0.0")
+implementation("io.github.balus13.cacheoncue:cacheoncue-core:3.0.1")
 ```
 
-For Java, use `io.github.balus13.cacheoncue:cacheoncue-java:3.0.0` and import `io.github.balus13.cacheoncue.jdk.CacheOnCue`. The [Java build](../examples/java/build.gradle) uses the application plugin and no Kotlin compiler.
+For Java, use `io.github.balus13.cacheoncue:cacheoncue-java:3.0.1` and import `io.github.balus13.cacheoncue.jdk.CacheOnCue`. The [Java build](../examples/java/build.gradle) uses the application plugin and no Kotlin compiler.
 
-Add `io.github.balus13.cacheoncue:cacheoncue-billing:3.0.0` for the monthly
+Add `io.github.balus13.cacheoncue:cacheoncue-billing:3.0.1` for the monthly
 payment strategy. The [inventory app](../examples/consumer/build.gradle) restricts the
 CacheOnCue group to the local repository so a missing artifact fails the build.
 

@@ -34,18 +34,18 @@ Use JDK 17 or 21. The only Spring starter targets Boot 4. The baseline scheduler
 
 The Go module has its own version in [go/VERSION](go/VERSION). Retain
 `github.com/balus13/CacheOnCue/go/v2` and [install the tagged module](docs/go.md#install).
-For Python, the normalized wheel version is `3.0.0`. No registry tag is required.
+For Python, the normalized wheel version is `3.0.1`. No registry tag is required.
 
 Only consumers coming from v1 need the [2.0 migration checklist](docs/v2.md).
 
 | Application | Dependency | Entry point |
 | --- | --- | --- |
-| Kotlin | `io.github.balus13.cacheoncue:cacheoncue-core:3.0.0` | `io.github.balus13.cacheoncue.CacheOnCue.create` |
-| Java | `io.github.balus13.cacheoncue:cacheoncue-java:3.0.0` | `io.github.balus13.cacheoncue.jdk.CacheOnCue.builder` |
-| Python | PyPI `cacheoncue==3.0.0` | `cacheoncue.AsyncCache`, `cacheoncue.PredictionClient` |
+| Kotlin | `io.github.balus13.cacheoncue:cacheoncue-core:3.0.1` | `io.github.balus13.cacheoncue.CacheOnCue.create` |
+| Java | `io.github.balus13.cacheoncue:cacheoncue-java:3.0.1` | `io.github.balus13.cacheoncue.jdk.CacheOnCue.builder` |
+| Python | PyPI `cacheoncue==3.0.1` | `cacheoncue.AsyncCache`, `cacheoncue.PredictionClient` |
 | Go | Go SDK 2.29.0 in `go/` | `cacheoncue.New`, `cacheoncue.NewClient` |
-| TypeScript | npm `cacheoncue@3.0.0` | `AsyncCache`, `PredictionClient` |
-| C# | NuGet package `CacheOnCue` 3.0.0 | `AsyncCache<T>`, `PredictionClient` |
+| TypeScript | npm `cacheoncue@3.0.1` | `AsyncCache`, `PredictionClient` |
+| C# | NuGet package `CacheOnCue` 3.0.1 | `AsyncCache<T>`, `PredictionClient` |
 
 ## Evaluation limits
 

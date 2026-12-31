@@ -1,8 +1,8 @@
-# 3.0.0 on Apple Silicon
+# 3.0.1 on Apple Silicon
 
 Use a regular account in a native arm64 Terminal with Git, Xcode command
-line tools and Homebrew. Check out the reviewed 3.0.0 revision in a separate clone. The launcher
-extracts the exact 3.0.0 commit into a new private directory under your home
+line tools and Homebrew. Check out the reviewed 3.0.1 revision in a separate clone. The launcher
+extracts the exact 3.0.1 commit into a new private directory under your home
 folder. It ignores local changes and never starts a GitHub runner.
 
 ```bash
@@ -56,7 +56,7 @@ launcher does not run Kubernetes, the full multi-SDK matrix or hosted CI.
 
 Keep earlier runs intact. Finish the active run before starting another load test on the
 same machine. Earlier logs are historical evidence only. For independent comparison
-run the 3.0.0 analyzer from a trusted 3.0.0 checkout with the matching demo
+run the 3.0.1 analyzer from a trusted 3.0.1 checkout with the matching demo
 installed and supply the trial directory instead of a dot. Keep the installation
 for comparison. File hashes detect differences but do not attest the machine.
 
