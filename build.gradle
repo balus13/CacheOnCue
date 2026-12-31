@@ -239,6 +239,12 @@ project(':cacheoncue-adaptive') {
         mainClass = 'io.github.balus13.cacheoncue.adaptive.GuardedScaleKt'
         maxHeapSize = '256m'
     }
+    tasks.register('verifyDisplay', Exec) {
+        dependsOn testClasses, sourceSets.test.runtimeClasspath
+        workingDir rootProject.projectDir
+        doFirst { environment 'DISPLAY_CP', sourceSets.test.runtimeClasspath.asPath }
+        commandLine 'python3', 'integration/probe.py', '--display'
+    }
 }
 
 project(':cacheoncue-storage') {

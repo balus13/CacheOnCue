@@ -340,6 +340,42 @@ if __name__ == "__main__":
             run_phase("audit")
             run_phase("checks")
             sys.exit(0)
+        if sys.argv[1:] == ["--display"]:
+            cp = (
+                os.environ["DISPLAY_CP"]
+                + os.pathsep
+                + str(base / "postgresql-42.7.12.jar")
+            )
+            # Keep the password out of the process list and of failure messages.
+            (tmp / "pgpass").write_text(f"127.0.0.1:{pp}:*:dc:{env['DC_PASS']}\n")
+            env.update(PGPASSFILE=str(tmp / "pgpass"))
+            url = (
+                f"jdbc:postgresql://127.0.0.1:{pp}/postgres"
+                "?user=dc&connectTimeout=2&socketTimeout=10&sslmode=disable"
+            )
+
+            def display(name, *args):
+                sp.run(
+                    [
+                        "java",
+                        "-Xmx256m",
+                        "-cp",
+                        cp,
+                        "io.github.balus13.cacheoncue.adaptive." + name,
+                        url,
+                        *args,
+                    ],
+                    env=env,
+                    check=True,
+                    timeout=60,
+                )
+
+            display("InvoicePostgres")
+            display("RestartPostgres", "restart", "seed")
+            stopdb()
+            startdb()
+            display("RestartPostgres", "restart", "recover")
+            sys.exit(0)
         if sys.argv[1:] == ["--distributed"]:
             cp = (
                 os.environ["STORAGE_CP"]
