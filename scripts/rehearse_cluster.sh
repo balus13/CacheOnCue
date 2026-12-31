@@ -25,7 +25,8 @@ cleanup() {
 }
 docker build -t "$image" examples/spring
 trap cleanup EXIT
-minikube start -p "$profile" --driver=docker --container-runtime=containerd --cni=calico --cpus=2 --memory=4000mb
+# Avoid a preloaded image archive that the runner cannot always remove.
+minikube start --preload=false -p "$profile" --driver=docker --container-runtime=containerd --cni=calico --cpus=2 --memory=4000mb
 docker save "$image" -o "$work/image.tar"
 minikube image load -p "$profile" "$work/image.tar"
 k() { kubectl --context "$profile" -n trial "$@"; }
@@ -45,20 +46,20 @@ for client in allowed blocked; do
 done
 k label pod allowed cacheoncue-client=pilot
 k wait --for=condition=Ready pods --all --timeout=180s
-for attempt in {1..30}; do
-    if k exec postgres -- pg_isready -h 127.0.0.1 -U cacheoncue -d postgres && k exec redis -- redis-cli ping | grep -qx PONG; then break; fi
+for _ in {1..30}; do
+    if k exec postgres -- pg_isready -h 127.0.0.1 -U cacheoncue -d postgres && k exec redis -- redis-cli ping | grep -x PONG >/dev/null; then break; fi
     sleep 2
 done
 k exec postgres -- pg_isready -h 127.0.0.1 -U cacheoncue -d postgres
-k exec redis -- redis-cli ping | grep -qx PONG
+k exec redis -- redis-cli ping | grep -x PONG >/dev/null
 options=(--set-string "image=$image" --set-string imagePullPolicy=Never --wait --timeout 4m)
 h install pilot deploy/cacheoncue "${options[@]}"
 read_inventory() {
-    k exec "$1" -- curl --retry 5 --retry-all-errors --retry-delay 2 --max-time 5 -fsS http://pilot:8080/demo/inventory | grep -q synthetic-stock
+    k exec "$1" -- curl --retry 5 --retry-all-errors --retry-delay 2 --max-time 5 -fsS http://pilot:8080/demo/inventory | grep synthetic-stock >/dev/null
 }
 read_inventory allowed
 ip=$(k get service pilot -o jsonpath='{.spec.clusterIP}')
-for attempt in 1 2; do
+for _ in 1 2; do
     if k exec blocked -- curl --connect-timeout 3 --max-time 5 -sS "http://$ip:8080/demo/inventory"; then
         echo 'Unexpected access from blocked client' >&2
         exit 1
