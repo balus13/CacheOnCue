@@ -15,7 +15,7 @@ if (providers.gradleProperty('bootLine').getOrElse('4') != '4' || providers.grad
     throw new GradleException('Only Spring Boot 4 is supported')
 }
 
-def cacheVersion = '3.0.0'
+def cacheVersion = '3.0.1'
 dependencies {
     implementation "io.github.balus13.cacheoncue:cacheoncue-spring-boot4-starter:${cacheVersion}"
     runtimeOnly 'org.postgresql:postgresql:42.7.12'

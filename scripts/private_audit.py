@@ -45,7 +45,7 @@ signatures = re.compile(
 )
 # Only reviewed, byte-identical publisher jobs may obtain write permissions.
 PUBLISHERS = {
-    ".github/workflows/ghcr.yml": "76fdbf053c5b23f871b4acb5a4b2efe4032aee82cb4942d557d0a71d29c3d81a",
+    ".github/workflows/ghcr.yml": "c682f9bd6e402ba98be7286468a2e9e5409bf0bb4a0baa2ad47d3b5f7dcf7ef9",
     ".github/workflows/pages.yml": "dd163e4e39ff9c06bb6399532d755acb303a277828dc0c8c1ff17501e102a83b",
     ".github/workflows/publish-npm.yml": "4e4d3ac5fc49adf574b3fa83e022143347f65228092ff3cb7fd99b486f87a301",
     ".github/workflows/publish-pypi.yml": "848a36b595bf13da65e420fa4493fba651fe7ecb2b784b4ce0c7487e3e33971e",

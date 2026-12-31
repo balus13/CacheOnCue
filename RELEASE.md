@@ -1,8 +1,19 @@
-# CacheOnCue v3.0.0
+# CacheOnCue v3.0.1
+
+This patch retains the latest successful check when two reads of the same
+invoice revision finish out of order. It restores JDBC connection state
+before returning connections to the pool and corrects background failure
+counters in Python and TypeScript. See the [changelog](CHANGELOG.md) for
+the regression checks, demo image and all changes since 3.0.0.
+
+The Go SDK stays at v2.29.0 with its own tag. For the inventory demo, use
+`ghcr.io/balus13/cacheoncue-demo:3.0.1` with the [Docker quick start](README.md#docker-demo).
+
+## Published baseline v3.0.0
 
 [Upgrade from 2.20.0](docs/migration-v3.md) · [Technical white paper](docs/white-paper.md) · [Verification by commit](docs/verification.md#stable-300)
 
-[CacheOnCue 3.0.0](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0) is the stable release from [commit 2cdd682](https://github.com/balus13/CacheOnCue/commit/2cdd682e341f17d530b14a586cbbac057d396dad). [Install the published packages](docs/quickstart.md#install-from-a-registry) or download the source archive and checksum from the release page.
+[CacheOnCue 3.0.0](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0) was published from [commit 2cdd682](https://github.com/balus13/CacheOnCue/commit/2cdd682e341f17d530b14a586cbbac057d396dad). [Install the published packages](docs/quickstart.md#install-from-a-registry) or download the source archive and checksum from the release page.
 
 See the [changes since RC92](CHANGELOG.md), [build rehearsal](docs/sdk-preview.md#release-rehearsal) and [upgrade checklist](docs/migration-v3.md#before-switching-traffic).
 
@@ -54,11 +65,11 @@ When updating reference hashes, compare the unpacked entries and run the suite i
 
 ## Rebuild the source archive
 
-From a clean checkout of the `v3.0.0` tag, run the following commands with Python 3.12 and Git. The script packages the Git index, including the tests, reference data and documentation. It excludes untracked downloads and build outputs.
+From a clean checkout of the `v3.0.1` tag, run the following commands with Python 3.12 and Git. The script packages the Git index, including the tests, reference data and documentation. It excludes untracked downloads and build outputs.
 
 ```bash
 python3 scripts/package_source.py
-(cd build && sha256sum -c CacheOnCue-3.0.0-source.zip.sha256)
+(cd build && sha256sum -c CacheOnCue-3.0.1-source.zip.sha256)
 ```
 
 The digest identifies this specific ZIP. GitHub's automatic source downloads use different archive metadata. To compare them, compare the extracted files.

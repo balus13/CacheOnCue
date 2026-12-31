@@ -6,7 +6,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <PathMap Condition="'$(PathMap)' == ''">$(MSBuildProjectDirectory)=/_/dotnet/CacheOnCue</PathMap>
     <PackageId>CacheOnCue</PackageId>
-    <Version>3.0.0</Version>
+    <Version>3.0.1</Version>
     <Authors>Valentin Telegin</Authors>
     <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
     <Description>Process-local snapshots and optional JVM prediction for .NET.</Description>
