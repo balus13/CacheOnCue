@@ -23,6 +23,8 @@ class Page(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
+        if tag == "img":
+            assert (a.get("alt") or "").strip(), f"Missing alt text for {a.get('src')}"
         if "id" in a:
             assert a["id"] not in self.ids
             self.ids.add(a["id"])
