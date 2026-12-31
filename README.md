@@ -81,7 +81,7 @@ unset PG_PASSWORD REDIS_PASSWORD
 ```
 
 The [Compose file](examples/spring/compose.ghcr.yml) defaults to
-`ghcr.io/balus13/cacheoncue-demo:3.0.0`. The [image workflow](.github/workflows/ghcr.yml)
+`ghcr.io/balus13/cacheoncue-demo:3.0.1`. The [image workflow](.github/workflows/ghcr.yml)
 builds each stable release from its Git tag and tests both architectures before
 publishing. Set `DEMO_IMAGE` to select a different published version.
 

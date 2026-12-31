@@ -9,7 +9,7 @@ on:
       tag:
         description: Published stable GitHub release tag
         required: true
-        default: v3.0.0
+        default: v3.0.1
         type: string
   release:
     types: [published]
@@ -87,7 +87,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Recover the tested 3.0.0 variants without replacing published tags
+        if: env.VERSION == '3.0.0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$ARCH" in
+            amd64) digest=sha256:b879612a3be40b715ef82ab7e832cb4b090645720120f5867949d18cf7abf0cb ;;
+            arm64) digest=sha256:42c9bb000dae8c36cfc5c357ca086fa3aa0c6efd7ad8437f8560ddd71f73f6c9 ;;
+            *) exit 1 ;;
+          esac
+          docker pull "$IMAGE@$digest"
+          docker tag "$IMAGE@$digest" "$IMAGE:$VERSION-$ARCH"
       - name: Build only from the published release
+        if: env.VERSION != '3.0.0'
         working-directory: stable
         shell: bash
         run: |
@@ -164,13 +177,16 @@ jobs:
             docker inspect "$ref-$arch" | jq -e --arg arch "$arch" --arg rev "$REVISION" '
               .[0] | .Architecture == $arch and .Os == "linux" and
               .Config.Labels["org.opencontainers.image.revision"] == $rev'
-            docker push "$ref-$arch"
+            if [[ "$VERSION" != 3.0.0 ]]; then
+              docker push "$ref-$arch"
+            fi
+            # Verify that the tag still resolves to the tested image configuration.
+            remote=$(docker buildx imagetools inspect --raw "$ref-$arch")
+            test "$(jq -r '.config.digest' <<< "$remote")" = "$(docker inspect -f '{{.Id}}' "$ref-$arch")"
           done
-          docker buildx imagetools create -t "$ref" \
-            --annotation "index:org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
-            --annotation "index:org.opencontainers.image.revision=$REVISION" \
-            --annotation "index:org.opencontainers.image.description=CacheOnCue inventory demo for Spring Boot, PostgreSQL and Redis" \
-            "$ref-amd64" "$ref-arm64"
+          # Docker v2 manifest lists cannot carry OCI index annotations.
+          # Each image already includes the source, version and revision labels.
+          docker buildx imagetools create -t "$ref" "$ref-amd64" "$ref-arm64"
           docker buildx imagetools inspect --raw "$ref" | jq -e '
             [.manifests[].platform | .os + "/" + .architecture] | sort == ["linux/amd64","linux/arm64"]'
           docker buildx imagetools inspect "$ref" | tee -a "$GITHUB_STEP_SUMMARY"

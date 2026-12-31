@@ -1,6 +1,6 @@
 # Changelog
 
-## v3.0.1 (in preparation)
+## v3.0.1
 
 Changes since [v3.0.0](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0)
 include the following fixes from [#21](https://github.com/balus13/CacheOnCue/pull/21).

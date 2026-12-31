@@ -21,7 +21,7 @@ services:
       timeout: 3s
       retries: 30
   app:
-    image: ${DEMO_IMAGE:-ghcr.io/balus13/cacheoncue-demo:3.0.0}
+    image: ${DEMO_IMAGE:-ghcr.io/balus13/cacheoncue-demo:3.0.1}
     depends_on:
       db:
         condition: service_healthy
