@@ -96,7 +96,11 @@ sdks.forEach(([name, id], i) => {
   for (const group of ["icons", "tabs"]) {
     const el = document.createElement(group === "icons" ? "a" : "button");
     if (group === "icons") el.href = "#install";
-    el.innerHTML = '<img src="' + id + '.svg" alt="">' + name;
+    const icon = document.createElement("img");
+    icon.src = id + ".svg";
+    icon.alt = name + " logo";
+    icon.setAttribute("aria-hidden", "true");
+    el.append(icon, name);
     el.onclick = () => pick(i);
     $(group).append(el);
   }
