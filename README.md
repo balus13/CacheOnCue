@@ -1,6 +1,6 @@
 # CacheOnCue
 
-<!-- Build identifier for source packaging: v3.0.0 -->
+<!-- Build identifier for source packaging: v3.0.1 -->
 ![Predictive snapshot caching. Prepare data before the next visit.](docs/brand/banner.svg)
 
 [![3.0.0 stable](docs/brand/version.svg)](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0) [![Six SDKs](docs/brand/sdks.svg)](#sdks) [![Apache 2.0](docs/brand/license.svg)](LICENSE)

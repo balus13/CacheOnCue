@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cacheoncue"
-version = "3.0.0"
+version = "3.0.1"
 description = "Async snapshot caching and a loopback Prediction Engine client"
 readme = "README.md"
 requires-python = ">=3.11"

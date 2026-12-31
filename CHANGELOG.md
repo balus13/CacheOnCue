@@ -1,10 +1,17 @@
 # Changelog
 
-## Unreleased
+## v3.0.1 (in preparation)
+
+Changes since [v3.0.0](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0)
+include the following fixes from [#21](https://github.com/balus13/CacheOnCue/pull/21).
 
 - Accept a slower check of the same revision in PostgresDisplay. Concurrent openings no longer fail with "Superseded display write". The newest check time is kept and older revisions are still rejected.
 - Restore auto-commit after each transaction in ClusterQueue, DistributedCycle and InvoiceQueue, and scope the cluster isolation level to the transaction. Pools that do not reset returned connections now work.
 - Stop counting invalidated background loads as failures in the Python and TypeScript caches, matching Go and .NET.
+- Exercise concurrent display reads and restart recovery with PostgreSQL in CI ([#22](https://github.com/balus13/CacheOnCue/pull/22)).
+- Add a prebuilt Spring Boot demo for Linux AMD64 and ARM64, with a localhost-only Compose configuration ([#23](https://github.com/balus13/CacheOnCue/pull/23)).
+- Document registry installation and the independent Go module, and tighten publishing checks ([#17](https://github.com/balus13/CacheOnCue/pull/17), [#18](https://github.com/balus13/CacheOnCue/pull/18)).
+- Launch the [project website](https://balus13.github.io/CacheOnCue/) and add search verification ([#19](https://github.com/balus13/CacheOnCue/pull/19), [#20](https://github.com/balus13/CacheOnCue/pull/20)).
 
 ## [v3.0.0](https://github.com/balus13/CacheOnCue/releases/tag/v3.0.0)
 

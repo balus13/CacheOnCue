@@ -1,4 +1,15 @@
-# CacheOnCue v3.0.0
+# CacheOnCue v3.0.1 (in preparation)
+
+This patch retains the latest successful check when two reads of the same
+invoice revision finish out of order. It restores JDBC connection state
+before returning connections to the pool and corrects background failure
+counters in Python and TypeScript. See the [changelog](CHANGELOG.md) for
+the regression checks, demo image and all changes since 3.0.0.
+
+The source tree targets 3.0.1. Registry examples below still refer to the
+published 3.0.0 packages. The Go SDK stays at v2.29.0 with its own tag.
+
+## Published baseline v3.0.0
 
 [Upgrade from 2.20.0](docs/migration-v3.md) · [Technical white paper](docs/white-paper.md) · [Verification by commit](docs/verification.md#stable-300)
 
